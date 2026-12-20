@@ -335,6 +335,11 @@ img.l-broken { opacity: .35; }
 .l-nrow .l-place { border-top: 0; }
 .l-nrow .l-star { margin-right: 10px; }
 .l-route { margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.l-lbl { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+.l-seg.l-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.l-seg button .i { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
+.l-home { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.l-home .l-btn { width: auto; margin: 0; padding-left: 14px; padding-right: 14px; }
 .l-stops { margin: 0; padding-left: 22px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .l-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; text-align: left; }
 .l-toggle[aria-pressed="true"] { border-color: #E0A100; color: var(--fg); font-weight: 600; }
@@ -432,8 +437,12 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var root = document.documentElement;
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTg = !!(tg && tg.initData);
+  var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
   if (inTg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
+    // 20/12/2026 (richiesta di Marco, come MacroDesk di FL444): su telefono e tablet (Android, iOS) schermo intero
+    // all'apertura; sul computer la finestra di Telegram, con il pulsante dello schermo intero
+    try { if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
     var setTheme = function () { if (tg.colorScheme) root.setAttribute("data-theme", tg.colorScheme); };
     setTheme();
     try { tg.onEvent("themeChanged", function () { setTheme(); rerender(); }); } catch (e) {}
@@ -604,8 +613,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
 
-  // pulsante "Torna a <scheda>" delle pagine di dettaglio (torna dove si era, con la cronologia)
+  // pulsante "Torna a <scheda>" delle pagine di dettaglio (torna dove si era, con la cronologia). In Telegram non serve
+  // (20/12/2026, richiesta di Marco): c'e' gia' il tasto Indietro di Telegram in alto; resta solo fuori da Telegram.
   function backBtn() {
+    if (inTg && tg.BackButton) return "";
     var sv = state.from ? serviceOf(state.from) : null;
     var tab = sv && !DETAIL[state.from] ? sv.tabs.filter(function (t) { return t[0] === state.from; })[0] : null;
     return '<button type="button" class="back" data-back>' + ico("arrowl") + "<span>" + (tab ? "Torna a " + tab[1] : "Indietro") + "</span></button>";
@@ -761,6 +772,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
     route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
@@ -1467,8 +1479,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 
   // ---------------------------------------------------------------- schermo intero
   // In Telegram dalla Bot API 8.0 (requestFullscreen, anche su PC e tablet); fuori da Telegram lo schermo intero del
-  // browser dove c'e' (non su Safari dell'iPhone). Dove non si puo', il pulsante non compare. La Mini App si apre
-  // sempre nella sua finestra: lo schermo intero solo col pulsante, quando lo si vuole.
+  // browser dove c'e' (non su Safari dell'iPhone). Dove non si puo', il pulsante non compare. Su telefono e tablet la
+  // Mini App si apre gia' a schermo intero (vedi MOBILE_TG) e il pulsante non serve; sul computer resta.
   var ICON_IN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
   var ICON_OUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
   function setupFullscreen() {
@@ -1497,7 +1509,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     } else {
       document.addEventListener("fullscreenchange", show);
     }
-    b.hidden = false;
+    b.hidden = MOBILE_TG;
     show();
   }
 
@@ -1622,7 +1634,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<button type="button" class="l-star on" data-lnext="' + esc(p.id) + '" aria-pressed="true" title="Togli dai prossimi" aria-label="Togli dai prossimi">' + ico("star") + "</button></div>";
   }
   // ---- percorso su Google Maps con le tappe dei prossimi: in ordine di vicinanza, partendo dal primo aggiunto
-  var ROUTE_MAX = 10;   // tappe per percorso che Google Maps accetta in un link; oltre si divide in piu parti
+  var ROUTE_MAX = 10;   // posti per link: Google Maps accetta partenza + 9 tappe intermedie + arrivo; oltre si divide in piu parti
+  var LSTART_KEY = "phub_luoghi_partenza";        // preferenza del telefono: "pos" (posizione attuale) o "casa"
+  function lStart() { try { return localStorage.getItem(LSTART_KEY) === "casa" ? "casa" : "pos"; } catch (e) { return "pos"; } }
   function lRouteOrder(ps) {
     var left = ps.slice(1), out = [ps[0]];
     function d(a, b) { var x = (b.lng - a.lng) * Math.cos((a.lat + b.lat) * Math.PI / 360), y = b.lat - a.lat; return x * x + y * y; }
@@ -1633,23 +1647,52 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     }
     return out;
   }
-  function lRouteUrl(ps) { return "https://www.google.com/maps/dir/" + ps.map(function (p) { return p.lat + "," + p.lng; }).join("/"); }
+  // link "dir" di Google Maps: senza origin parte dalla posizione attuale del telefono
+  function lRouteUrl(origin, ps) {
+    var ll = function (p) { return p.lat + "," + p.lng; }, q = ["api=1"];
+    if (origin) q.push("origin=" + encodeURIComponent(origin));
+    q.push("destination=" + encodeURIComponent(ll(ps[ps.length - 1])));
+    if (ps.length > 1) q.push("waypoints=" + encodeURIComponent(ps.slice(0, -1).map(ll).join("|")));
+    q.push("travelmode=driving");
+    return "https://www.google.com/maps/dir/?" + q.join("&");
+  }
   function lRoute(ps) {
     var pts = ps.filter(function (p) { return p.lat != null && p.lng != null; }), miss = ps.length - pts.length;
+    var start = lStart(), casa = (L && L.casa) || "", editHome = start === "casa" && (!casa || state.lhomeEdit);
     var h = '<div class="card l-route">' + head("route", "Percorso su Google Maps");
-    if (pts.length < 2) return h + '<div class="sub">Servono almeno 2 posti con la posizione per creare un percorso.</div></div>';
+    if (!pts.length) return h + '<div class="sub">Nessuno dei prossimi ha la posizione: aggiungi il link di Google Maps nella scheda del luogo.</div></div>';
+    h += '<div><label class="l-lbl">Parti da</label><div class="l-seg l-seg2" role="group" aria-label="Partenza">' +
+      [["pos", "La mia posizione", "pin"], ["casa", "Casa", "home"]].map(function (o) {
+        return '<button type="button" data-lstart="' + o[0] + '" aria-pressed="' + (start === o[0]) + '" class="soon">' + ico(o[2]) + o[1] + "</button>";
+      }).join("") + "</div></div>";
+    if (start === "casa") {
+      h += editHome
+        ? '<div class="l-home"><input class="l-in" id="l-home-in" type="text" autocomplete="street-address" placeholder="Indirizzo di casa, es. Via Roma 1, Milano" value="' + esc(casa) + '">' +
+          '<button type="button" class="l-btn" data-lhomesave>' + ico("check") + "Salva</button></div>" +
+          '<div class="sub">L\u2019indirizzo resta cifrato nel tuo archivio, come i luoghi.</div>'
+        : '<div class="sub">' + ico("home") + " " + esc(casa) + ' · <button type="button" class="l-link" data-lhomeedit>Cambia</button></div>';
+    }
     pts = lRouteOrder(pts);
     h += '<ol class="l-stops">' + pts.map(function (p) { return "<li>" + esc(p.nome) + "</li>"; }).join("") + "</ol>" +
-      '<div class="sub">' + pts.length + " tappe in ordine di vicinanza, partendo dal primo posto aggiunto. In Google Maps puoi spostarle o aggiungere il punto di partenza.</div>";
-    var parts = [];
-    for (var i = 0; i < pts.length - 1; i += ROUTE_MAX - 1) parts.push(pts.slice(i, i + ROUTE_MAX));   // l'ultima tappa di una parte e la prima della successiva
+      '<div class="sub">' + (pts.length === 1 ? "Una tappa" : pts.length + " tappe in ordine di vicinanza, partendo dal primo posto aggiunto") +
+      ". In Google Maps puoi spostarle o aggiungerne altre.</div>";
+    if (editHome) return h + "</div>";
+    var origin = start === "casa" ? casa : "", parts = [];
+    for (var i = 0; i < pts.length; i += ROUTE_MAX) parts.push(pts.slice(i, i + ROUTE_MAX));
     h += '<div class="l-actions">' + parts.map(function (part, k) {
-      var a = pts.indexOf(part[0]) + 1, b = a + part.length - 1;
-      return '<a class="btn" href="' + esc(lRouteUrl(part)) + '" target="_blank" rel="noopener" data-ext>' + ico("route") +
+      var a = k * ROUTE_MAX + 1, b = a + part.length - 1, from = k ? pts[a - 2] : null;   // dalla seconda parte si riparte dall'ultima tappa
+      var url = lRouteUrl(from ? from.lat + "," + from.lng : origin, part);
+      return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener" data-ext>' + ico("route") +
         (parts.length === 1 ? "Apri il percorso" : "Parte " + (k + 1) + " · tappe " + a + "–" + b) + "</a>";
     }).join("") + "</div>";
     if (miss) h += '<div class="sub">' + miss + (miss === 1 ? " posto non ha" : " posti non hanno") + " la posizione e non " + (miss === 1 ? "è" : "sono") + " nel percorso.</div>";
     return h + "</div>";
+  }
+  async function lSetHome(v) {
+    v = (v || "").trim(); if (!v) { toast("Scrivi l'indirizzo di casa", true); return; }
+    try { await lWriteIndex(function (cur) { cur.casa = v; }); state.lhomeEdit = false; toast("Indirizzo di casa salvato"); }
+    catch (e) { toast(e.message || String(e), true); }
+    render();
   }
   function lNext() {
     var st = lState(); if (st) return st;
@@ -1890,6 +1933,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var dl = e.target.closest("[data-ldel]"); if (dl) { lDelete(dl.getAttribute("data-ldel")); return; }
     var ls = e.target.closest("[data-lstato]"); if (ls) { lSetState(state.conid, ls.getAttribute("data-lstato")); return; }
     var nx = e.target.closest("[data-lnext]"); if (nx) { lToggleNext(nx.getAttribute("data-lnext")); return; }
+    var sp = e.target.closest("[data-lstart]"); if (sp) { try { localStorage.setItem(LSTART_KEY, sp.getAttribute("data-lstart")); } catch (err) {} render(); return; }
+    if (e.target.closest("[data-lhomeedit]")) { state.lhomeEdit = true; render(); return; }
+    if (e.target.closest("[data-lhomesave]")) { lSetHome(($("l-home-in") || {}).value); return; }
     if (!LF) return;
     if (e.target.closest("[data-lfnext]")) { LF.prossimo = !LF.prossimo; render(); return; }
     var fs = e.target.closest("[data-lfstato]"); if (fs) { LF.stato = fs.getAttribute("data-lfstato"); render(); return; }
