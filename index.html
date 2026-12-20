@@ -300,6 +300,8 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
 .l-country { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; text-align: left; width: 100%; }
 button.l-country:hover, .l-place:hover { border-color: var(--accent); }
 .l-thumb, .l-pth { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: var(--track); }
+.l-thumb.l-flag { display: grid; place-items: center; background: transparent; }
+.l-flag img { width: 64px; height: auto; max-height: 48px; object-fit: contain; border-radius: 5px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .25); display: block; }
 .l-pth { width: 52px; height: 52px; border-radius: 9px; }
 .l-nophoto { display: grid; place-items: center; color: var(--muted); } .l-nophoto .i { width: 22px; height: 22px; }
 img.l-broken { opacity: .35; }
@@ -307,6 +309,10 @@ img.l-broken { opacity: .35; }
 .l-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .l-chips .chip { padding: 1px 8px; font-size: 11.5px; }
 .l-count { font-size: 12.5px; color: var(--muted); text-align: right; } .l-count b { display: block; color: var(--fg); font-size: 19px; font-weight: 500; }
+.l-todo { display: block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  color: var(--c5); border: 1px solid var(--c5); }
+.l-todo.done { color: var(--up); border-color: var(--up); }
+.l-todo .i { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
 .l-reg { padding: 0; overflow: hidden; }
 .l-reg .rh { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .l-reg .rh .i { color: var(--muted); } .l-reg .rh .t { font-weight: 600; } .l-reg .rh .n { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--font-num); }
@@ -340,6 +346,17 @@ img.l-broken { opacity: .35; }
 .l-seg button .i { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
 .l-home { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .l-home .l-btn { width: auto; margin: 0; padding-left: 14px; padding-right: 14px; }
+.l-camps { display: flex; flex-direction: column; gap: 8px; }
+.l-camplist { display: flex; flex-direction: column; }
+.l-camp { padding: 10px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+.l-camp-h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.l-camp .t { font-weight: 600; font-size: 14.5px; }
+.l-camp .km { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.l-camp .m { font-size: 12.5px; color: var(--muted); }
+.l-camp .l-chips .chip { padding: 1px 8px; font-size: 11.5px; }
+.l-camp-a { display: flex; flex-wrap: wrap; gap: 6px; }
+.l-camp-a .btn { font-size: 13px; padding: 6px 10px; }
+.l-camp-a .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 .l-stops { margin: 0; padding-left: 22px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .l-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; text-align: left; }
 .l-toggle[aria-pressed="true"] { border-color: #E0A100; color: var(--fg); font-weight: 600; }
@@ -774,6 +791,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+    tent: '<path d="M3 20h18"/><path d="M12 4L4.5 20M12 4l7.5 16"/><path d="M12 12.5L9 20M12 12.5l3 7.5"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.5 1.5a11 11 0 0 0 6 6l1.5-2.5L20 15v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+    globe2: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
     route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
@@ -1622,9 +1642,15 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     h += '<div class="stack cgrid">' + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || a.localeCompare(b); }).map(function (k) {
       var ps = by[k], regs = {}, cover = ps.filter(function (p) { return (p.foto || []).length; })[0];
       ps.forEach(function (p) { regs[p.regione || "—"] = 1; });
-      return '<button type="button" class="card l-country" data-lcountry="' + esc(k) + '">' + lImg(cover && cover.foto[0], true, "l-thumb") +
+      var todo = ps.filter(function (p) { return p.stato !== "ok"; }).length;   // in evidenza: quanti restano da visitare
+      var cc = lCC(k).toLowerCase();   // bandiera del paese (immagine: le emoji delle bandiere su Windows non si vedono)
+      var pic = /^[a-z]{2}$/.test(cc) ? '<span class="l-thumb l-flag"><img src="https://flagcdn.com/w160/' + cc + '.png" srcset="https://flagcdn.com/w320/' + cc +
+        '.png 2x" alt="Bandiera" loading="lazy" referrerpolicy="no-referrer"></span>' : lImg(cover && cover.foto[0], true, "l-thumb");
+      return '<button type="button" class="card l-country" data-lcountry="' + esc(k) + '">' + pic +
         '<span><span class="t">' + flag(lCC(k)) + esc(k) + '</span><span class="l-chips">' + Object.keys(regs).sort().map(function (r) { return '<span class="chip">' + esc(r) + "</span>"; }).join("") + "</span></span>" +
-        '<span class="l-count"><b class="num">' + ps.length + "</b>" + (ps.length === 1 ? "luogo" : "luoghi") + "</span></button>";
+        '<span class="l-count"><b class="num">' + ps.length + "</b>" + (ps.length === 1 ? "luogo" : "luoghi") +
+        (todo ? '<span class="l-todo">' + todo + " da visitare</span>" : '<span class="l-todo done">' + ico("check") + (ps.length === 1 ? "visitato" : "tutti visitati") + "</span>") +
+        "</span></button>";
     }).join("") + "</div>";
     return h;
   }
@@ -1761,12 +1787,111 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     h += '<div class="stack">';
     if (p.lat != null) h += '<div class="card l-mapcard"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" src="https://maps.google.com/maps?q=' +
       p.lat + "," + p.lng + '&z=14&output=embed"></iframe><div class="coord num">' + p.lat + ", " + p.lng + "</div></div>";
+    if (p.lat != null) h += lCampCard(id, p);
     if (p.descrizione) h += '<div class="card">' + head("info", "Cosa c'è") + '<div class="prose" style="font-size:14px">' + esc(p.descrizione) + "</div>" +
       (p.wiki ? '<div class="sub" style="margin-top:6px"><a href="' + esc(p.wiki) + '" target="_blank" rel="noopener" data-ext>Leggi la voce su Wikipedia</a></div>' : "") + "</div>";
     if (p.note) h += '<div class="card">' + head("doc", "Note") + '<div class="prose" style="font-size:14px">' + esc(p.note) + "</div></div>";
     h += '<div class="sub">Aggiunto il ' + dmy((p.creato || "").slice(0, 10)) + (p.aggiornato && p.aggiornato !== p.creato ? " · modificato il " + dmy(p.aggiornato.slice(0, 10)) : "") +
       ' · <button type="button" class="l-link danger" data-ldel="' + esc(id) + '">Elimina il luogo</button></div>';
     return h + "</div></div>";
+  }
+
+  // ---- campeggi e aree sosta camper vicini (20/12/2026, richiesta di Marco): OpenStreetMap tramite Overpass,
+  // chiesto dal telefono (nessuna chiave); i server pubblici a volte sono occupati, si prova il successivo
+  var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  var CAMP_R = [10, 25, 50], LCAMP = {};          // risultati per luogo e raggio, solo in memoria
+  function lKm(a, b) {
+    var R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r;
+    var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // stessa domanda a tutti i server insieme: vale la prima risposta valida, le altre si interrompono
+  async function lOverpassRound(q) {
+    var ctls = [], errs = [];
+    var one = function (u) {
+      var ctl = typeof AbortController === "function" ? new AbortController() : null; if (ctl) ctls.push(ctl);
+      var tm = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+      return fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), signal: ctl ? ctl.signal : undefined,
+        headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      }).then(function (t) { clearTimeout(tm); if (t.charAt(0) !== "{") throw new Error("risposta non valida"); return JSON.parse(t); })
+        .catch(function (e) { clearTimeout(tm); errs.push(e && e.name === "AbortError" ? "tempo scaduto" : (e.message || String(e))); throw e; });
+    };
+    return new Promise(function (ok, ko) {
+      var left = OVERPASS.length, done = false;
+      OVERPASS.forEach(function (u) {
+        one(u).then(function (j) { if (done) return; done = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); ok(j); })
+          .catch(function () { if (--left === 0 && !done) ko(new Error(errs[errs.length - 1] || "nessuna risposta")); });
+      });
+    });
+  }
+  async function lOverpass(q) {
+    try { return await lOverpassRound(q); }
+    catch (e) {
+      await new Promise(function (r) { setTimeout(r, 3000); });   // tutti occupati: un secondo tentativo dopo una pausa
+      try { return await lOverpassRound(q); }
+      catch (e2) { throw new Error("I server di OpenStreetMap ora sono occupati (" + (e2.message || e2) + "). Riprova tra qualche minuto, oppure cerca su Google Maps qui sotto."); }
+    }
+  }
+  async function lCamps(id, km) {
+    var p = L.luoghi[id]; if (!p || p.lat == null) return;
+    var key = id + "|" + km; LCAMP[id] = { km: km, busy: true };
+    render();
+    try {
+      var j = await lOverpass('[out:json][timeout:25];nwr["tourism"~"^(camp_site|caravan_site)$"](around:' + km * 1000 + "," + p.lat + "," + p.lng + ");out center tags 80;");
+      var seen = {}, list = (j.elements || []).map(function (e) {
+        var c = e.center || e, t = e.tags || {};
+        return { lat: c.lat, lng: c.lon, t: t, km: lKm(p, { lat: c.lat, lng: c.lon }) };
+      }).filter(function (x) {
+        if (x.lat == null || x.t.access === "private" || x.t.access === "no") return false;
+        var k = (x.t.name || "") + "|" + x.lat.toFixed(3) + "," + x.lng.toFixed(3); if (seen[k]) return false; seen[k] = 1; return true;
+      }).sort(function (a, b) { return a.km - b.km; }).filter(function (x, i, all) {   // stesso nome a meno di 500 m: e' la stessa struttura
+        var n = (x.t.name || "").toLowerCase();
+        return !n || !all.slice(0, i).some(function (y) { return (y.t.name || "").toLowerCase() === n && lKm(x, y) < 0.5; });
+      }).slice(0, 25);
+      if (LCAMP[id] && LCAMP[id].km === km) LCAMP[id] = { km: km, list: list, key: key };
+    } catch (e) { if (LCAMP[id] && LCAMP[id].km === km) LCAMP[id] = { km: km, err: e.message || String(e) }; }
+    if (state.view === "l-place" && state.conid === id) render();
+  }
+  function lSafeUrl(u) { u = String(u || "").trim(); if (/^www\./i.test(u)) u = "https://" + u; return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; }
+  function lCampRow(x) {
+    var t = x.t, area = t.tourism === "caravan_site";
+    var srv = [["power_supply", "Corrente"], ["drinking_water", "Acqua"], ["sanitary_dump_station", "Scarico"], ["shower", "Docce"], ["toilets", "Bagni"],
+      ["internet_access", "Wi-Fi"], ["dog", "Cani ammessi"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; }).map(function (k) { return k[1]; });
+    if (t.fee === "no") srv.unshift("Gratis");
+    var web = lSafeUrl(t.website || t["contact:website"] || t.url), tel = String(t.phone || t["contact:phone"] || "").split(";")[0].trim();
+    var nav = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng) + "&travelmode=driving";
+    return '<div class="l-camp"><div class="l-camp-h"><span class="t">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</span>" +
+      '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span></div>" +
+      '<div class="m">' + (area ? "Area sosta camper" : "Campeggio") + (t.stars ? " · " + esc(t.stars) + " stelle" : "") +
+      (t["addr:city"] ? " · " + esc(t["addr:city"]) : "") + "</div>" +
+      (srv.length ? '<div class="l-chips">' + srv.map(function (v) { return '<span class="chip">' + esc(v) + "</span>"; }).join("") + "</div>" : "") +
+      (t.opening_hours ? '<div class="m">' + ico("clock") + " " + esc(t.opening_hours) + "</div>" : "") +
+      '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Indicazioni</a>" +
+      (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
+      (/^[+\d][\d\s().\/-]{5,}$/.test(tel) ? '<a class="btn ghost" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div>";
+  }
+  function lCampCard(id, p) {
+    var c = LCAMP[id] || null, km = c ? c.km : 25;
+    var gsearch = function (w) { return "https://www.google.com/maps/search/" + encodeURIComponent(w) + "/@" + p.lat + "," + p.lng + ",12z"; };
+    var h = '<div class="card l-camps">' + head("tent", "Campeggi e aree camper vicini") +
+      '<div class="chips">' + CAMP_R.map(function (r) {
+        return '<button type="button" class="chip" data-lcamp="' + r + '" aria-pressed="' + (!!c && c.km === r) + '">' + (c ? "" : "Cerca entro ") + r + " km</button>";
+      }).join("") + "</div>";
+    if (c && c.busy) h += '<div class="l-busy">Cerco campeggi e aree sosta entro ' + km + " km…</div>";
+    else if (c && c.err) h += '<div class="msg err">' + esc(c.err) + "</div>";
+    else if (c && c.list) {
+      h += c.list.length
+        ? '<div class="sub">' + c.list.length + (c.list.length === 1 ? " struttura" : " strutture") + " entro " + km + " km, dalla più vicina (distanza in linea d'aria).</div>" +
+          '<div class="l-camplist">' + c.list.map(lCampRow).join("") + "</div>"
+        : '<div class="sub">Nessun campeggio o area camper registrato su OpenStreetMap entro ' + km + " km." + (km < 50 ? " Prova un raggio più ampio." : "") + "</div>";
+    } else h += '<div class="sub">Scegli il raggio: cerco campeggi e aree sosta camper intorno al luogo.</div>';
+    h += '<div class="sub">Anche su Google Maps: <a href="' + esc(gsearch("campeggio")) + '" target="_blank" rel="noopener" data-ext>campeggi</a> · ' +
+      '<a href="' + esc(gsearch("area sosta camper")) + '" target="_blank" rel="noopener" data-ext>aree sosta camper</a>' +
+      (c && c.list ? " · Dati © OpenStreetMap" : "") + "</div>";
+    return h + "</div>";
   }
 
   // ---- modulo (nuovo luogo o modifica)
@@ -1950,6 +2075,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var dl = e.target.closest("[data-ldel]"); if (dl) { lDelete(dl.getAttribute("data-ldel")); return; }
     var ls = e.target.closest("[data-lstato]"); if (ls) { lSetState(state.conid, ls.getAttribute("data-lstato")); return; }
     var nx = e.target.closest("[data-lnext]"); if (nx) { lToggleNext(nx.getAttribute("data-lnext")); return; }
+    var cp = e.target.closest("[data-lcamp]"); if (cp) { lCamps(state.conid, +cp.getAttribute("data-lcamp")); return; }
     var sp = e.target.closest("[data-lstart]"); if (sp) { try { localStorage.setItem(LSTART_KEY, sp.getAttribute("data-lstart")); } catch (err) {} render(); return; }
     if (e.target.closest("[data-lhomeedit]")) { state.lhomeEdit = true; render(); return; }
     if (e.target.closest("[data-lhomesave]")) { lSetHome(($("l-home-in") || {}).value); return; }
