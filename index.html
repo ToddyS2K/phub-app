@@ -46,7 +46,7 @@ body { font-family: var(--font-ui); font-size: 15px; line-height: 1.4; -webkit-t
   padding-top: calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
   padding-bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); }
 .app { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-header { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; min-width: 0; }
 h1 { font-size: 19px; font-weight: 600; margin: 0; }
 h2 { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
 .sub { color: var(--muted); font-size: 13px; }
@@ -148,7 +148,7 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--acc
 .tip b { color: var(--fg); font-weight: 500; }
 #view { display: flex; flex-direction: column; gap: 12px; }
 footer { font-size: 12px; color: var(--muted); text-align: center; padding-top: 4px; }
-.hleft { display: flex; flex-direction: column; gap: 0; }
+.hleft { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
 .crumb { font-size: 13px; padding: 5px 12px 5px 8px; margin-bottom: 8px; }
 .hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .tile { text-align: left; display: flex; flex-direction: column; gap: 6px; width: 100%; position: relative; overflow: hidden; isolation: isolate; }
@@ -173,7 +173,9 @@ button.tile:hover { border-color: var(--accent); }
 .tile .big { font-size: 24px; font-weight: 500; }
 .tile.soon { color: var(--muted); border-style: dashed; }
 .tile.soon .ic { background: var(--track); color: var(--muted); box-shadow: none; border: 1px dashed var(--line); }
-.hright { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+.hright { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.hright .sub { font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
+.ts { display: none; }
 .chip.icon { padding: 6px 9px; display: inline-flex; align-items: center; color: var(--fg); }
 .chip.icon svg { width: 16px; height: 16px; display: block; }
 .masked { letter-spacing: 2px; color: var(--muted); }
@@ -189,11 +191,15 @@ nav.tabs .i { width: 15px; height: 15px; opacity: .85; }
 .tabn { display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 2px; border-radius: 999px; background: #E0A100; color: #1a1300; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
 /* telefono: tutte le sezioni visibili, a griglia (icona sopra, nome sotto), senza scorrere di lato */
 @media (max-width: 899px) {
-  nav.tabs { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 6px; overflow: visible; }
-  nav.tabs button { flex-direction: column; gap: 3px; padding: 7px 4px 6px; font-size: 12.5px; line-height: 1.2;
+  /* una sola fila, tante colonne quante le schede; nomi corti dove servono */
+  nav.tabs { position: static; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; overflow: visible; padding: 0; }
+  nav.tabs button { flex-direction: column; gap: 2px; padding: 5px 1px 4px; font-size: var(--tbf, 12px); line-height: 1.2;
     border-color: var(--line); background: transparent; min-width: 0; }
+  nav.tabs .tl { display: none; } nav.tabs .ts { display: inline; }
+  .tabn { min-width: 15px; line-height: 15px; font-size: 10px; padding: 0 4px; }
   nav.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  nav.tabs .i { width: 18px; height: 18px; }
+  nav.tabs .i { width: 17px; height: 17px; }
+  .app { gap: 10px; }
   nav.tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface); }
 }
 .cic { --k: var(--c8); width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none;
@@ -294,9 +300,9 @@ details.rules ul { margin: 8px 0 6px; padding-left: 20px; font-size: 14px; line-
 h1#title { display: flex; align-items: center; gap: 10px; }
 h1#title .logo { width: 34px; height: 34px; flex: none; display: block; border-radius: 9px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 h1#title .logo img { width: 100%; height: 100%; display: block; }
-h1#title { flex-wrap: wrap; row-gap: 6px; column-gap: 12px; min-width: 0; }
+h1#title { flex-wrap: nowrap; column-gap: 12px; min-width: 0; white-space: nowrap; }   /* mai a capo */
 /* sezioni: [logo] Personal HUB | [icona] Sezione, stessa misura e peso; Personal HUB riporta al menu iniziale */
-h1#title .brand { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em;
+h1#title .brand { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: var(--tf, 19px); font-weight: 700; letter-spacing: -.01em;
   color: var(--fg); background: none; border: 0; padding: 3px 8px 3px 3px; margin: -3px 0 -3px -3px; border-radius: 10px; cursor: pointer; }
 h1#title .brand:hover, h1#title .brand:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
 h1#title .tdiv { width: 1px; height: 26px; background: var(--line); flex: none; }
@@ -304,17 +310,21 @@ h1#title .tsec { display: inline-flex; align-items: center; gap: 9px; min-width:
 h1#title .tsec .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 3px rgba(0, 0, 0, .25); }
 h1#title .tsec .ic svg { width: 17px; height: 17px; }
-h1#title .tname { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-@media (max-width: 389px) {
+h1#title .tname { font-size: var(--tf, 19px); font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* telefono: titolo piu' compatto, senza l'icona della sezione (il nome basta), sempre su una riga */
+@media (max-width: 519px) {
   h1#title { column-gap: 9px; }
-  h1#title .brand, h1#title .tname { font-size: 17px; }
+  h1#title .brand, h1#title .tname { font-size: var(--tf, 18px); }
+  h1#title .brand { gap: 8px; }
   h1#title .brand .logo { width: 30px; height: 30px; }
-  h1#title .tsec .ic { width: 27px; height: 27px; }
+  h1#title .tsec .ic { display: none; }
+  h1#title .tdiv { height: 22px; }
 }
 
 /* ---------------------------------------------------------------- Luoghi */
 .l-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.l-kpis .card { padding: 10px 12px; } .l-kpis .v { font-size: 21px; } .l-kpis .l { font-size: 12px; color: var(--muted); }
+.l-kpis .card { padding: 7px 10px; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.l-kpis .v { font-size: 19px; } .l-kpis .l { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .l-country { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; text-align: left; width: 100%; }
 button.l-country:hover, .l-place:hover { border-color: var(--accent); }
 .l-thumb, .l-pth { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: var(--track); }
@@ -325,7 +335,7 @@ button.l-country:hover, .l-place:hover { border-color: var(--accent); }
 img.l-broken { opacity: .35; }
 .l-country .t { font-weight: 600; font-size: 15.5px; display: block; }
 .l-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.l-chips .chip { padding: 1px 8px; font-size: 11.5px; }
+.l-chips .chip { padding: 1px 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .l-count { font-size: 12.5px; color: var(--muted); text-align: right; } .l-count b { display: block; color: var(--fg); font-size: 19px; font-weight: 500; }
 .l-todo { display: block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
   color: var(--c5); border: 1px solid var(--c5); }
@@ -671,7 +681,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var v = state.view, hub = v === "hub", sv = serviceOf(v);
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
     $("tabs").hidden = hub || !!DETAIL[v];
-    if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + t[1] + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
+    if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub;
@@ -680,9 +690,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
     // nelle sezioni: "Personal HUB › <sezione>"; toccando Personal HUB si torna sempre al menu iniziale (20/12/2026)
     else $("title").innerHTML = '<button type="button" class="brand" data-brand title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' +
-      '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span></button>" + '<span class="tdiv" aria-hidden="true"></span>' +
+      '<span class="logo">' + logoImg() + "</span><span>Hub</span></button>" + '<span class="tdiv" aria-hidden="true"></span>' +   // "Hub" e non "Personal HUB": piu' spazio al nome della sezione
       '<span class="tsec"><span class="ic ic-' + sv.id + '" aria-hidden="true">' + ICONS[sv.id] + '</span><span class="tname">' + esc(sv.name) + "</span></span>";
-    $("sub").textContent = (DEMO ? "DATI DI PROVA" + (hub ? "" : " · ") : "") + (hub ? "" : sv.sub());
+    $("sub").textContent = DEMO && hub ? "DATI DI PROVA" : "";   // niente sottotitolo nelle sezioni (20/12/2026): solo spazio
     $("foot").textContent = hub ? "" : sv.foot();
     backButton(!hub);
     $("view").innerHTML = hub ? viewHub() : VIEWS[v]();
@@ -690,7 +700,22 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (v === "asset") drawAssetChart(state.conid);
     if (/^l-/.test(v)) lFillPhotos();
     if (v === "k-hist") drawSeries("kchart", "ktip", Object.keys(K().snapshots || {}).sort().map(function (d) { return { d: d, v: K().snapshots[d].total, c: K().snapshots[d].cash }; }));
+    fitHead();
   }
+  // titolo e schede sempre interi su una riga: si riduce il carattere quanto basta (mai a capo, mai tagliati)
+  function cut(el) { return el && el.offsetParent && el.scrollWidth > el.clientWidth; }
+  function fitHead() {
+    var h = $("title"), n = h.querySelector(".tname"), f;
+    h.style.removeProperty("--tf");
+    if (n) for (f = parseFloat(getComputedStyle(n).fontSize); f > 12 && cut(n); ) { f -= 0.5; h.style.setProperty("--tf", f + "px"); }
+    var t = $("tabs");
+    t.style.removeProperty("--tbf");
+    var sp = t.hidden ? [] : t.querySelectorAll("button > span");
+    if (sp.length) for (f = parseFloat(getComputedStyle(sp[0]).fontSize); f > 10.5 && [].some.call(sp, cut); ) { f -= 0.5; t.style.setProperty("--tbf", f + "px"); }
+  }
+  // nomi corti delle schede sul telefono, perche' stiano tutte su una sola fila
+  var TAB_SHORT = { home: "Sintesi", trades: "Operaz.", "k-home": "Sintesi", "k-moves": "Movim.", "c-todo": "Evidenza", "c-meet": "Riunioni",
+    "c-coms": "Avvisi", "c-cases": "Pratiche", "c-spese": "Spese", "c-norme": "Regole" };
   var VIEWS = {
     home: function () { return viewHome(); }, assets: function () { return viewAssets(); },
     trades: function () { return viewTrades(); }, history: function () { return viewHistory(); }, pac: function () { return viewPac(); },
