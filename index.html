@@ -1525,7 +1525,21 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function lKey() { return params().k; }
   function lAll() { return L ? Object.keys(L.luoghi || {}).map(function (id) { var x = L.luoghi[id]; x.id = id; return x; }) : []; }
   function rid() { return bytesToB64(crypto.getRandomValues(new Uint8Array(12))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-  function flag(cc) { return /^[A-Z]{2}$/.test(cc || "") ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) + " " : ""; }
+  // bandierine tolte (20/12/2026): su Windows le emoji delle bandiere non si disegnano e compaiono come due lettere ("MA")
+  function flag() { return ""; }
+  // nomi in piu' alfabeti (es. regioni del Marocco in latino, berbero e arabo): si tiene la parte in caratteri latini
+  var RE_LETTER = null, RE_LATIN = null;
+  try { RE_LETTER = new RegExp("\\p{L}", "u"); RE_LATIN = new RegExp("\\p{Script=Latin}", "u"); } catch (e) {}
+  function latinName(t) {
+    if (!t || !RE_LATIN) return t || "";
+    var ws = String(t).split(/\s+/).filter(Boolean);
+    if (!ws.some(function (w) { return RE_LATIN.test(w); })) return String(t).trim();
+    return ws.filter(function (w) { return RE_LATIN.test(w) || !RE_LETTER.test(w); }).join(" ").replace(/[\s\/\-–—,·|()]+$/, "").trim();
+  }
+  function lCleanAll(x) {
+    Object.keys((x && x.luoghi) || {}).forEach(function (k) { var p = x.luoghi[k]; ["paese", "regione", "citta"].forEach(function (f) { if (p[f]) p[f] = latinName(p[f]); }); });
+    return x;
+  }
   function lCC(paese) { var x = lAll().filter(function (p) { return p.paese === paese && p.cc; })[0]; return x ? x.cc : ""; }
   function lBadge(s) { var d = STATI[s] || STATI.todo; return '<span class="badge ' + d[2] + '">' + ico(d[1]) + d[0].toLowerCase() + "</span>"; }
   function lStats() {
@@ -1555,6 +1569,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         var j = await lGet("index");
         L = j.content ? await decrypt(j.content, lKey()) : { v: 1, luoghi: {} };
         L.luoghi = L.luoghi || {};
+        lCleanAll(L);
         LERR = "";
       } catch (e) { LERR = e && e.message ? e.message : String(e); }
     }
@@ -1821,6 +1836,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     for (var t = 0; t < 2; t++) {
       var j = await lGet("index"), cur = j.content ? await decrypt(j.content, lKey()) : { v: 1, luoghi: {} };
       cur.luoghi = cur.luoghi || {};
+      lCleanAll(cur);   // al primo salvataggio anche i nomi gia' archiviati restano solo in caratteri latini
       change(cur);
       try { await lPost({ op: "index", data: await sealJson(cur, lKey()), sha: j.sha }); L = cur; return; }
       catch (e) { if (e.status !== 409 || t) throw e; }
@@ -1888,9 +1904,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       if (r.wiki && r.wiki.extract && !f.descr) { f.descr = r.wiki.extract; f.wiki = r.wiki.url || ""; }
       f.sug = (r.photos || []).slice(0, 4).map(function (s) { return Object.assign({ sel: true }, s); });
       if (!f.nome && r.name) f.nome = r.name;
-      if (r.country) { f.paese = r.country; f.cc = r.country_code || ""; }
-      if (r.region) f.regione = r.region;
-      if (r.city && !f.citta) f.citta = r.city;
+      if (r.country) { f.paese = latinName(r.country); f.cc = r.country_code || ""; }
+      if (r.region) f.regione = latinName(r.region);
+      if (r.city && !f.citta) f.citta = latinName(r.city);
     } catch (e) { f.err = e && e.message ? e.message : String(e); }
     LBUSY = ""; render();
   }
