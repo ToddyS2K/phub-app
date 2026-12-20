@@ -163,6 +163,7 @@ button.tile:hover { border-color: var(--accent); }
 .hright { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
 .chip.icon { padding: 6px 9px; display: inline-flex; align-items: center; color: var(--fg); }
 .chip.icon svg { width: 16px; height: 16px; display: block; }
+.masked { letter-spacing: 2px; color: var(--muted); }
 .home, .groups, .detail, .hist { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .dcol { display: contents; }            /* telefono: i riquadri del dettaglio in un'unica colonna, ordinati con .o1-.o4 */
 .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; }
@@ -279,6 +280,76 @@ h1#title { display: flex; align-items: center; gap: 10px; }
 h1#title .logo { width: 34px; height: 34px; flex: none; display: block; border-radius: 9px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 h1#title .logo img { width: 100%; height: 100%; display: block; }
 
+/* ---------------------------------------------------------------- Luoghi */
+.l-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.l-kpis .card { padding: 10px 12px; } .l-kpis .v { font-size: 21px; } .l-kpis .l { font-size: 12px; color: var(--muted); }
+.l-country { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; text-align: left; width: 100%; }
+button.l-country:hover, .l-place:hover { border-color: var(--accent); }
+.l-thumb, .l-pth { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: var(--track); }
+.l-pth { width: 52px; height: 52px; border-radius: 9px; }
+.l-nophoto { display: grid; place-items: center; color: var(--muted); } .l-nophoto .i { width: 22px; height: 22px; }
+img.l-broken { opacity: .35; }
+.l-country .t { font-weight: 600; font-size: 15.5px; display: block; }
+.l-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.l-chips .chip { padding: 1px 8px; font-size: 11.5px; }
+.l-count { font-size: 12.5px; color: var(--muted); text-align: right; } .l-count b { display: block; color: var(--fg); font-size: 19px; font-weight: 500; }
+.l-reg { padding: 0; overflow: hidden; }
+.l-reg .rh { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.l-reg .rh .i { color: var(--muted); } .l-reg .rh .t { font-weight: 600; } .l-reg .rh .n { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--font-num); }
+.l-place { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
+.rh + .l-place, .l-reg > .l-place:first-child { border-top: 0; }
+.l-place .t { font-weight: 600; font-size: 14.5px; display: block; } .l-place .m { font-size: 12px; color: var(--muted); display: block; }
+.l-chev { color: var(--muted); }
+.badge.fav { color: var(--down); border-color: var(--down); }
+.l-detail { display: flex; flex-direction: column; gap: 12px; }
+.l-hero { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); aspect-ratio: 4 / 3; }
+.l-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.l-hero .n { position: absolute; right: 8px; bottom: 8px; font-size: 11.5px; background: rgba(0, 0, 0, .55); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.l-gal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.l-gal button { border-radius: 8px; overflow: hidden; aspect-ratio: 1; padding: 0; }
+.l-gal button.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.l-gal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.l-ttl { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.l-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.l-seg button { text-align: center; font-size: 12.5px; padding: 7px 4px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
+.l-seg button[aria-pressed="true"].soon { border-color: var(--c5); color: var(--c5); font-weight: 600; }
+.l-seg button[aria-pressed="true"].fav { border-color: var(--down); color: var(--down); font-weight: 600; }
+.l-seg button[aria-pressed="true"].ok { border-color: var(--up); color: var(--up); font-weight: 600; }
+.l-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.l-actions .btn { justify-content: center; }
+.l-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 14px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
+.l-btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
+.l-btn[disabled] { opacity: .55; cursor: wait; }
+.l-btn .i { vertical-align: 0; }
+.l-mapcard { padding: 0; overflow: hidden; } .l-map { width: 100%; height: 220px; border: 0; display: block; }
+.l-mapcard .coord { font-size: 12.5px; color: var(--muted); padding: 7px 12px; }
+.l-link { color: var(--accent); font-size: inherit; text-decoration: underline; } .l-link.danger { color: var(--down); }
+.l-form label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.l-in { width: 100%; font: inherit; font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+.l-in:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+textarea.l-in { resize: vertical; min-height: 70px; }
+.l-inrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.l-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.l-okmsg { color: var(--up); font-size: 12.5px; margin-top: 4px; display: flex; gap: 5px; align-items: center; }
+.l-drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.l-ph { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--track); }
+.l-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.l-rm { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; display: grid; place-items: center; }
+.l-rm .i { width: 16px; height: 16px; }
+.l-form .l-add, .l-add { aspect-ratio: 1; border: 1px dashed var(--muted); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; margin: 0 !important; }
+.l-add .i { width: 20px; height: 20px; }
+.l-busy { font-size: 13px; color: var(--accent); }
+.l-sug { padding: 0; border: 2px solid transparent; } .l-sug.on { border-color: var(--accent); }
+.l-sug:not(.on) img { opacity: .45; }
+.l-tick { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; }
+.l-sug.on .l-tick { background: var(--accent); } .l-tick .i { width: 14px; height: 14px; }
+.l-cred { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #fff; background: rgba(0, 0, 0, .55); padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-credit { margin-top: -6px; font-size: 11.5px; }
+.l-toast { position: fixed; left: 50%; bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; background: var(--surface);
+  color: var(--fg); border: 1px solid var(--up); border-radius: 999px; padding: 8px 16px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: opacity .4s; }
+.l-toast.err { border-color: var(--down); } .l-toast.out { opacity: 0; }
+
 /* ---------------------------------------------------------------- schermi larghi: tablet, PC, schermo intero */
 @media (min-width: 900px) {
   .app { max-width: 1280px; gap: 14px; }
@@ -304,6 +375,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
   .tr .x { grid-column: auto; text-align: right; order: 4; }
   .tr .tot { order: 5; }
   .cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+  .l-detail { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 14px; }
   .ctwo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
 }
 @media (min-width: 1400px) {
@@ -316,7 +388,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
 <div class="app">
   <header>
     <div class="hleft"><button type="button" class="back crumb" id="crumb" hidden>Tutti i servizi</button><h1 id="title">Personal HUB</h1></div>
-    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="fs" hidden></button></span>
+    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
   </header>
   <div class="msg" id="msg">Carico i dati…</div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
@@ -351,6 +423,9 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     catch (e) { return num(x, 2) + " " + (cur || CUR); }
   }
   function smoney(x, cur) { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + money(Math.abs(x), cur); }
+  // importi nascosti nella pagina dei servizi finche non si tocca l'occhio (a ogni apertura ripartono nascosti)
+  var SHOW_AMT = false;
+  function amt(s) { return SHOW_AMT ? s : '<span class="masked" aria-label="importo nascosto">••••••</span>'; }
   function num(x, dec) { return Number(x).toLocaleString("it-IT", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
   function qty(x) { return Number(x).toLocaleString("it-IT", { maximumFractionDigits: 4 }); }
   function pct(x, dec) { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), dec == null ? 2 : dec) + "%"; }
@@ -376,7 +451,12 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
   async function hkey(raw) { return crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
   async function hsign(key, data) { return new Uint8Array(await crypto.subtle.sign("HMAC", key, data)); }
 
-  async function decrypt(blob, k) {
+  async function decrypt(blob, k) {                  // archivio: JSON compresso con zlib e cifrato
+    var out = await decryptBytes(blob, k);
+    var txt = await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
+    return JSON.parse(txt);
+  }
+  async function decryptBytes(blob, k) {             // FL1 -> byte (le foto dei Luoghi non sono compresse)
     var raw = b64(blob.trim());
     if (raw[0] !== 70 || raw[1] !== 76 || raw[2] !== 49) throw new Error("formato dei dati sconosciuto");
     var nonce = raw.slice(3, 19), tag = raw.slice(19, 51), ct = raw.slice(51);
@@ -391,8 +471,28 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     }
     var ks = await Promise.all(jobs), out = new Uint8Array(ct.length);
     for (var j = 0; j < ct.length; j++) out[j] = ct[j] ^ ks[j >> 5][j & 31];
-    var txt = await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
-    return JSON.parse(txt);
+    return out;
+  }
+  // cifratura FL1 nel browser (stesso schema di phub/crypto.py): usata dai Luoghi prima di inviare elenco e foto
+  function bytesToB64(u) { var s = ""; for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  async function encryptBytes(plain, k) {
+    var key = await hkey(b64url(k));
+    var ke = await hkey(await hsign(key, utf8("enc"))), km = await hkey(await hsign(key, utf8("mac")));
+    var nonce = crypto.getRandomValues(new Uint8Array(16)), n = Math.ceil(plain.length / 32), jobs = [];
+    for (var i = 0; i < n; i++) {
+      var c = new Uint8Array(20); c.set(nonce); new DataView(c.buffer).setUint32(16, i, false);
+      jobs.push(hsign(ke, c));
+    }
+    var ks = await Promise.all(jobs), ct = new Uint8Array(plain.length);
+    for (var j = 0; j < plain.length; j++) ct[j] = plain[j] ^ ks[j >> 5][j & 31];
+    var mac = new Uint8Array(16 + ct.length); mac.set(nonce); mac.set(ct, 16);
+    var tag = await hsign(km, mac), out = new Uint8Array(3 + 16 + 32 + ct.length);
+    out.set([70, 76, 49]); out.set(nonce, 3); out.set(tag, 19); out.set(ct, 51);
+    return bytesToB64(out);
+  }
+  async function sealJson(obj, k) {
+    var z = await new Response(new Blob([utf8(JSON.stringify(obj))]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer();
+    return encryptBytes(new Uint8Array(z), k);
   }
 
   async function load() {
@@ -432,6 +532,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
   function niceName(conid) { var a = asset(conid), i = ins(conid); return a.nome || i.description || i.symbol || ""; }
 
   $("crumb").addEventListener("click", function () { go("hub"); });
+  $("eye").addEventListener("click", function () { SHOW_AMT = !SHOW_AMT; render(); });
 
   function go(view, conid, push) {
     state.from = state.view;
@@ -463,7 +564,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     if (!inTg || !tg.BackButton) return;
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
-  var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto" };   // viste di dettaglio: Indietro torna alla lista
+  var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
   if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
@@ -489,6 +590,8 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     $("crumb").hidden = hub;
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub;
+    $("eye").hidden = !hub;
+    if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
     else $("title").textContent = sv.name;
     $("sub").textContent = (DEMO ? "DATI DI PROVA" + (hub ? "" : " · ") : "") + (hub ? "" : sv.sub());
@@ -497,6 +600,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     $("view").innerHTML = hub ? viewHub() : VIEWS[v]();
     if (v === "history") drawNav();
     if (v === "asset") drawAssetChart(state.conid);
+    if (/^l-/.test(v)) lFillPhotos();
     if (v === "k-hist") drawSeries("kchart", "ktip", Object.keys(K().snapshots || {}).sort().map(function (d) { return { d: d, v: K().snapshots[d].total, c: K().snapshots[d].cash }; }));
   }
   var VIEWS = {
@@ -507,7 +611,9 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     "c-spese": function () { return cSpese(); }, "c-meet": function () { return cMeet(); }, "c-norme": function () { return cNorme(); },
     "c-com": function () { return cCom(state.conid); },
     "k-home": function () { return kHome(); }, "k-moves": function () { return kMoves(); }, "k-hist": function () { return kHist(); },
-    "k-asset": function () { return kAsset(state.conid); }
+    "k-asset": function () { return kAsset(state.conid); },
+    "l-home": function () { return lHome(); }, "l-list": function () { return lList(); }, "l-add": function () { return lForm(null); },
+    "l-country": function () { return lCountry(state.conid); }, "l-place": function () { return lPlace(state.conid); }, "l-edit": function () { return lForm(state.conid); }
   };
   // ogni servizio ha il suo orario di aggiornamento (meta.updated e' l'ultimo scritto, di qualunque servizio)
   function updated(iso) {
@@ -518,6 +624,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
   // ---------------------------------------------------------------- home del PHub: un riquadro per servizio
   // Per aggiungere un servizio: una voce in SERVICES (qui), la sua vista, e il pulsante in phub/services.py.
   var ICONS = {
+    luoghi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
     condominio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>',
     crypto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h5.5a3 3 0 0 1 0 6H9zM9 12h6.5a3 3 0 0 1 0 6H9zM9 6v12M11 3v3M14 3v3M11 18v3M14 18v3"/></svg>',
@@ -530,9 +637,9 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
       foot: function () { return "Fonte: Interactive Brokers (report Flex) · aggiornato il " + updated((D.meta || {}).updated_portfolio || (D.meta || {}).updated); },
       tile: function () {
         var s = D.summary;
-        return '<div class="big num">' + money(s.total) + "</div>" +
-          (s.day_change != null ? '<div class="num ' + cls(s.day_change) + '">' + smoney(s.day_change) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") +
-          '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + smoney(s.pnl) + " (" + pct(s.pnl_pct) + ")</div>" +
+        return '<div class="big num">' + amt(money(s.total)) + "</div>" +
+          (s.day_change != null ? '<div class="num ' + cls(s.day_change) + '">' + amt(smoney(s.day_change)) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") +
+          '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + amt(smoney(s.pnl)) + " (" + pct(s.pnl_pct) + ")</div>" +
           '<div class="sub">Interactive Brokers · dati al ' + dmy(s.date) + "</div>";
       } },
     { id: "condominio", name: "Condominio", view: "c-todo",
@@ -557,10 +664,23 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
       tile: function () {
         var s = K().summary;
         if (!s) return '<div class="sub">In attesa del primo aggiornamento da Kraken.</div>';
-        return '<div class="big num">' + money(s.total) + "</div>" +
-          (s.day_change != null ? '<div class="num ' + cls(s.day_change) + '">' + smoney(s.day_change) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") +
-          (s.pnl_pct != null ? '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + smoney(s.pnl) + " (" + pct(s.pnl_pct) + ")</div>" : "") +
+        return '<div class="big num">' + amt(money(s.total)) + "</div>" +
+          (s.day_change != null ? '<div class="num ' + cls(s.day_change) + '">' + amt(smoney(s.day_change)) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") +
+          (s.pnl_pct != null ? '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + amt(smoney(s.pnl)) + " (" + pct(s.pnl_pct) + ")</div>" : "") +
           '<div class="sub">Kraken · ' + s.positions.length + (s.positions.length === 1 ? " crypto" : " crypto") + "</div>";
+      } },
+    { id: "luoghi", name: "Luoghi", view: "l-home",
+      tabs: [["l-home", "Paesi", "globe"], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
+      sub: function () { return "Archivio dei posti da visitare"; },
+      foot: function () { return "Foto e dati sono cifrati sul telefono prima dell'invio e restano nel repository privato phub-luoghi."; },
+      tile: function () {
+        if (LERR) return '<div class="sub">Non raggiungibile: ' + esc(LERR) + "</div>";
+        if (!L) return '<div class="sub">Carico i luoghi…</div>';
+        var s = lStats();
+        if (!s.n) return '<div>Nessun luogo ancora: aggiungi il primo.</div>';
+        return '<div class="big num">' + s.n + ' <span style="font-size:15px;font-weight:400">' + (s.n === 1 ? "luogo" : "luoghi") + "</span></div>" +
+          "<div>" + s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " · " + s.ok + (s.ok === 1 ? " visitato" : " visitati") + " · " + (s.n - s.ok) + " da visitare</div>" +
+          (s.last ? '<div class="sub">Ultimo aggiunto: ' + esc(s.last.nome) + "</div>" : "");
       } }
   ];
   function viewHub() {
@@ -576,6 +696,16 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
   // logo del Personal HUB (assets/branding/phub_icon_512.png, oro antico): lo stesso file dell'icona della pagina
   function logoImg() { var l = document.querySelector('link[rel="icon"]'); return '<img src="' + (l ? l.href : "") + '" alt="">'; }
   var IC = {
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     arrowl: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6 2.4-.5 4.9-2 5.9-3"/>',
@@ -1324,6 +1454,350 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     show();
   }
 
+  // ---------------------------------------------------------------- Luoghi (archivio dei posti da visitare)
+  // Elenco e foto stanno, cifrati, nel repository privato phub-luoghi; la funzione Vercel (src/luoghi_api) li legge e
+  // li scrive. La pagina cifra tutto prima di inviarlo: la funzione vede solo dati cifrati. Aggiungere e modificare
+  // richiede la firma di Telegram (solo dentro la Mini App); guardare funziona anche dal browser.
+  var LUOGHI_API = "https://phub-luoghi.vercel.app/api/luoghi";      // #...&a=<indirizzo> per provarne un altro
+  var L = null, LERR = "", LF = null, LPH = {}, LBUSY = "";
+  var STATI = { todo: ["Da visitare", "flag", "soon"], fav: ["Preferito", "heart", "fav"], ok: ["Visitato", "check", "ok"] };
+  function lApi() { return params().a || LUOGHI_API; }
+  function lKey() { return params().k; }
+  function lAll() { return L ? Object.keys(L.luoghi || {}).map(function (id) { var x = L.luoghi[id]; x.id = id; return x; }) : []; }
+  function rid() { return bytesToB64(crypto.getRandomValues(new Uint8Array(12))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function flag(cc) { return /^[A-Z]{2}$/.test(cc || "") ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) + " " : ""; }
+  function lCC(paese) { var x = lAll().filter(function (p) { return p.paese === paese && p.cc; })[0]; return x ? x.cc : ""; }
+  function lBadge(s) { var d = STATI[s] || STATI.todo; return '<span class="badge ' + d[2] + '">' + ico(d[1]) + d[0].toLowerCase() + "</span>"; }
+  function lStats() {
+    var all = lAll(), paesi = {};
+    all.forEach(function (p) { paesi[p.paese || "—"] = 1; });
+    var last = all.slice().sort(function (a, b) { return (b.creato || "").localeCompare(a.creato || ""); })[0];
+    return { n: all.length, paesi: Object.keys(paesi).length, ok: all.filter(function (p) { return p.stato === "ok"; }).length, last: last };
+  }
+
+  async function lGet(op, extra) {
+    var r = await fetch(lApi() + "?op=" + op + (extra || ""), { cache: op === "index" ? "no-store" : "default" });
+    if (!r.ok) { var j = await r.json().catch(function () { return {}; }); throw new Error(j.error || "il servizio ha risposto " + r.status); }
+    return op === "photo" ? r.text() : r.json();
+  }
+  async function lPost(body) {
+    if (!inTg || !tg.initData) throw new Error("Per aggiungere o modificare apri la Mini App da Telegram.");
+    var r = await fetch(lApi(), { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify(body) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(j.error || "il servizio ha risposto " + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  async function loadLuoghi() {
+    if (DEMO) { L = L || D.luoghi_demo || { v: 1, luoghi: {} }; LERR = ""; }
+    else {
+      try {
+        var j = await lGet("index");
+        L = j.content ? await decrypt(j.content, lKey()) : { v: 1, luoghi: {} };
+        L.luoghi = L.luoghi || {};
+        LERR = "";
+      } catch (e) { LERR = e && e.message ? e.message : String(e); }
+    }
+    if (state.view === "hub" || /^l-/.test(state.view)) render();
+  }
+
+  // ---- foto: miniatura (<id>_t) nelle liste, foto intera nella scheda; nella demo, paesaggi disegnati
+  function lPhoto(pid, thumb) {
+    var key = pid + (thumb ? "_t" : "");
+    if (!LPH[key]) {
+      LPH[key] = pid.indexOf("demo:") === 0 ? Promise.resolve("data:image/svg+xml," + encodeURIComponent(demoLandscape(pid.slice(5))))
+        : lGet("photo", "&id=" + encodeURIComponent(key)).then(function (t) { return decryptBytes(t, lKey()); })
+          .then(function (b) { return URL.createObjectURL(new Blob([b], { type: "image/jpeg" })); });
+      LPH[key].catch(function () { delete LPH[key]; });
+    }
+    return LPH[key];
+  }
+  function lImg(pid, thumb, cls) {
+    return pid ? '<img class="' + (cls || "") + '" data-pid="' + esc(pid) + '"' + (thumb ? ' data-thumb="1"' : "") + ' alt="" loading="lazy">'
+      : '<span class="' + (cls || "") + ' l-nophoto">' + ico("pin") + "</span>";
+  }
+  function lFillPhotos() {
+    Array.prototype.forEach.call(document.querySelectorAll("img[data-pid]"), function (im) {
+      lPhoto(im.getAttribute("data-pid"), !!im.getAttribute("data-thumb")).then(function (u) { im.src = u; }, function () { im.classList.add("l-broken"); });
+    });
+  }
+  function demoLandscape(k) {                          // segnaposto della demo: cielo, sole, colline o mare, case
+    var P = { mare: ["#7fc3f0", "#d9f0ff", "#e8d9b8", "#1f7fb8"], collina: ["#9fd3f5", "#e9f6ff", "#8fb36b", ""], tramonto: ["#f2b87a", "#ffe6c7", "#c9a878", ""],
+      roccia: ["#f5a36b", "#ffd7a8", "#a2774e", ""], spiaggia: ["#86ccf2", "#e3f5ff", "#e0a35c", "#1795b8"], bosco: ["#f6c59a", "#ffe9d6", "#3d6b45", ""] }[k] || ["#9fd3f5", "#e9f6ff", "#8fb36b", ""];
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P[0] + '"/><stop offset="1" stop-color="' + P[1] + '"/></linearGradient></defs>' +
+      '<rect width="160" height="100" fill="url(#s)"/><circle cx="122" cy="24" r="10" fill="#ffe6a3"/><path d="M0 72 Q36 44 72 62 T160 54 V100 H0Z" fill="' + P[2] + '"/>' +
+      (P[3] ? '<path d="M0 74 Q40 70 80 74 T160 74 V100 H0Z" fill="' + P[3] + '"/>' : '<path d="M30 60h8v12h-8zM42 56h8v16h-8zM54 60h8v12h-8z" fill="#f6efe2"/>') + "</svg>";
+  }
+
+  // ---- viste
+  function lState() {
+    if (LERR) return '<div class="msg err">Luoghi non raggiungibile: ' + esc(LERR) + ".<br>Se il servizio non è ancora configurato, vedi il manuale PHUB_Guida_Luoghi.</div>";
+    if (!L) return '<div class="msg">Carico i luoghi…</div>';
+    return "";
+  }
+  function lHome() {
+    var st = lState(); if (st) return st;
+    var all = lAll(), s = lStats();
+    if (!all.length) return '<div class="card meet">' + head("pin", "Il tuo archivio è vuoto") + '<div class="sub">Aggiungi il primo posto che vuoi visitare: nome, link di Google Maps e qualche foto.</div>' +
+      '<button type="button" class="l-btn" data-goto="l-add">' + ico("plus") + "Aggiungi un luogo</button></div>";
+    var by = {};
+    all.forEach(function (p) { var k = p.paese || "Senza paese"; (by[k] = by[k] || []).push(p); });
+    var h = '<div class="l-kpis"><div class="card"><div class="v num">' + s.n + '</div><div class="l">luoghi</div></div><div class="card"><div class="v num">' + s.paesi +
+      '</div><div class="l">paesi</div></div><div class="card"><div class="v num">' + s.ok + '</div><div class="l">visitati</div></div></div>';
+    h += '<div class="stack cgrid">' + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || a.localeCompare(b); }).map(function (k) {
+      var ps = by[k], regs = {}, cover = ps.filter(function (p) { return (p.foto || []).length; })[0];
+      ps.forEach(function (p) { regs[p.regione || "—"] = 1; });
+      return '<button type="button" class="card l-country" data-lcountry="' + esc(k) + '">' + lImg(cover && cover.foto[0], true, "l-thumb") +
+        '<span><span class="t">' + flag(lCC(k)) + esc(k) + '</span><span class="l-chips">' + Object.keys(regs).sort().map(function (r) { return '<span class="chip">' + esc(r) + "</span>"; }).join("") + "</span></span>" +
+        '<span class="l-count"><b class="num">' + ps.length + "</b>" + (ps.length === 1 ? "luogo" : "luoghi") + "</span></button>";
+    }).join("") + "</div>";
+    return h;
+  }
+  function lRow(p) {
+    return '<button type="button" class="l-place" data-lplace="' + esc(p.id) + '">' + lImg((p.foto || [])[0], true, "l-pth") +
+      '<span><span class="t">' + esc(p.nome) + '</span><span class="m">' + esc(p.citta || "") + "</span>" +
+      '<span style="margin-top:3px;display:block">' + lBadge(p.stato) + "</span></span>" + '<span class="l-chev">' + ico("chev") + "</span></button>";
+  }
+  function lCountry(k) {
+    var st = lState(); if (st) return st;
+    var ps = lAll().filter(function (p) { return (p.paese || "Senza paese") === k; }), regs = {};
+    ps.forEach(function (p) { (regs[p.regione || "Senza regione"] = regs[p.regione || "Senza regione"] || []).push(p); });
+    var ok = ps.filter(function (p) { return p.stato === "ok"; }).length;
+    return backBtn() + '<div class="dhead"><h1>' + flag(lCC(k)) + esc(k) + '</h1><div class="sub">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") + " in " +
+      Object.keys(regs).length + (Object.keys(regs).length === 1 ? " regione" : " regioni") + " · " + ok + (ok === 1 ? " visitato" : " visitati") + "</div></div>" +
+      '<div class="stack cgrid">' + Object.keys(regs).sort().map(function (r) {
+        return '<div class="card l-reg"><div class="rh">' + ico("map") + '<span class="t">' + esc(r) + '</span><span class="n">' + regs[r].length + "</span></div>" +
+          regs[r].sort(function (a, b) { return a.nome.localeCompare(b.nome); }).map(lRow).join("") + "</div>";
+      }).join("") + "</div>";
+  }
+  function lList() {
+    var st = lState(); if (st) return st;
+    var f = state.lfilter || "", all = lAll().filter(function (p) { return !f || p.stato === f; })
+      .sort(function (a, b) { return (a.paese || "").localeCompare(b.paese || "") || (a.regione || "").localeCompare(b.regione || "") || a.nome.localeCompare(b.nome); });
+    var chips = [["", "Tutti"], ["todo", "Da visitare"], ["fav", "Preferiti"], ["ok", "Visitati"]].map(function (c) {
+      return '<button type="button" class="chip" data-lfilter="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + "</button>";
+    }).join("");
+    return '<div class="chips">' + chips + '</div><div class="card l-reg">' + (all.length ? all.map(function (p) {
+      return lRow(p).replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + [p.regione, p.paese].filter(Boolean).join(", ")) + (p.citta ? " · " : ""));
+    }).join("") : '<div class="sub" style="padding:12px">Nessun luogo in questo elenco.</div>') + "</div>";
+  }
+  function lMapsLink(p) { return p.lat != null ? "https://www.google.com/maps/search/?api=1&query=" + p.lat + "," + p.lng : p.maps || ""; }
+  function lPlace(id) {
+    var st = lState(); if (st) return st;
+    var p = L.luoghi[id]; if (!p) return backBtn() + empty("Luogo non trovato.");
+    p.id = id;
+    var fotos = p.foto || [], sel = Math.min(state.lphoto || 0, Math.max(0, fotos.length - 1));
+    var h = backBtn();
+    h += '<div class="l-detail"><div class="stack">';
+    if (fotos.length) {
+      var cr = (p.foto_info || {})[fotos[sel]];
+      h += '<div class="l-hero">' + lImg(fotos[sel], false) + (fotos.length > 1 ? '<span class="n">' + (sel + 1) + " / " + fotos.length + "</span>" : "") + "</div>";
+      if (cr) h += '<div class="sub l-credit">Foto: ' + esc(cr.autore || "") + (cr.licenza ? " · " + esc(cr.licenza) : "") +
+        (cr.fonte ? ' · <a href="' + esc(cr.fonte) + '" target="_blank" rel="noopener" data-ext>Wikimedia Commons</a>' : " · Wikimedia Commons") + "</div>";
+      if (fotos.length > 1) h += '<div class="l-gal">' + fotos.map(function (f, i) { return '<button type="button" data-lsel="' + i + '"' + (i === sel ? ' class="on"' : "") + ">" + lImg(f, true) + "</button>"; }).join("") + "</div>";
+    }
+    h += '<div class="card meet"><div><div class="l-ttl">' + esc(p.nome) + '</div><div class="metas" style="margin-top:5px">' +
+      [[null, flag(p.cc) + (p.paese || "")], ["map", p.regione], ["pin", p.citta]].filter(function (f) { return f[1] && f[1].trim(); })
+        .map(function (f) { return "<span>" + (f[0] ? ico(f[0]) : "") + esc(f[1]) + "</span>"; }).join("") + "</div>" +
+      '<div class="mbadges">' + lBadge(p.stato) + (p.periodo ? '<span class="badge">' + ico("calendar") + esc(p.periodo) + "</span>" : "") + "</div></div>" +
+      '<div class="l-seg" role="group" aria-label="Stato">' + Object.keys(STATI).map(function (s) {
+        return '<button type="button" data-lstato="' + s + '" aria-pressed="' + (p.stato === s) + '" class="' + STATI[s][2] + '">' + STATI[s][0] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="l-actions">' + (lMapsLink(p) ? '<a class="btn" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext>' + ico("ext") + "Apri in Google Maps</a>" : "") +
+      '<button type="button" class="l-btn ghost" data-ledit="' + esc(id) + '">' + ico("edit") + "Modifica</button></div></div></div>";
+    h += '<div class="stack">';
+    if (p.lat != null) h += '<div class="card l-mapcard"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" src="https://maps.google.com/maps?q=' +
+      p.lat + "," + p.lng + '&z=14&output=embed"></iframe><div class="coord num">' + p.lat + ", " + p.lng + "</div></div>";
+    if (p.descrizione) h += '<div class="card">' + head("info", "Cosa c'è") + '<div class="prose" style="font-size:14px">' + esc(p.descrizione) + "</div>" +
+      (p.wiki ? '<div class="sub" style="margin-top:6px"><a href="' + esc(p.wiki) + '" target="_blank" rel="noopener" data-ext>Leggi la voce su Wikipedia</a></div>' : "") + "</div>";
+    if (p.note) h += '<div class="card">' + head("doc", "Note") + '<div class="prose" style="font-size:14px">' + esc(p.note) + "</div></div>";
+    h += '<div class="sub">Aggiunto il ' + dmy((p.creato || "").slice(0, 10)) + (p.aggiornato && p.aggiornato !== p.creato ? " · modificato il " + dmy(p.aggiornato.slice(0, 10)) : "") +
+      ' · <button type="button" class="l-link danger" data-ldel="' + esc(id) + '">Elimina il luogo</button></div>';
+    return h + "</div></div>";
+  }
+
+  // ---- modulo (nuovo luogo o modifica)
+  function lNewForm(id) {
+    var p = id && L && L.luoghi[id];
+    return { id: id || null, nome: p ? p.nome : "", maps: p ? p.maps || "" : "", lat: p ? p.lat : null, lng: p ? p.lng : null,
+      paese: p ? p.paese || "" : "", cc: p ? p.cc || "" : "", regione: p ? p.regione || "" : "", citta: p ? p.citta || "" : "",
+      stato: p ? p.stato || "todo" : "todo", periodo: p ? p.periodo || "" : "", note: p ? p.note || "" : "",
+      descr: p ? p.descrizione || "" : "", wiki: p ? p.wiki || "" : "", info: p ? Object.assign({}, p.foto_info || {}) : {},
+      keep: p ? (p.foto || []).slice() : [], orig: p ? (p.foto || []).slice() : [], add: [], sug: [], msg: "", err: "" };
+  }
+  function lForm(id) {
+    var st = lState(); if (st) return st;
+    if (!LF || LF.id !== (id || null)) LF = lNewForm(id);
+    var f = LF, paesi = {}, regioni = {};
+    lAll().forEach(function (p) { if (p.paese) paesi[p.paese] = 1; if (p.regione && (!f.paese || p.paese === f.paese)) regioni[p.regione] = 1; });
+    function inp(name, label, ph, list) {
+      return '<div><label for="lf-' + name + '">' + label + '</label><input class="l-in" id="lf-' + name + '" data-lf="' + name + '" value="' + esc(f[name] || "") + '" placeholder="' + esc(ph || "") + '"' +
+        (list ? ' list="ll-' + name + '"' : "") + " autocomplete=\"off\">" + (list ? '<datalist id="ll-' + name + '">' + Object.keys(list).sort().map(function (x) { return '<option value="' + esc(x) + '">'; }).join("") + "</datalist>" : "") + "</div>";
+    }
+    var h = (id ? backBtn() + '<div class="dhead"><h1>Modifica: ' + esc(f.nome) + "</h1></div>" : "");
+    if (!DEMO && !(inTg && tg.initData)) h += '<div class="msg">Dal browser i luoghi si guardano soltanto: per aggiungere o modificare apri la Mini App da Telegram.</div>';
+    h += '<div class="card meet l-form">' + inp("nome", "Nome del luogo", "Es. Setenil de las Bodegas") +
+      '<div><label for="lf-maps">Link di Google Maps o coordinate</label><div class="l-inrow"><input class="l-in" id="lf-maps" data-lf="maps" value="' + esc(f.maps) +
+      '" placeholder="https://maps.app.goo.gl/… oppure 36.8636, -5.1800" autocomplete="off"><button type="button" class="l-btn ghost" data-lfind>' + ico("target") + "Crea scheda</button></div>" +
+      (f.lat != null ? '<div class="l-okmsg">' + ico("check") + "Posizione: " + f.lat + ", " + f.lng + "</div>" :
+        '<div class="sub" style="margin-top:4px">In Google Maps apri il luogo, tocca Condividi e copia il link: "Crea scheda" compila nome, posizione, paese, regione, descrizione e foto proposte.</div>') + "</div>" +
+      '<div class="l-two">' + inp("paese", "Paese", "Es. Spagna", paesi) + inp("regione", "Regione", "Es. Andalucía", regioni) + "</div>" +
+      inp("citta", "Città o zona", "Es. Cádiz") +
+      '<div><label for="lf-descr">Descrizione</label><textarea class="l-in" id="lf-descr" data-lf="descr" rows="4" placeholder="Cosa si trova lì (la propone Wikipedia con Crea scheda)">' + esc(f.descr) + "</textarea>" +
+      (f.wiki ? '<div class="sub" style="margin-top:4px">Fonte: <a href="' + esc(f.wiki) + '" target="_blank" rel="noopener" data-ext>Wikipedia</a> (testo CC BY-SA)</div>' : "") + "</div>" +
+      (f.sug.length ? '<div><label>Foto proposte da Wikimedia Commons: tocca per scegliere</label><div class="l-drop">' + f.sug.map(function (s, i) {
+        return '<button type="button" class="l-ph l-sug' + (s.sel ? " on" : "") + '" data-lsug="' + i + '" aria-pressed="' + !!s.sel + '"><img src="' + esc(s.url.indexOf("demo:") === 0 ? "data:image/svg+xml," + encodeURIComponent(demoLandscape(s.url.slice(5))) : s.url) +
+          '" alt="" loading="lazy"><span class="l-tick">' + ico("check") + '</span><span class="l-cred">' + esc(s.author) + "</span></button>";
+      }).join("") + "</div></div>" : "") +
+      '<div><label>Foto</label><div class="l-drop">' + f.keep.map(function (pid) {
+        return '<span class="l-ph">' + lImg(pid, true) + '<button type="button" class="l-rm" data-lrm="' + esc(pid) + '" aria-label="Togli foto">' + ico("x") + "</button></span>";
+      }).join("") + f.add.map(function (a, i) {
+        return '<span class="l-ph"><img src="' + a.url + '" alt=""><button type="button" class="l-rm" data-lrmnew="' + i + '" aria-label="Togli foto">' + ico("x") + "</button></span>";
+      }).join("") + '<label class="l-add">' + ico("cam") + "<span>Aggiungi foto</span>" + '<input type="file" accept="image/*" multiple data-lfiles hidden></label></div></div>' +
+      '<div><label>Stato</label><div class="l-seg">' + Object.keys(STATI).map(function (s) {
+        return '<button type="button" data-lfstato="' + s + '" aria-pressed="' + (f.stato === s) + '" class="' + STATI[s][2] + '">' + STATI[s][0] + "</button>";
+      }).join("") + "</div></div>" +
+      inp("periodo", "Periodo migliore (facoltativo)", "Es. aprile–giugno") +
+      '<div><label for="lf-note">Note</label><textarea class="l-in" id="lf-note" data-lf="note" rows="3" placeholder="Cosa vedere, dove parcheggiare, dove mangiare…">' + esc(f.note) + "</textarea></div>" +
+      (f.err ? '<div class="msg err">' + esc(f.err) + "</div>" : "") + (LBUSY ? '<div class="l-busy">' + esc(LBUSY) + "</div>" : "") +
+      '<button type="button" class="l-btn" data-lsave' + (LBUSY ? " disabled" : "") + ">" + ico("plus") + (id ? "Salva le modifiche" : "Salva nel mio archivio") + "</button></div>";
+    return h;
+  }
+
+  // ---- azioni
+  async function lResize(file, max, q) {
+    var bmp = await createImageBitmap(file), s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    var c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    var blob = await new Promise(function (r) { c.toBlob(r, "image/jpeg", q); });
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+  async function lFetchImage(url) {                   // foto di Commons: diretta dal browser, altrimenti tramite la funzione
+    try { var r = await fetch(url, { mode: "cors" }); if (r.ok) return await r.blob(); } catch (e) {}
+    var j = await lPost({ op: "image", url: url });
+    return new Blob([b64(j.data)], { type: "image/jpeg" });
+  }
+  async function lWriteIndex(change) {                 // rilegge l'elenco piu' recente, applica la modifica, salva (1 nuovo tentativo)
+    if (DEMO) { change(L); return; }
+    for (var t = 0; t < 2; t++) {
+      var j = await lGet("index"), cur = j.content ? await decrypt(j.content, lKey()) : { v: 1, luoghi: {} };
+      cur.luoghi = cur.luoghi || {};
+      change(cur);
+      try { await lPost({ op: "index", data: await sealJson(cur, lKey()), sha: j.sha }); L = cur; return; }
+      catch (e) { if (e.status !== 409 || t) throw e; }
+    }
+  }
+  function lBusy(text) { LBUSY = text; if (/^l-(add|edit)$/.test(state.view)) render(); }
+  async function lSave() {
+    var f = LF; f.err = "";
+    if (!f.nome.trim() || !f.paese.trim() || !f.regione.trim()) { f.err = "Servono almeno nome, paese e regione."; render(); return; }
+    try {
+      var fotos = f.keep.slice(), info = {};
+      f.keep.forEach(function (x) { if (f.info[x]) info[x] = f.info[x]; });
+      var picked = f.sug.filter(function (s) { return s.sel; });
+      for (var j = 0; j < picked.length; j++) {
+        lBusy("Scarico e salvo la foto proposta " + (j + 1) + " di " + picked.length + "…");
+        var s = picked[j], sid = DEMO ? s.url : rid();
+        if (!DEMO) {
+          var blob = await lFetchImage(s.url);
+          await lPost({ op: "photo", id: sid + "_t", data: await encryptBytes(await lResize(blob, 360, 0.78), lKey()) });
+          await lPost({ op: "photo", id: sid, data: await encryptBytes(await lResize(blob, 1600, 0.82), lKey()) });
+        }
+        fotos.push(sid);
+        info[sid] = { autore: s.author, licenza: s.license, fonte: s.page };
+      }
+      for (var i = 0; i < f.add.length; i++) {
+        lBusy("Preparo e carico la foto " + (i + 1) + " di " + f.add.length + "…");
+        var pid = DEMO ? "demo:" + ["mare", "collina", "tramonto", "roccia", "spiaggia", "bosco"][i % 6] : rid();
+        if (!DEMO) {
+          var big = await lResize(f.add[i].file, 1600, 0.82), small = await lResize(f.add[i].file, 360, 0.78);
+          await lPost({ op: "photo", id: pid + "_t", data: await encryptBytes(small, lKey()) });
+          await lPost({ op: "photo", id: pid, data: await encryptBytes(big, lKey()) });
+        }
+        fotos.push(pid);
+      }
+      lBusy("Salvo il luogo…");
+      var id = f.id || rid(), now = new Date().toISOString();
+      await lWriteIndex(function (cur) {
+        var old = cur.luoghi[id] || {};
+        cur.luoghi[id] = { nome: f.nome.trim(), maps: f.maps.trim(), lat: f.lat, lng: f.lng, paese: f.paese.trim(), cc: f.cc || lCC(f.paese.trim()),
+          regione: f.regione.trim(), citta: f.citta.trim(), stato: f.stato, periodo: f.periodo.trim(), note: f.note.trim(), foto: fotos,
+          descrizione: f.descr.trim(), wiki: f.wiki, foto_info: info, creato: old.creato || now, aggiornato: now };
+      });
+      f.orig.filter(function (x) { return fotos.indexOf(x) < 0 && x.indexOf("demo:") !== 0; }).forEach(function (x) {   // foto tolte: si cancellano
+        lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
+      });
+      f.add.forEach(function (a) { URL.revokeObjectURL(a.url); });
+      LF = null; LBUSY = "";
+      toast(DEMO ? "Demo: luogo salvato solo in questa pagina" : "Luogo salvato");
+      state.lphoto = 0;
+      if (f.id) history.back();
+      else { state.view = "l-home"; history.replaceState({ view: "l-home" }, ""); go("l-place", id); }   // Indietro porta a Paesi, non al modulo
+    } catch (e) { LBUSY = ""; f.err = e && e.message ? e.message : String(e); render(); }
+  }
+  async function lFind() {
+    var f = LF, url = (f.maps || "").trim(); f.err = "";
+    if (!url) { f.err = "Incolla prima il link di Google Maps o le coordinate."; render(); return; }
+    try {
+      lBusy("Creo la scheda: posizione, descrizione e foto…");
+      var r = DEMO ? { lat: 36.8636, lng: -5.18, name: "Setenil de las Bodegas", country: "Spagna", region: "Andalusia", city: "Setenil de las Bodegas", country_code: "ES",
+        wiki: { lang: "it", url: "https://it.wikipedia.org/wiki/Setenil_de_las_Bodegas", extract: "Setenil de las Bodegas è un comune spagnolo situato nella comunità autonoma dell'Andalusia, famoso per le case costruite sotto le rocce." },
+        photos: [{ url: "demo:roccia", author: "Autore di prova", license: "CC BY-SA 4.0", page: "" }, { url: "demo:collina", author: "Autore di prova", license: "CC BY 4.0", page: "" },
+                 { url: "demo:tramonto", author: "Autore di prova", license: "CC BY-SA 3.0", page: "" }] } : await lPost({ op: "resolve", url: url });
+      f.lat = r.lat; f.lng = r.lng;
+      if (r.wiki && r.wiki.extract && !f.descr) { f.descr = r.wiki.extract; f.wiki = r.wiki.url || ""; }
+      f.sug = (r.photos || []).slice(0, 4).map(function (s) { return Object.assign({ sel: true }, s); });
+      if (!f.nome && r.name) f.nome = r.name;
+      if (r.country) { f.paese = r.country; f.cc = r.country_code || ""; }
+      if (r.region) f.regione = r.region;
+      if (r.city && !f.citta) f.citta = r.city;
+    } catch (e) { f.err = e && e.message ? e.message : String(e); }
+    LBUSY = ""; render();
+  }
+  async function lSetState(id, s) {
+    try { await lWriteIndex(function (cur) { if (cur.luoghi[id]) { cur.luoghi[id].stato = s; cur.luoghi[id].aggiornato = new Date().toISOString(); } }); toast("Stato aggiornato: " + STATI[s][0].toLowerCase()); }
+    catch (e) { toast(e.message || String(e), true); }
+    render();
+  }
+  async function lDelete(id) {
+    var p = L.luoghi[id]; if (!p || !window.confirm("Eliminare \u201c" + p.nome + "\u201d e le sue foto?")) return;
+    try {
+      await lWriteIndex(function (cur) { delete cur.luoghi[id]; });
+      (p.foto || []).filter(function (x) { return x.indexOf("demo:") !== 0; }).forEach(function (x) {
+        lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
+      });
+      toast("Luogo eliminato"); history.back();
+    } catch (e) { toast(e.message || String(e), true); }
+  }
+  function toast(text, err) {
+    var t = document.createElement("div"); t.className = "l-toast" + (err ? " err" : ""); t.textContent = text;
+    document.body.appendChild(t); setTimeout(function () { t.classList.add("out"); }, 2600); setTimeout(function () { t.remove(); }, 3100);
+  }
+  $("view").addEventListener("click", function (e) {
+    var c = e.target.closest("[data-lcountry]"); if (c) { go("l-country", c.getAttribute("data-lcountry")); return; }
+    var p = e.target.closest("[data-lplace]"); if (p) { state.lphoto = 0; go("l-place", p.getAttribute("data-lplace")); return; }
+    var fl = e.target.closest("[data-lfilter]"); if (fl) { state.lfilter = fl.getAttribute("data-lfilter"); render(); return; }
+    var sl = e.target.closest("[data-lsel]"); if (sl) { state.lphoto = +sl.getAttribute("data-lsel"); render(); return; }
+    var ed = e.target.closest("[data-ledit]"); if (ed) { LF = null; go("l-edit", ed.getAttribute("data-ledit")); return; }
+    var dl = e.target.closest("[data-ldel]"); if (dl) { lDelete(dl.getAttribute("data-ldel")); return; }
+    var ls = e.target.closest("[data-lstato]"); if (ls) { lSetState(state.conid, ls.getAttribute("data-lstato")); return; }
+    if (!LF) return;
+    var fs = e.target.closest("[data-lfstato]"); if (fs) { LF.stato = fs.getAttribute("data-lfstato"); render(); return; }
+    var rm = e.target.closest("[data-lrm]"); if (rm) { LF.keep = LF.keep.filter(function (x) { return x !== rm.getAttribute("data-lrm"); }); render(); return; }
+    var sg = e.target.closest("[data-lsug]"); if (sg) { var it = LF.sug[+sg.getAttribute("data-lsug")]; it.sel = !it.sel; render(); return; }
+    var rn = e.target.closest("[data-lrmnew]"); if (rn) { var a = LF.add.splice(+rn.getAttribute("data-lrmnew"), 1)[0]; if (a) URL.revokeObjectURL(a.url); render(); return; }
+    if (e.target.closest("[data-lfind]")) { lFind(); return; }
+    if (e.target.closest("[data-lsave]")) { lSave(); }
+  });
+  $("view").addEventListener("input", function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-lf");
+    if (k && LF) { LF[k] = e.target.value; if (k === "maps") { LF.lat = null; LF.lng = null; } if (k === "paese") LF.cc = lCC(e.target.value); }
+  });
+  $("view").addEventListener("change", function (e) {
+    if (!e.target.hasAttribute || !e.target.hasAttribute("data-lfiles") || !LF) return;
+    Array.prototype.forEach.call(e.target.files || [], function (file) { if (/^image\//.test(file.type)) LF.add.push({ file: file, url: URL.createObjectURL(file) }); });
+    render();
+  });
+
   // ---------------------------------------------------------------- avvio
   function start(data) {
     D = data;
@@ -1336,6 +1810,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
     render();
     setupFullscreen();
     loadedAt = Date.now();
+    loadLuoghi();
   }
 
   // ---------------------------------------------------------------- rilettura
@@ -1351,6 +1826,7 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
       prep();
       render();
       loadedAt = Date.now();
+      if (!LF) loadLuoghi();                                   // non durante la compilazione di un luogo
     }).catch(function () {
       loadedAt = Date.now() - REFRESH_MS + 60 * 1000;          // rete assente o GitHub occupato: si riprova tra un minuto
     }).then(function () { refreshing = false; });
