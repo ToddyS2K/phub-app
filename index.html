@@ -437,6 +437,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var root = document.documentElement;
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTg = !!(tg && tg.initData);
+  var TG_BACK = inTg && !!tg.BackButton;   // c'e' il tasto Indietro di Telegram: niente pulsanti "indietro" nella pagina
   var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
   if (inTg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
@@ -616,7 +617,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // pulsante "Torna a <scheda>" delle pagine di dettaglio (torna dove si era, con la cronologia). In Telegram non serve
   // (20/12/2026, richiesta di Marco): c'e' gia' il tasto Indietro di Telegram in alto; resta solo fuori da Telegram.
   function backBtn() {
-    if (inTg && tg.BackButton) return "";
+    if (TG_BACK) return "";
     var sv = state.from ? serviceOf(state.from) : null;
     var tab = sv && !DETAIL[state.from] ? sv.tabs.filter(function (t) { return t[0] === state.from; })[0] : null;
     return '<button type="button" class="back" data-back>' + ico("arrowl") + "<span>" + (tab ? "Torna a " + tab[1] : "Indietro") + "</span></button>";
@@ -633,7 +634,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
     $("tabs").hidden = hub || !!DETAIL[v];
     if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + t[1] + "</span></button>"; }).join("");
-    $("crumb").hidden = hub;
+    $("crumb").hidden = hub || TG_BACK;   // in Telegram si torna ai servizi con il suo tasto Indietro
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub;
     $("eye").hidden = !hub;
