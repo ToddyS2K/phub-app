@@ -294,6 +294,14 @@ details.rules ul { margin: 8px 0 6px; padding-left: 20px; font-size: 14px; line-
 h1#title { display: flex; align-items: center; gap: 10px; }
 h1#title .logo { width: 34px; height: 34px; flex: none; display: block; border-radius: 9px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 h1#title .logo img { width: 100%; height: 100%; display: block; }
+h1#title { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+h1#title .brand { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted);
+  background: none; border: 0; padding: 2px 6px 2px 0; border-radius: 8px; cursor: pointer; }
+h1#title .brand:hover, h1#title .brand:focus-visible { color: var(--accent); }
+h1#title .brand .logo { width: 28px; height: 28px; border-radius: 7px; }
+h1#title .tsep { display: inline-flex; color: var(--muted); opacity: .7; }
+h1#title .tsep .i { width: 15px; height: 15px; vertical-align: 0; }
+h1#title .tname { font-size: 19px; font-weight: 600; }
 
 /* ---------------------------------------------------------------- Luoghi */
 .l-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -597,6 +605,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function niceName(conid) { var a = asset(conid), i = ins(conid); return a.nome || i.description || i.symbol || ""; }
 
   $("crumb").addEventListener("click", function () { go("hub"); });
+  $("title").addEventListener("click", function (e) { if (e.target.closest("[data-brand]") && state.view !== "hub") go("hub"); });
   $("eye").addEventListener("click", function () { SHOW_AMT = !SHOW_AMT; render(); });
 
   function go(view, conid, push) {
@@ -654,13 +663,16 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
     $("tabs").hidden = hub || !!DETAIL[v];
     if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + t[1] + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
-    $("crumb").hidden = hub || TG_BACK;   // in Telegram si torna ai servizi con il suo tasto Indietro
+    $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub;
     $("eye").hidden = !hub;
     if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
-    else $("title").textContent = sv.name;
+    // nelle sezioni: "Personal HUB › <sezione>"; toccando Personal HUB si torna sempre al menu iniziale (20/12/2026)
+    else $("title").innerHTML = '<button type="button" class="brand" data-brand title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' +
+      '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span></button>" + '<span class="tsep" aria-hidden="true">' + ico("chev") + "</span>" +
+      '<span class="tname">' + esc(sv.name) + "</span>";
     $("sub").textContent = (DEMO ? "DATI DI PROVA" + (hub ? "" : " · ") : "") + (hub ? "" : sv.sub());
     $("foot").textContent = hub ? "" : sv.foot();
     backButton(!hub);
