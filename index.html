@@ -397,7 +397,7 @@ img.l-broken { opacity: .35; }
 .l-nrow .l-place { border-top: 0; }
 .l-nrow .l-star { margin-right: 10px; }
 .l-route { margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
-.l-jour { display: flex; flex-direction: column; gap: 8px; max-width: 780px; margin-left: auto; margin-right: auto; width: 100%; }
+.l-jour { display: flex; flex-direction: column; gap: 8px; }
 .l-jour .shead { margin-bottom: 0; }
 .l-jsum { font-size: 12.5px; color: var(--muted); margin-top: -4px; }
 .l-jlist { display: flex; flex-direction: column; }
@@ -411,7 +411,10 @@ img.l-broken { opacity: .35; }
 .l-jopen .l-chev { margin-left: auto; color: var(--muted); }
 .l-jth { width: 44px; height: 44px; flex: none; border-radius: 8px; object-fit: cover; }
 .l-jstops { padding: 0 10px; }
-.l-jlist .l-tfrom + .l-jgroup { margin-top: 8px; }
+.l-jlist { gap: 10px; }
+.l-jfrom { font-weight: 600; color: var(--fg); white-space: nowrap; }
+.l-jfrom .i { width: 11px; height: 11px; vertical-align: -1px; margin-right: 2px; }
+@media (min-width: 900px) { .l-jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .l-jlist .l-tfrom { grid-column: 1 / -1; } }
 .l-jhead.solo { border-bottom: 0; } .l-jhead .l-tn { margin-right: 2px; }
 .l-jnone { font-size: 12.5px; color: var(--muted); padding: 7px 12px; border-top: 1px solid var(--line); }
 .l-jstops .l-tstop:first-child { border-top: 0; }
@@ -1948,10 +1951,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     groups.forEach(function (g) {
       var p = g.p, first = g.stops[0];
       var solo = g.stops.length === 1 && g.stops[0] === p;   // luogo senza tappe: il numero va sull'intestazione
-      if (prev) h += '<div class="l-jleg">' + ico("down") + tKm(prev, first) + "</div>";
       h += '<div class="l-jgroup' + (prev ? "" : " first") + '"><div class="l-jhead' + (solo ? " solo" : "") + '">' + (solo ? '<span class="l-tn num">' + (++n) + "</span>" : "") +
         '<button type="button" class="l-jopen" data-lplace="' + esc(p.id) + '">' + lImg((p.foto || [])[0], true, "l-jth") +
-        '<span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' + esc(flag(p.cc) + [p.citta, p.regione, p.paese].filter(Boolean).join(", ")) + "</span></span>" +
+        '<span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' + (prev ? '<b class="l-jfrom num" title="Distanza dalla tappa precedente">' + ico("down") + tKm(prev, first) + "</b> · " : "") +   // distanza dal luogo precedente
+        esc(flag(p.cc) + [p.citta, p.regione, p.paese].filter(Boolean).join(", ")) + "</span></span>" +
         '<span class="l-chev">' + ico("chev") + "</span></button>" +
         '<button type="button" class="l-star on" data-lnext="' + esc(p.id) + '" aria-pressed="true" title="Togli dai prossimi" aria-label="Togli ' + esc(p.nome) + ' dai prossimi">' + ico("star") + "</button></div>" +
         (solo ? '<div class="l-jnone">Nessuna tappa · <button type="button" class="l-link" data-lplace="' + esc(p.id) + '">aggiungile dalla scheda</button></div></div>' : "") +
