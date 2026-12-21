@@ -1891,6 +1891,16 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     return pid ? '<img class="' + (cls || "") + '" data-pid="' + esc(pid) + '"' + (thumb ? ' data-thumb="1"' : "") + ' alt="" loading="lazy">'
       : '<span class="' + (cls || "") + ' l-nophoto">' + ico("pin") + "</span>";
   }
+  // cambio foto (21/12/2026): si sostituiscono solo foto e crediti, cosi' la mappa accanto non si ricarica
+  function lSwapHero(id) {
+    var old = document.querySelector(".l-detail .l-hero"); if (!old) { render(); return; }
+    var t = document.createElement("div"); t.innerHTML = lPlace(id);
+    var nh = t.querySelector(".l-hero"), nc = t.querySelector(".l-credit"), oc = document.querySelector(".l-detail .l-credit");
+    if (!nh) { render(); return; }
+    old.replaceWith(nh); if (oc) oc.remove(); if (nc) nh.after(nc);
+    var im = nh.querySelector("img[data-pid]");
+    if (im) lPhoto(im.getAttribute("data-pid"), false).then(function (u) { im.src = u; }, function () { im.classList.add("l-broken"); });
+  }
   function lFillPhotos() {
     Array.prototype.forEach.call(document.querySelectorAll("img[data-pid]"), function (im) {
       lPhoto(im.getAttribute("data-pid"), !!im.getAttribute("data-thumb")).then(function (u) { im.src = u; }, function () { im.classList.add("l-broken"); });
@@ -2815,7 +2825,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var fl = e.target.closest("[data-lfilter]"); if (fl) { state.lfilter = fl.getAttribute("data-lfilter"); render(); return; }
     var sl = e.target.closest("[data-lstep]"); if (sl) {   // foto precedente/successiva, in giro
       var lp = L && L.luoghi[state.conid], ln = lp && lp.foto ? lp.foto.length : 0;
-      if (ln) { state.lphoto = ((state.lphoto || 0) + +sl.getAttribute("data-lstep") + ln) % ln; render(); } return;
+      if (ln) { state.lphoto = ((state.lphoto || 0) + +sl.getAttribute("data-lstep") + ln) % ln; lSwapHero(state.conid); } return;
     }
     if (e.target.closest("[data-lsightmore]")) { var sm = LSIGHT[state.conid]; if (sm && sm.list) { var sy = window.scrollY; sm.shown += SIGHT_PAGE; render(); window.scrollTo(0, sy); } return; }
     if (e.target.closest("[data-lsightless]")) { var sx = LSIGHT[state.conid]; if (sx) { sx.shown = SIGHT_PAGE; render(); var sc = document.querySelector(".l-sights"); if (sc) sc.scrollIntoView({ block: "start" }); } return; }
