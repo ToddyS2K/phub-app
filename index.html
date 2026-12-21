@@ -575,6 +575,14 @@ img.l-broken { opacity: .35; }
 .l-notes.solo { margin-top: 0; }
 .l-nhead { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
 .l-nhead .i { width: 13px; height: 13px; }
+/* titoli delle sezioni del luogo a fascia (21/12/2026): sfondo tenue, icona e conteggio nel colore del tema */
+.l-trip > .shead:first-child, .l-sights > .shead:first-child, .l-camps > .shead:first-child, .l-jour > .shead:first-child, .l-tord > .shead:first-child {
+  margin: -12px -12px 10px; padding: 9px 12px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
+.l-trip > .shead:first-child h2, .l-sights > .shead:first-child h2, .l-camps > .shead:first-child h2, .l-jour > .shead:first-child h2, .l-tord > .shead:first-child h2 { color: var(--fg); font-size: 12px; font-weight: 700; }
+.l-trip > .shead:first-child .i, .l-sights > .shead:first-child .i, .l-camps > .shead:first-child .i, .l-jour > .shead:first-child .i, .l-tord > .shead:first-child .i { color: var(--accent); }
+.l-trip > .shead:first-child .count, .l-sights > .shead:first-child .count, .l-camps > .shead:first-child .count, .l-jour > .shead:first-child .count, .l-tord > .shead:first-child .count { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.l-jour > .shead:first-child { margin-bottom: 2px; }
 .l-ntext { font-size: 15px; line-height: 1.55; color: var(--fg); white-space: pre-line; overflow-wrap: anywhere; }
 .l-mapgo { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 8px; text-decoration: none; }
 .l-mapgo span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
