@@ -728,7 +728,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
-    $("foot").hidden = hub;
+    $("foot").hidden = hub || !sv.foot();   // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
     $("eye").hidden = !hub;
     if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
@@ -798,7 +798,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     { id: "portfolio", name: "Portafoglio", view: "home",
       tabs: [["home", "Panoramica", "chart"], ["assets", "Titoli", "list"], ["pac", "PAC", "repeat"], ["trades", "Operazioni", "swap"], ["history", "Storico", "history"]],
       sub: function () { return "dati al " + dmy(D.summary.date); },
-      foot: function () { return "Fonte: Interactive Brokers (report Flex) · aggiornato il " + updated((D.meta || {}).updated_portfolio || (D.meta || {}).updated); },
+      foot: function () { return "Aggiornato il " + updated((D.meta || {}).updated_portfolio || (D.meta || {}).updated); },
       tile: function () {
         var s = D.summary;
         if (!SHOW_AMT) return maskTile(s.day_change != null, true, "Interactive Brokers · dati al " + dmy(s.date));
@@ -811,7 +811,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       tabs: [["c-todo", "In evidenza", "star"], ["c-meet", "Assemblee", "users"], ["c-coms", "Comunicazioni", "mail"], ["c-cases", "Pratiche", "folder"],
              ["c-spese", "Quote e spese", "euro"], ["c-norme", "Regolamento", "book"]],
       sub: function () { return "Coto Real" + (C().meta.last_delivery ? " · aggiornato il " + dmy(C().meta.last_delivery) : ""); },
-      foot: function () { return "Fonte: email dell'amministrazione (etichetta Coto Real), riassunte dalla routine Claude. Originali e allegati restano in Gmail."; },
+      foot: function () { return ""; },
       tile: function () {
         var s = C().summary;
         if (!s) return '<div class="sub">In attesa della prima consegna della routine.</div>';
@@ -824,8 +824,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     { id: "crypto", name: "Crypto", view: "k-home",
       tabs: [["k-home", "Panoramica", "chart"], ["k-moves", "Movimenti", "swap"], ["k-hist", "Storico", "history"]],
       sub: function () { var s = K().summary; return s ? "dati al " + dmy(s.date) : ""; },
-      foot: function () { return "Fonte: Kraken (API in sola lettura). Prezzo medio di carico calcolato dai movimenti, in euro." +
-        ((K().meta || {}).updated ? " Aggiornato il " + updated(K().meta.updated) + "." : ""); },
+      foot: function () { return (K().meta || {}).updated ? "Aggiornato il " + updated(K().meta.updated) : ""; },
       tile: function () {
         var s = K().summary;
         if (!s) return '<div class="sub">In attesa del primo aggiornamento da Kraken.</div>';
@@ -838,7 +837,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     { id: "luoghi", name: "Luoghi", view: "l-home",
       tabs: [["l-home", "Paesi", "globe"], ["l-next", "Prossimi", "star", function () { return L ? lAll().filter(function (p) { return p.prossimo; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
       sub: function () { return "Archivio dei posti da visitare"; },
-      foot: function () { return "Foto e dati sono cifrati sul telefono prima dell'invio e restano nel repository privato phub-luoghi."; },
+      foot: function () { return ""; },
       tile: function () {
         if (LERR) return '<div class="sub">Non raggiungibile: ' + esc(LERR) + "</div>";
         if (!L) return '<div class="sub">Carico i luoghi…</div>';
