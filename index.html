@@ -356,7 +356,7 @@ img.l-broken { opacity: .35; }
 .l-chev { color: var(--muted); }
 .badge.fav { color: var(--down); border-color: var(--down); }
 .l-detail { display: flex; flex-direction: column; gap: 12px; }
-.l-hero { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); aspect-ratio: 16 / 9; max-height: 230px; }
+.l-hero { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); aspect-ratio: 16 / 9; max-height: 230px; width: 100%; }   /* width: con max-height la foto non si restringe (21/12/2026) */
 .l-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .l-hero .l-nophoto { display: none; }
 .l-hov { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 12px 10px; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.45) 55%, transparent); color: #fff; }
@@ -653,6 +653,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   .tr .tot { order: 5; }
   .cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
   .l-detail { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+  .l-hero { max-height: 340px; }
   .ctwo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
 }
 @media (min-width: 1400px) {
@@ -1821,9 +1822,22 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (c === s) return s;
     return c.replace(/\s+[A-Z]{2}\s*$/, "").replace(/\s*,\s*,/g, ",").replace(/^[\s,]+|[\s,]+$/g, "").replace(/\s{2,}/g, " ") || s;
   }
+  // nome del luogo pulito (21/12/2026): Google da' anche "Dolceacqua IM, Italia" -> si tolgono paese, CAP e sigla della provincia
+  function lName(t, paese, cc) {
+    var s = String(t || "").trim(), names = [paese, "Italia", "Italy"];
+    try { if (cc) { names.push(new Intl.DisplayNames(["it"], { type: "region" }).of(cc)); names.push(new Intl.DisplayNames(["en"], { type: "region" }).of(cc)); } } catch (e) {}
+    var low = names.filter(Boolean).map(function (n) { return n.toLowerCase(); }), m = s.match(/,\s*([^,]+)$/);
+    if (m && low.indexOf(m[1].trim().toLowerCase()) >= 0) s = s.slice(0, m.index).trim();
+    s = noCap(s);
+    if (String(cc || "").toUpperCase() === "IT" || /^ital/i.test(paese || "")) s = s.replace(/\s+[A-Z]{2}$/, "");   // sigla della provincia
+    return s || String(t || "");
+  }
+  // tappe da vedere scelte prima del filtro sugli enti (diocesi, unioni dei comuni...): si tolgono
+  function lBadStop(t) { return t && t.k === "see" && SIGHT_SKIP_T.test(t.n || ""); }
   function lCleanAll(x) {
     Object.keys((x && x.luoghi) || {}).forEach(function (k) { var p = x.luoghi[k]; ["paese", "regione", "citta"].forEach(function (f) { if (p[f]) p[f] = latinName(p[f]); });
-      if (p.nome) p.nome = noCap(p.nome); if (p.citta) p.citta = noCap(p.citta); });
+      if (p.nome) p.nome = lName(p.nome, p.paese, p.cc); if (p.citta) p.citta = noCap(p.citta);
+      if (p.tappe) { p.tappe = p.tappe.filter(function (t) { return !lBadStop(t); }); if (!p.tappe.length) delete p.tappe; } });
     return x;
   }
   function lCC(paese) { var x = lAll().filter(function (p) { return p.paese === paese && p.cc; })[0]; return x ? x.cc : ""; }
@@ -2725,8 +2739,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       f.lat = r.lat; f.lng = r.lng;
       if (r.wiki && r.wiki.extract && !f.descr) { f.descr = r.wiki.extract; f.wiki = r.wiki.url || ""; }
       f.sug = (r.photos || []).slice(0, 4).map(function (s) { return Object.assign({ sel: true }, s); });
-      if (!f.nome && r.name) f.nome = noCap(r.name);
       if (r.country) { f.paese = latinName(r.country); f.cc = r.country_code || ""; }
+      if (!f.nome && r.name) f.nome = lName(r.name, f.paese, f.cc);
       if (r.region) f.regione = latinName(r.region);
       if (r.city && !f.citta) f.citta = noCap(latinName(r.city));
     } catch (e) { f.err = e && e.message ? e.message : String(e); }
