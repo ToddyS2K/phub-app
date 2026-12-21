@@ -468,9 +468,10 @@ img.l-broken { opacity: .35; }
 .l-sbody { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .l-sight .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-sight .m { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.l-sr { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.l-sr { flex: none; display: flex; align-items: center; gap: 6px; }
 .l-sr .km { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.l-sgo { width: 30px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--accent); }
+.l-sight .m .km { font-weight: 600; color: var(--fg); }
+.l-sgo { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--accent); }
 .l-sgo .i { width: 14px; height: 14px; vertical-align: 0; }
 .l-bar.det span { position: static; display: block; height: 100%; transition: width .35s ease;
   background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); background-size: 200% 100%; animation: l-shim 1.2s linear infinite; }
@@ -603,6 +604,25 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 .l-toast { position: fixed; left: 50%; bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; background: var(--surface);
   color: var(--fg); border: 1px solid var(--up); border-radius: 999px; padding: 8px 16px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: opacity .4s; }
 .l-toast.err { border-color: var(--down); } .l-toast.out { opacity: 0; }
+.l-toast.undo { display: flex; align-items: center; gap: 12px; border-radius: 12px; border-color: var(--line); padding: 8px 8px 8px 14px; overflow: hidden; max-width: calc(100vw - 28px); width: max-content; }
+.l-toast.undo .txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-toast.undo button { flex: none; color: var(--accent); font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: none; }
+.l-toast.undo i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: l-undo linear forwards; }
+@keyframes l-undo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.l-sheetw { position: fixed; inset: 0; z-index: 60; }
+.l-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); opacity: 0; transition: opacity .2s; }
+.l-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 18px 18px 0 0; padding: 10px 16px calc(18px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); transition: transform .2s ease-out; }
+.l-sheetw.in .l-dim { opacity: 1; } .l-sheetw.in .l-sheet { transform: none; }
+.l-sheetw.out .l-dim { opacity: 0; } .l-sheetw.out .l-sheet { transform: translateY(100%); }
+.l-grab { width: 38px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
+.l-shead { display: flex; align-items: center; gap: 12px; } .l-shead .t { font-weight: 700; font-size: 16px; } .l-shead .m { font-size: 12.5px; color: var(--muted); }
+.l-shth { width: 52px; height: 52px; flex: none; border-radius: 10px; object-fit: cover; }
+.l-swarn { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+  background: color-mix(in srgb, var(--down) 12%, transparent); color: var(--fg); border: 1px solid color-mix(in srgb, var(--down) 35%, transparent); }
+.l-swarn .i { width: 16px; height: 16px; color: var(--down); flex: none; margin-top: 1px; }
+.l-sbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .l-sbtns .l-btn { justify-content: center; padding: 11px; }
+.l-btn.danger { background: var(--down); border-color: var(--down); color: #fff; }
 
 /* ---------------------------------------------------------------- schermi larghi: tablet, PC, schermo intero */
 @media (min-width: 900px) {
@@ -1915,8 +1935,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var ROUTE_MAX = 10;   // posti per link: Google Maps accetta partenza + 9 tappe intermedie + arrivo; oltre si divide in piu parti
   var LSTART_KEY = "phub_luoghi_partenza";        // preferenza del telefono: "pos" (posizione attuale) o "casa"
   function lStart() { try { return localStorage.getItem(LSTART_KEY) === "casa" ? "casa" : "pos"; } catch (e) { return "pos"; } }
-  function lRouteOrder(ps) {
-    var left = ps.slice(1), out = [ps[0]];
+  // il primo luogo e' il piu' vicino alla partenza (21/12/2026); senza partenza nota, il primo aggiunto
+  function lRouteOrder(ps, from) {
+    var fi = 0;
+    if (from && from.lat != null) ps.forEach(function (p, i) { if (lKm(from, p) < lKm(from, ps[fi])) fi = i; });
+    var left = ps.slice(), out = left.splice(fi, 1);
     function d(a, b) { var x = (b.lng - a.lng) * Math.cos((a.lat + b.lat) * Math.PI / 360), y = b.lat - a.lat; return x * x + y * y; }
     while (left.length) {
       var cur = out[out.length - 1], bi = 0;
@@ -1939,13 +1962,15 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // tra un luogo e l'altro la distanza. In fondo il pulsante per aprire tutto in Google Maps.
   function lRoute(ps) {
     var pts = ps.filter(function (p) { return p.lat != null && p.lng != null; }), miss = ps.filter(function (p) { return p.lat == null || p.lng == null; });
-    var sb = lStartBlock(), groups = (pts.length ? lRouteOrder(pts) : []).map(function (p) { return { p: p, stops: lExpand(p) }; });
+    var sb = lStartBlock(), sll = lStartLL(), groups = (pts.length ? lRouteOrder(pts, sll) : []).map(function (p) { return { p: p, stops: lExpand(p) }; });
     var all = [].concat.apply([], groups.map(function (g) { return g.stops; }));
     var nt = all.length - groups.filter(function (g) { return g.stops.indexOf(g.p) >= 0; }).length;
     var h = '<div class="card l-jour">' + head("route", "Il viaggio", null) +
       '<div class="l-jsum">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") + (nt ? " · " + nt + (nt === 1 ? " tappa" : " tappe") : "") + "</div>" +
       '<div class="l-jstart">' + sb.h + "</div>";
-    var n = 0, prev = null;
+    var n = 0, prev = sll;   // anche il primo luogo mostra la distanza dalla partenza, se nota
+    if (!sll && !sb.editHome) h += '<div class="sub l-jnote">' + (sb.start === "casa" ? (LHOME_BUSY || LHOME_TRIED !== L.casa ? "Cerco la posizione di casa…" : "Posizione di casa non trovata: ordine dal primo luogo aggiunto.")
+      : LPOS_BUSY ? "Cerco la tua posizione…" : "Posizione non disponibile: ordine dal primo luogo aggiunto.") + "</div>";
     h += '<div class="l-jlist"><div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(sb.start === "casa" ? "home" : "pin") + "</span>" +
       '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">partenza</span></span></div>';
     groups.forEach(function (g) {
@@ -1984,9 +2009,43 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     }
     return h + "</div>";
   }
+  // coordinate della partenza, per ordinare i Prossimi: casa (indirizzo convertito una volta con OpenStreetMap e salvato
+  // cifrato nell'archivio) oppure la posizione del telefono (chiesta una volta, tenuta 10 minuti)
+  var LPOS = null, LPOS_BUSY = false, LPOS_ERR = "", LHOME_BUSY = false, LHOME_TRIED = "";
+  async function lGeocode(addr) {
+    var r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(addr), { headers: { "Accept-Language": "it" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    var j = await r.json(); if (!j.length) return null;
+    return { lat: +(+j[0].lat).toFixed(5), lng: +(+j[0].lon).toFixed(5) };
+  }
+  async function lHomeLL() {
+    if (LHOME_BUSY || !L || !L.casa || LHOME_TRIED === L.casa) return; LHOME_BUSY = true; LHOME_TRIED = L.casa;   // un solo tentativo per indirizzo
+    try { var ll = await lGeocode(L.casa); if (ll) await lWriteIndex(function (cur) { if (cur.casa === L.casa) cur.casa_ll = ll; }); else L.casa_ll = { none: 1 }; }
+    catch (e) { /* senza rete: resta l'ordine dal primo aggiunto */ }
+    LHOME_BUSY = false; if (state.view === "l-next") render();
+  }
+  function lStartLL() {
+    if (lStart() === "casa") {
+      var c = L && L.casa_ll;
+      if (c && c.lat != null) return c;
+      if (L && L.casa && !c && LHOME_TRIED !== L.casa) setTimeout(lHomeLL, 0);
+      return null;
+    }
+    if (LPOS && Date.now() - LPOS.t < 600000) return LPOS;
+    if (!LPOS_BUSY && navigator.geolocation && !LPOS_ERR) {
+      LPOS_BUSY = true;
+      navigator.geolocation.getCurrentPosition(function (g) { LPOS = { lat: g.coords.latitude, lng: g.coords.longitude, t: Date.now() }; LPOS_BUSY = false; if (state.view === "l-next") render(); },
+        function () { LPOS_ERR = "Posizione non disponibile"; LPOS_BUSY = false; if (state.view === "l-next") render(); }, { maximumAge: 600000, timeout: 15000 });
+    }
+    return LPOS;
+  }
   async function lSetHome(v) {
     v = (v || "").trim(); if (!v) { toast("Scrivi l'indirizzo di casa", true); return; }
-    try { await lWriteIndex(function (cur) { cur.casa = v; }); state.lhomeEdit = false; toast("Indirizzo di casa salvato"); }
+    try {
+      var ll = null; try { ll = await lGeocode(v); } catch (e) {}
+      await lWriteIndex(function (cur) { cur.casa = v; if (ll) cur.casa_ll = ll; else delete cur.casa_ll; });
+      state.lhomeEdit = false; toast("Indirizzo di casa salvato");
+    }
     catch (e) { toast(e.message || String(e), true); }
     render();
   }
@@ -2080,7 +2139,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var LSIGHT = {}, SIGHT_PAGE = 5, SIGHT_MAX = 30;
   var SIGHT_SKIP = /^(comune|municipality|provincia|province|circondario|regione|region|frazione|centro abitato|località|village|town|city|human settlement|census|stazione|station|railway|ferrovi|linea|liceo|scuola|school|istituto|università|university|ospedale|hospital|impianto sportivo|palazzetto|stadio|stadium|strada|autostrada|road|highway|aeroporto|airport|squadra|club|società|company|partito|diocesi|diocese|arcidiocesi)\b/i,
     SIGHT_SKIP_ANY = /campionat|championship|edizione|edition|stagione|season|elezion|election|battaglia|battle|railway station|stazione ferroviaria/i,
-    SIGHT_SKIP_T = /^(stazione|station|università|university|liceo|ospedale|hospital|aeroporto|airport)\b|\b(station|stazione|university|school|hospital)$/i;
+    SIGHT_SKIP_T = /^(stazione|station|università|university|liceo|ospedale|hospital|aeroporto|airport|unione (dei|di) comuni|comunità montana|diocesi|diocese|arcidiocesi|archdiocese|provincia|province|distretto|district|parrocchia di)\b|\b(station|stazione|university|school|hospital)$/i;   // anche enti amministrativi (21/12/2026)
   async function lSightsLang(lang, p) {
     var u = "https://" + lang + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=" + p.lat + "%7C" + p.lng +
       "&ggsradius=10000&ggslimit=50&prop=coordinates%7Cpageimages%7Cdescription%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=160&pilimit=50&colimit=50";
@@ -2122,9 +2181,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       var add = '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-lqsee="' + qi + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button>";
       return '<div class="l-sight"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext>' +
         (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
-        '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + esc(x.d) + "</span></span></a>" +
-        '<span class="l-sr"><span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
-        '<a class="l-sgo" href="' + esc(go) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri ' + esc(x.t) + ' in Google Maps">' + ico("pin") + "</a></span>" + add + "</div>";
+        '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m"><b class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</b>" + (x.d ? " · " + esc(x.d) : "") + "</span></span></a>" +
+        '<span class="l-sr">' +
+        '<a class="l-sgo" href="' + esc(go) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri ' + esc(x.t) + ' in Google Maps">' + ico("pin") + "</a>" + add + "</span></div>";
     }).join("") + "</div>";
     if (n > SIGHT_PAGE) h += '<div class="l-more"><span class="sub">' + shown + " di " + n + "</span>" +
       (shown > SIGHT_PAGE ? '<button type="button" class="l-link" data-lsightless>Riduci</button>' : "") +
@@ -2204,11 +2263,13 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function tHas(p, t) { var k = tKey(t); return tStops(p).some(function (x) { return tKey(x) === k; }); }
   function lQuick(id, t) {
     var p = L.luoghi[id]; if (!p) return;
-    var list = tStops(p).slice(), added = tToggleIn(list, t);
-    if (list.length) p.tappe = list; else delete p.tappe;
-    state.trip = null; render();
-    toast(added ? (t.k === "camp" ? "Notte al viaggio: " + t.n : "Aggiunto al viaggio: " + t.n) : "Tolto dal viaggio: " + t.n);
-    clearTimeout(tSaveT); tSaveT = setTimeout(function () { var q = L.luoghi[id]; if (q) lTripPersist(id, tStops(q).slice(), true); }, 700);   // piu' tocchi di fila, un solo salvataggio
+    var before = tStops(p).slice(), list = before.slice(), added = tToggleIn(list, t);
+    var apply = function (l) { var q = L.luoghi[id]; if (!q) return; if (l.length) q.tappe = l; else delete q.tappe; state.trip = null; render(); };
+    var save = function (ms) { clearTimeout(tSaveT); tSaveT = setTimeout(function () { var q = L.luoghi[id]; if (q) lTripPersist(id, tStops(q).slice(), true); }, ms); };
+    apply(list);
+    if (added) { toast(t.k === "camp" ? "Notte al viaggio: " + t.n : "Aggiunto al viaggio: " + t.n); save(700); return; }   // piu' tocchi di fila, un solo salvataggio
+    undoToast("Tolto dal viaggio: " + t.n, function () { apply(before); save(700); });   // "Annulla" rimette la tappa al suo posto
+    save(UNDO_MS + 200);   // il salvataggio parte quando il tempo per annullare e' finito
   }
   function tFromSight(x) { return { k: "see", n: x.t, lat: x.lat, lng: x.lng, d: (x.d || "").slice(0, 80), u: x.url }; }
   function tFromCamp(x) {
@@ -2669,7 +2730,12 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     render();
   }
   async function lDelete(id) {
-    var p = L.luoghi[id]; if (!p || !window.confirm("Eliminare \u201c" + p.nome + "\u201d e le sue foto?")) return;
+    var p = L.luoghi[id]; if (!p) return;
+    var nf = (p.foto || []).length, nt = tStops(p).length;
+    var lose = [nf ? nf + (nf === 1 ? " foto" : " foto") : "", p.note ? "le note" : "", nt ? nt + (nt === 1 ? " tappa del viaggio" : " tappe del viaggio") : ""].filter(Boolean);
+    var ok = await lConfirm({ title: "Eliminare " + p.nome + "?", sub: [flag(p.cc) + (p.paese || ""), p.regione, p.citta].filter(function (x) { return x && x.trim(); }).join(" · "),
+      img: (p.foto || [])[0], warn: (lose.length ? "Si cancellano anche " + lose.join(", ").replace(/, ([^,]*)$/, " e $1") + ". " : "") + "Non si pu\u00f2 annullare.", ok: "Elimina" });
+    if (!ok) return;
     try {
       await lWriteIndex(function (cur) { delete cur.luoghi[id]; });
       (p.foto || []).filter(function (x) { return x.indexOf("demo:") !== 0; }).forEach(function (x) {
@@ -2677,6 +2743,33 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       });
       toast("Luogo eliminato"); history.back();
     } catch (e) { toast(e.message || String(e), true); }
+  }
+  // conferma nella Mini App (21/12/2026): riquadro che sale dal basso al posto della finestra di sistema
+  function lConfirm(o) {
+    return new Promise(function (done) {
+      var w = document.createElement("div"); w.className = "l-sheetw";
+      w.innerHTML = '<div class="l-dim" data-no></div><div class="l-sheet" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="l-grab"></div>' +
+        '<div class="l-shead">' + (o.img !== undefined ? lImg(o.img, true, "l-shth") : "") + '<div class="l-sbody"><div class="t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="m">' + esc(o.sub) + "</div>" : "") + "</div></div>" +
+        (o.warn ? '<div class="l-swarn">' + ico("alert") + "<span>" + esc(o.warn) + "</span></div>" : "") +
+        '<div class="l-sbtns"><button type="button" class="l-btn ghost" data-no>Annulla</button><button type="button" class="l-btn danger" data-yes>' + ico("trash") + esc(o.ok || "Conferma") + "</button></div></div>";
+      function close(v) { document.removeEventListener("keydown", key); w.classList.add("out"); setTimeout(function () { w.remove(); }, 200); done(v); }
+      function key(e) { if (e.key === "Escape") close(false); }
+      w.addEventListener("click", function (e) { if (e.target.closest("[data-yes]")) close(true); else if (e.target.closest("[data-no]")) close(false); });
+      document.addEventListener("keydown", key);
+      document.body.appendChild(w); lFillPhotos();
+      setTimeout(function () { w.classList.add("in"); var b = w.querySelector("[data-no].l-btn"); if (b) b.focus(); }, 10);
+    });
+  }
+  // messaggio con "Annulla" (21/12/2026): resta 5 secondi con una barretta che si accorcia
+  var UNDO_MS = 5000;
+  function undoToast(text, onUndo) {
+    var old = document.querySelector(".l-toast.undo"); if (old) old.remove();
+    var t = document.createElement("div"); t.className = "l-toast undo";
+    t.innerHTML = '<span class="txt">' + esc(text) + '</span><button type="button">Annulla</button><i style="animation-duration:' + UNDO_MS + 'ms"></i>';
+    document.body.appendChild(t);
+    var gone = false, kill = function () { if (gone) return; gone = true; t.classList.add("out"); setTimeout(function () { t.remove(); }, 400); };
+    t.querySelector("button").addEventListener("click", function () { kill(); onUndo(); });
+    setTimeout(kill, UNDO_MS);
   }
   function toast(text, err) {
     var t = document.createElement("div"); t.className = "l-toast" + (err ? " err" : ""); t.textContent = text;
@@ -2722,7 +2815,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (e.target.closest("[data-lcampless]")) {
       var cl = LCAMP[state.conid]; if (cl) { cl.shown = CAMP_PAGE; render(); var cc = document.querySelector(".l-camps"); if (cc) cc.scrollIntoView({ block: "start" }); } return;
     }
-    var sp = e.target.closest("[data-lstart]"); if (sp) { try { localStorage.setItem(LSTART_KEY, sp.getAttribute("data-lstart")); } catch (err) {} render(); return; }
+    var sp = e.target.closest("[data-lstart]"); if (sp) { if (sp.getAttribute("data-lstart") === "pos") LPOS_ERR = "";   // un nuovo tocco richiede di nuovo la posizione
+      try { localStorage.setItem(LSTART_KEY, sp.getAttribute("data-lstart")); } catch (err) {} render(); return; }
     if (e.target.closest("[data-lhomeedit]")) { state.lhomeEdit = true; render(); return; }
     if (e.target.closest("[data-lhomesave]")) { lSetHome(($("l-home-in") || {}).value); return; }
     if (!LF) return;
