@@ -444,6 +444,62 @@ img.l-broken { opacity: .35; }
 @keyframes l-shim { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 .l-load .l-busy { display: flex; justify-content: space-between; gap: 10px; }
 .l-load .l-busy b { flex: none; }
+.l-trip { display: flex; flex-direction: column; gap: 6px; }
+.l-trip .shead { margin-bottom: 2px; }
+.l-tkpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.l-tkpi span { border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; font-size: 12.5px; color: var(--muted); display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.l-tkpi b { font-size: 17px; color: var(--fg); }
+.l-tkpi .k-see b { color: var(--c4); } .l-tkpi .k-park b { color: var(--accent); } .l-tkpi .k-camp b { color: var(--up); }
+.l-tlist, .l-tord { display: flex; flex-direction: column; }
+.l-tstop { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--line); }
+.l-tlist .l-tstop:first-child { border-top: 0; }
+.l-tstop .l-sa { min-width: 0; flex: 1; }
+.l-tdot { width: 30px; height: 30px; flex: none; border-radius: 8px; display: grid; place-items: center; }
+.l-tdot .i { width: 16px; height: 16px; vertical-align: 0; }
+.k-see.l-tdot { background: color-mix(in srgb, var(--c4) 16%, transparent); color: var(--c4); }
+.k-park.l-tdot, .l-cic.park { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.k-camp.l-tdot { background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
+.k-home.l-tdot { background: var(--track); color: var(--muted); }
+.l-tstop .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-tstop .m { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge.l-bnight { color: var(--up); border-color: var(--up); flex: none; } .badge.l-bpark { color: var(--accent); border-color: var(--accent); flex: none; }
+.l-tbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 7px; margin-top: 6px; }
+.l-tbtns .l-btn { padding: 8px 10px; font-size: 13.5px; white-space: nowrap; }
+.l-tripw { display: flex; flex-direction: column; gap: 10px; padding-bottom: 76px; }
+.l-tripr { padding-bottom: 0; }
+.l-tripttl { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); min-width: 0; }
+.l-tripttl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .l-tripttl b { color: var(--fg); }
+.l-tripttl .i { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.l-ttabs button { font-size: 13px; padding: 8px 2px; white-space: nowrap; }
+.l-ttabs .count { margin-left: 5px; font-size: 10.5px; padding: 0 5px; }
+.l-tr { margin: 4px 0 6px; }
+.l-plist { padding: 6px 11px; display: flex; flex-direction: column; }
+.l-pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.l-plist > .l-pick:first-child, .l-plist .l-tr + .l-pick { border-top: 0; }
+.l-pick .l-sbody { flex: 1; min-width: 0; } .l-pick .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-pick .m { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-tadd { width: 36px; height: 36px; flex: none; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--accent); }
+.l-tadd.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.l-tadd .i { width: 18px; height: 18px; vertical-align: 0; }
+.l-tnight { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); }
+.l-tnight .i { width: 14px; height: 14px; vertical-align: 0; }
+.l-tnight.on { background: var(--up); border-color: var(--up); color: #fff; }
+.l-tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(12px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
+.l-tbar .sum { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-tbar .sum b { display: block; color: var(--fg); font-size: 14px; }
+.l-tbar .l-btn { padding: 9px 18px; }
+.l-tn { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--track); color: var(--muted); font-size: 11px; display: grid; place-items: center; }
+.l-tfrom { border-top: 0; }
+.l-tleg { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); padding: 0 0 0 30px; }
+.l-tleg .i { width: 12px; height: 12px; vertical-align: 0; }
+.l-tord .l-tleg + .l-tstop { border-top: 0; }
+.l-tmv { display: flex; gap: 4px; flex: none; }
+.l-tmv button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--accent); }
+.l-tmv button[disabled] { opacity: .35; }
+.l-tmv .i { width: 15px; height: 15px; vertical-align: 0; }
+.l-tgo .btn { justify-content: center; padding: 10px 14px; }
 .l-load { display: flex; flex-direction: column; gap: 6px; }
 .l-bar { height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; position: relative; }
 .l-bar span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--accent); animation: l-bar 1.1s ease-in-out infinite; }
@@ -706,6 +762,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   }
   window.addEventListener("popstate", function (e) {
     var s = e.state || { view: "hub" };
+    if (state.view === "l-trip" && s.view !== "l-trip" && state.trip && state.trip.dirty) lTripPersist(state.trip.id, state.trip.list, true);
     state.view = s.view; state.conid = s.conid || null; state.from = s.from || null; if (D) render();
   });
   $("tabs").addEventListener("click", function (e) {
@@ -727,7 +784,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!inTg || !tg.BackButton) return;
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
-  var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
+  var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
   if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
@@ -797,7 +854,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     "k-home": function () { return kHome(); }, "k-moves": function () { return kMoves(); }, "k-hist": function () { return kHist(); },
     "k-asset": function () { return kAsset(state.conid); },
     "l-home": function () { return lHome(); }, "l-next": function () { return lNext(); }, "l-list": function () { return lList(); }, "l-add": function () { return lForm(null); },
-    "l-country": function () { return lCountry(state.conid); }, "l-place": function () { return lPlace(state.conid); }, "l-edit": function () { return lForm(state.conid); }
+    "l-country": function () { return lCountry(state.conid); }, "l-place": function () { return lPlace(state.conid); }, "l-trip": function () { return lTrip(state.conid); },
+    "l-troute": function () { return lTripRoute(state.conid); }, "l-edit": function () { return lForm(state.conid); }
   };
   // ogni servizio ha il suo orario di aggiornamento (meta.updated e' l'ultimo scritto, di qualunque servizio)
   function updated(iso) {
@@ -937,6 +995,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     chev: '<path d="M9 6l6 6-6 6"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
     landmark: '<path d="M3 20h18M4 10h16M12 3l8 5H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',
+    park: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     van: '<path d="M3 17V8a2 2 0 0 1 2-2h10l5 5v6"/><path d="M3 17h18M15 6v5h5M7 10h4"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
     clip: '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8L15 7.6"/>',
@@ -1836,8 +1898,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
           '<div class="sub">L\u2019indirizzo resta cifrato nel tuo archivio, come i luoghi.</div>'
         : '<div class="sub">' + ico("home") + " " + esc(casa) + ' · <button type="button" class="l-link" data-lhomeedit>Cambia</button></div>';
     }
-    pts = lRouteOrder(pts);
-    h += '<ol class="l-stops">' + pts.map(function (p) { return "<li>" + esc(p.nome) + "</li>"; }).join("") + "</ol>" +
+    pts = [].concat.apply([], lRouteOrder(pts).map(lExpand));   // ogni luogo porta con se' le sue tappe (parcheggio, da vedere, notte)
+    h += '<ol class="l-stops">' + pts.map(function (p) { return "<li>" + (p.k ? ico(TRIP_K[p.k][1]) + " " : "") + esc(p.nome) + "</li>"; }).join("") + "</ol>" +
       '<div class="sub">' + (pts.length === 1 ? "Una tappa" : pts.length + " tappe in ordine di vicinanza, partendo dal primo posto aggiunto") +
       ". In Google Maps puoi spostarle o aggiungerne altre.</div>";
     if (editHome) return h + "</div>";
@@ -1915,6 +1977,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         (long || p.wiki ? '<div class="l-descf">' + (long ? '<button type="button" class="l-link" data-ldesc>' + (state.ldesc ? "Mostra meno" : "Leggi tutto") + "</button>" : "<span></span>") +
           (p.wiki ? '<a href="' + esc(p.wiki) + '" target="_blank" rel="noopener" data-ext>Wikipedia ' + ico("ext") + "</a>" : "") + "</div>" : "") + "</div>";
     }
+    if (p.lat != null) h += lTripCard(id, p);
     h += '<div class="card l-ctl"><div class="l-seg" role="group" aria-label="Stato">' + Object.keys(STATI).map(function (s) {
         return '<button type="button" data-lstato="' + s + '" aria-pressed="' + (p.stato === s) + '" class="' + STATI[s][2] + '">' + ico(STATI[s][1]) + STATI[s][0] + "</button>";
       }).join("") + "</div>" +
@@ -1958,13 +2021,13 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   async function lSights(id) {
     var p = L.luoghi[id]; if (!p || p.lat == null || LSIGHT[id]) return;
     LSIGHT[id] = { busy: true };
-    if (state.view === "l-place" && state.conid === id) render();
+    lRefresh(id);
     try {
       var list = await lSightsLang("it", p);
       if (list.length < 5) { try { var en = await lSightsLang("en", p); if (en.length > list.length) list = en; } catch (e) {} }
       LSIGHT[id] = { list: list, shown: SIGHT_PAGE };
     } catch (e) { LSIGHT[id] = { err: e.message || String(e) }; }
-    if (state.view === "l-place" && state.conid === id) render();
+    lRefresh(id);
   }
   function lSightCard(id, p) {
     var c = LSIGHT[id];
@@ -1986,6 +2049,231 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       (shown > SIGHT_PAGE ? '<button type="button" class="l-link" data-lsightless>Riduci</button>' : "") +
       (rest ? '<button type="button" class="l-btn ghost" data-lsightmore>' + ico("plus") + "Altri " + Math.min(SIGHT_PAGE, rest) + "</button>" : "") + "</div>";
     return h + "</div>";
+  }
+
+
+  // ---- il viaggio nel luogo (21/12/2026, richiesta di Marco): tappe scelte dalle liste di Wikipedia e OpenStreetMap
+  // (cose da vedere, parcheggi per il camper, il campeggio della notte), salvate cifrate nella scheda come p.tappe.
+  // Ordine libero, ma la notte e' sempre l'ultima tappa. Il percorso le porta in Google Maps.
+  var TRIP_K = { park: ["Parcheggio", "park", "sosta"], see: ["Da vedere", "landmark", "da vedere"], camp: ["Notte", "tent", "notte"] };
+  var LPARK = {}, PARK_R = [5, 10, 25];
+  function lRefresh(id) { if (/^l-(place|trip|troute)$/.test(state.view) && state.conid === id) render(); }
+  function tKey(t) { return t.k + "@" + (+t.lat).toFixed(5) + "," + (+t.lng).toFixed(5); }
+  function tStops(p) { return (p && p.tappe) || []; }
+  function tCount(list, k) { return list.filter(function (t) { return t.k === k; }).length; }
+  function tKm(a, b) { var k = lKm(a, b); return num(k, k < 10 ? 1 : 0) + " km"; }
+  function tGo(t) { return "https://www.google.com/maps/search/" + encodeURIComponent(t.n) + "/@" + t.lat + "," + t.lng + ",17z"; }
+  function tSum(list) {
+    var a = tCount(list, "see"), b = tCount(list, "park"), c = tCount(list, "camp");
+    return [a ? a + " da vedere" : "", b ? b + (b === 1 ? " sosta" : " soste") : "", c ? "1 notte" : ""].filter(Boolean).join(" · ") || "nessuna tappa";
+  }
+  function lExpand(p) {                                     // il luogo nel percorso, con le sue tappe
+    var ts = tStops(p).map(function (t) { return { nome: t.n, lat: t.lat, lng: t.lng, k: t.k }; });
+    if (!ts.length) return [p];
+    var see = ts.some(function (t) { return t.k === "see"; }), camp = ts.filter(function (t) { return t.k === "camp"; });
+    var rest = ts.filter(function (t) { return t.k !== "camp"; });
+    return rest.concat(see ? [] : [p]).concat(camp);
+  }
+  function tRow(t, p, extra, nr) {
+    var d = TRIP_K[t.k];
+    return '<div class="l-tstop">' + (nr ? '<span class="l-tn num">' + nr + "</span>" : "") + '<span class="l-tdot k-' + t.k + '" aria-hidden="true">' + ico(d[1]) + "</span>" +
+      '<a class="l-sa" href="' + esc(tGo(t)) + '" target="_blank" rel="noopener" data-ext><span class="l-sbody"><span class="t">' + esc(t.n) + "</span>" +
+      '<span class="m">' + esc([t.d, p ? tKm(p, t) : ""].filter(Boolean).join(" · ")) + "</span></span></a>" +
+      (extra || (t.k === "camp" ? '<span class="badge l-bnight">' + ico("moon") + "notte</span>" : t.k === "park" ? '<span class="badge l-bpark">sosta</span>' : "")) + "</div>";
+  }
+  function lTripCard(id, p) {
+    var ts = tStops(p);
+    var h = '<div class="card l-trip">' + head("van", "Il mio viaggio qui", ts.length || null);
+    if (!ts.length) return h + '<div class="sub">Cose da vedere, un parcheggio per il camper e il campeggio per la notte.</div>' +
+      '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("plus") + "Aggiungi tappe</button></div>";
+    h += '<div class="l-tkpi">' + [["see", "da vedere"], ["park", "parcheggi"], ["camp", "notte"]].map(function (x) {
+      return '<span class="k-' + x[0] + '"><b class="num">' + tCount(ts, x[0]) + "</b>" + x[1] + "</span>"; }).join("") + "</div>";
+    h += '<div class="l-tlist">' + ts.map(function (t) { return tRow(t, p); }).join("") + "</div>";
+    return h + '<div class="l-tbtns"><button type="button" class="l-btn" data-ltroute="' + esc(id) + '">' + ico("route") + "Percorso</button>" +
+      '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("edit") + "Modifica tappe</button></div></div>";
+  }
+
+  // pagina "Aggiungi tappe": tre liste; la scelta resta in una bozza e si salva con Fatto (o tornando indietro)
+  function lTripDraft(id) {
+    var p = L.luoghi[id];
+    if (!state.trip || state.trip.id !== id) state.trip = { id: id, list: JSON.parse(JSON.stringify(tStops(p))), dirty: false };
+    return state.trip;
+  }
+  function tToggle(id, t) {
+    var dr = lTripDraft(id), k = tKey(t), i = -1;
+    dr.list.forEach(function (x, j) { if (tKey(x) === k) i = j; });
+    if (i >= 0) dr.list.splice(i, 1);
+    else if (t.k === "camp") { dr.list = dr.list.filter(function (x) { return x.k !== "camp"; }); dr.list.push(t); }     // una sola notte, sempre ultima
+    else if (t.k === "park") { var lp = -1; dr.list.forEach(function (x, j) { if (x.k === "park") lp = j; }); dr.list.splice(lp + 1, 0, t); }
+    else { var c = dr.list.length && dr.list[dr.list.length - 1].k === "camp" ? dr.list.length - 1 : dr.list.length; dr.list.splice(c, 0, t); }
+    dr.dirty = true; render();
+  }
+  function tFromSight(x) { return { k: "see", n: x.t, lat: x.lat, lng: x.lng, d: (x.d || "").slice(0, 80), u: x.url }; }
+  function tFromCamp(x) {
+    var t = x.t, area = t.tourism === "caravan_site";
+    return { k: "camp", n: t.name || (area ? "Area sosta camper" : "Campeggio"), lat: x.lat, lng: x.lng, d: area ? "Area camper" : "Campeggio" };
+  }
+  function tFromPark(x) { return { k: "park", n: x.n, lat: x.lat, lng: x.lng, d: x.d }; }
+  async function lParks(id, km) {
+    var p = L.luoghi[id]; if (!p || p.lat == null) return;
+    LPARK[id] = { km: km, busy: true }; lRefresh(id);
+    try {
+      var ar = "(around:" + km * 1000 + "," + p.lat + "," + p.lng + ")";
+      var j = await lOverpass('[out:json][timeout:25];(nwr["amenity"="parking"]["motorhome"~"^(yes|designated)$"]' + ar + ';nwr["amenity"="parking"]["caravans"~"^(yes|designated)$"]' + ar +
+        ';nwr["amenity"="parking"]["parking"="surface"]["access"!~"^(private|no|customers)$"]' + ar + ";);out center tags 150;");
+      var seen = {}, list = (j.elements || []).map(function (e) {
+        var c = e.center || e, t = e.tags || {}, cam = /^(yes|designated)$/.test(t.motorhome || t.caravans || "");
+        var info = [cam ? "Camper ammessi" : "", t.fee === "no" ? "Gratis" : t.fee === "yes" ? "A pagamento" : "", t.capacity ? t.capacity + " posti" : "",
+          t.maxstay ? "max " + t.maxstay : ""].filter(Boolean).join(", ");
+        return { lat: c.lat, lng: c.lon, cam: cam, n: t.name || (cam ? "Parcheggio camper" : "Parcheggio"), d: info, km: lKm(p, { lat: c.lat, lng: c.lon }), big: +t.capacity || 0 };
+      }).filter(function (x) { if (x.lat == null) return false; var k = x.lat.toFixed(4) + "," + x.lng.toFixed(4); if (seen[k]) return false; seen[k] = 1; return true; })
+        .sort(function (a, b) { return (b.cam - a.cam) || a.km - b.km; });   // prima quelli dove il camper e' ammesso
+      var cams = list.filter(function (x) { return x.cam; }), others = list.filter(function (x) { return !x.cam && (x.big >= 30 || x.n !== "Parcheggio"); });
+      list = cams.concat(others.slice(0, Math.max(0, 15 - cams.length))).slice(0, 40);
+      if (LPARK[id] && LPARK[id].km === km) LPARK[id] = { km: km, list: list };
+    } catch (e) { if (LPARK[id] && LPARK[id].km === km) LPARK[id] = { km: km, err: e.message || String(e) }; }
+    lRefresh(id);
+  }
+  function tRadius(attr, rs, cur, busy) {
+    return '<div class="l-seg l-tr" role="group" aria-label="Distanza">' + rs.map(function (r) {
+      return '<button type="button" ' + attr + '="' + r + '" aria-pressed="' + (cur === r) + '" class="acc"' + (busy ? " disabled" : "") + ">" + r + " km</button>"; }).join("") + "</div>";
+  }
+  function tLoading(t) { return '<div class="l-load" role="status"><div class="l-bar"><span></span></div><div class="l-busy">' + t + "</div></div>"; }
+  function tErr(msg, attr, km, p, q) {                     // ricerca fallita: riprova o passa a Google Maps
+    return '<div class="msg err">' + esc(msg) + '</div><div class="l-tbtns"><button type="button" class="l-btn ghost" ' + attr + '="' + km + '">' + ico("repeat") + "Riprova</button>" +
+      '<a class="l-btn ghost" href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent(q) + "/@" + p.lat + "," + p.lng + ",12z") + '" target="_blank" rel="noopener" data-ext>' + ico("search") + "Google Maps</a></div>";
+  }
+  function tKmTxt(km) { return num(km, km < 10 ? 1 : 0) + " km"; }
+  function lTrip(id) {
+    var st = lState(); if (st) return st;
+    var p = L.luoghi[id]; if (!p || p.lat == null) return backBtn() + empty("Luogo non trovato.");
+    p.id = id;
+    var dr = lTripDraft(id), keys = {}, tab = state.ttab || "see";
+    dr.list.forEach(function (x) { keys[tKey(x)] = 1; });
+    if (tab === "see" && !LSIGHT[id]) setTimeout(function () { lSights(id); }, 0);
+    if (tab === "camp" && !LCAMP[id]) setTimeout(function () { lCamps(id, state.lcampkm || 25); }, 0);
+    if (tab === "park" && !LPARK[id]) setTimeout(function () { lParks(id, 10); }, 0);
+    var n = function (c) { return c && c.list ? '<span class="count">' + c.list.length + "</span>" : ""; };
+    var h = backBtn() + '<div class="l-tripw"><div class="l-tripttl">' + ico("van") + "<span>Tappe per <b>" + esc(p.nome) + "</b></span></div>" +
+      '<div class="l-seg l-ttabs" role="tablist">' + [["see", "Da vedere", LSIGHT[id]], ["camp", "Campeggi", LCAMP[id]], ["park", "Parcheggi", LPARK[id]]].map(function (x) {
+        return '<button type="button" data-lttab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '" class="acc">' + x[1] + n(x[2]) + "</button>"; }).join("") + "</div>";
+    var rows = "", c;
+    if (tab === "see") {
+      c = LSIGHT[id];
+      if (!c || c.busy) rows = tLoading("Cerco cosa vedere entro 10 km…");
+      else if (c.err) rows = '<div class="msg err">' + esc(c.err) + "</div>";
+      else rows = c.list.length ? c.list.map(function (x, i) {
+        var t = tFromSight(x), on = !!keys[tKey(t)];
+        return '<div class="l-pick">' + (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
+          '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + esc(x.d) : "") + "</span></span>" +
+          '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltsee="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + '">' + ico(on ? "check" : "plus") + "</button></div>";
+      }).join("") : '<div class="sub">Nessun luogo d\'interesse su Wikipedia entro 10 km.</div>';
+    } else if (tab === "camp") {
+      c = LCAMP[id];
+      rows = tRadius("data-lcampkm", CAMP_R, c ? c.km : state.lcampkm || 25, c && c.busy);
+      if (!c || c.busy) rows += tLoading("Cerco campeggi e aree camper…");
+      else if (c.err) rows += tErr(c.err, "data-lcampkm", c.km, p, "campeggio");
+      else if (c.list) rows += c.list.length ? c.list.map(function (x, i) {
+        var t = tFromCamp(x), on = !!keys[tKey(t)], area = x.t.tourism === "caravan_site";
+        return '<div class="l-pick"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
+          '<span class="l-sbody"><span class="t">' + esc(t.n) + '</span><span class="m">' + tKmTxt(x.km) + " · " + esc(t.d) + "</span></span>" +
+          '<button type="button" class="l-tnight' + (on ? " on" : "") + '" data-ltcamp="' + i + '" aria-pressed="' + on + '">' + ico("moon") + "Notte</button></div>";
+      }).join("") : '<div class="sub">Nessun campeggio entro ' + c.km + " km: prova una distanza maggiore.</div>";
+    } else {
+      c = LPARK[id];
+      rows = tRadius("data-lparkkm", PARK_R, c ? c.km : 10, c && c.busy);
+      if (!c || c.busy) rows += tLoading("Cerco parcheggi per il camper…");
+      else if (c.err) rows += tErr(c.err, "data-lparkkm", c.km, p, "parcheggio camper");
+      else rows += c.list.length ? c.list.map(function (x, i) {
+        var t = tFromPark(x), on = !!keys[tKey(t)];
+        return '<div class="l-pick"><span class="l-cic park" aria-hidden="true">' + ico("park") + "</span>" +
+          '<span class="l-sbody"><span class="t">' + esc(x.n) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + esc(x.d) : "") + "</span></span>" +
+          '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltpark="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.n) + '">' + ico(on ? "check" : "plus") + "</button></div>";
+      }).join("") : '<div class="sub">Nessun parcheggio entro ' + c.km + ' km su OpenStreetMap. <a href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent("parcheggio camper") + "/@" + p.lat + "," + p.lng + ",13z") + '" target="_blank" rel="noopener" data-ext>Cerca su Google Maps</a></div>';
+    }
+    h += '<div class="card l-plist">' + rows + "</div>";
+    h += '<div class="sub l-osm">' + (tab === "see" ? "Dati Wikipedia" : "Dati © OpenStreetMap · distanze in linea d'aria") + "</div></div>";
+    h += '<div class="l-tbar"><div class="sum"><b>' + dr.list.length + (dr.list.length === 1 ? " tappa scelta" : " tappe scelte") + "</b>" + tSum(dr.list) + "</div>" +
+      '<button type="button" class="l-btn" data-ltsave' + (state.tripBusy ? " disabled" : "") + ">" + (state.tripBusy ? '<span class="l-spin" aria-hidden="true"></span>Salvo…' : ico("check") + "Fatto") + "</button></div>";
+    return h;
+  }
+  async function lTripPersist(id, list, quiet) {
+    try {
+      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; if (list.length) p.tappe = list; else delete p.tappe; p.aggiornato = new Date().toISOString(); });
+      if (state.trip && state.trip.id === id) state.trip.dirty = false;
+      if (!quiet) toast(DEMO ? "Demo: tappe salvate solo in questa pagina" : "Tappe salvate");
+      return true;
+    } catch (e) { toast(e.message || String(e), true); return false; }
+  }
+  async function lTripSave() {
+    var dr = state.trip; if (!dr || state.tripBusy) return;
+    state.tripBusy = true; render();
+    var ok = await lTripPersist(dr.id, dr.list);
+    state.tripBusy = false;
+    if (ok) { state.trip = null; history.back(); } else render();
+  }
+
+  // pagina "Percorso": partenza, ordine delle tappe (frecce su/giu', notte sempre ultima), link per Google Maps
+  var tSaveT = 0;
+  function lTripSaveSoon(id) { clearTimeout(tSaveT); tSaveT = setTimeout(function () { var p = L.luoghi[id]; if (p) lTripPersist(id, tStops(p).slice(), true); }, 1200); }
+  function lTripMove(id, i, dir) {
+    var ts = tStops(L.luoghi[id]), j = i + dir;
+    if (j < 0 || j >= ts.length || ts[i].k === "camp" || ts[j].k === "camp") return;
+    var x = ts[i]; ts[i] = ts[j]; ts[j] = x; render(); lTripSaveSoon(id);
+  }
+  function lTripSort(id) {                                   // parcheggi, poi da vedere per vicinanza a catena, notte in fondo
+    var p = L.luoghi[id], ts = tStops(p);
+    var parks = ts.filter(function (t) { return t.k === "park"; }), sees = ts.filter(function (t) { return t.k === "see"; }), camp = ts.filter(function (t) { return t.k === "camp"; });
+    var from = parks.length ? parks[parks.length - 1] : p, out = [];
+    while (sees.length) { var bi = 0; sees.forEach(function (t, i) { if (lKm(from, t) < lKm(from, sees[bi])) bi = i; }); from = sees.splice(bi, 1)[0]; out.push(from); }
+    p.tappe = parks.concat(out, camp); render(); lTripSaveSoon(id); toast("Tappe ordinate per distanza");
+  }
+  function lStartBlock() {
+    var start = lStart(), casa = (L && L.casa) || "", editHome = start === "casa" && (!casa || state.lhomeEdit);
+    var h = '<div><label class="l-lbl">Parti da</label><div class="l-seg l-seg2" role="group" aria-label="Partenza">' +
+      [["pos", "La mia posizione", "pin"], ["casa", "Casa", "home"]].map(function (o) {
+        return '<button type="button" data-lstart="' + o[0] + '" aria-pressed="' + (start === o[0]) + '" class="soon">' + ico(o[2]) + o[1] + "</button>";
+      }).join("") + "</div></div>";
+    if (start === "casa") h += editHome
+      ? '<div class="l-home"><input class="l-in" id="l-home-in" type="text" autocomplete="street-address" placeholder="Indirizzo di casa, es. Via Roma 1, Milano" value="' + esc(casa) + '">' +
+        '<button type="button" class="l-btn" data-lhomesave>' + ico("check") + "Salva</button></div>"
+      : '<div class="sub">' + ico("home") + " " + esc(casa) + ' · <button type="button" class="l-link" data-lhomeedit>Cambia</button></div>';
+    return { h: h, editHome: editHome, origin: start === "casa" ? casa : "", start: start };
+  }
+  function lTripRoute(id) {
+    var st = lState(); if (st) return st;
+    var p = L.luoghi[id]; if (!p || p.lat == null) return backBtn() + empty("Luogo non trovato.");
+    p.id = id;
+    var ts = tStops(p), sb = lStartBlock();
+    var h = backBtn() + '<div class="l-tripw l-tripr"><div class="l-tripttl">' + ico("route") + "<span>Percorso per <b>" + esc(p.nome) + "</b></span></div>" +
+      '<div class="card l-route">' + sb.h + "</div>";
+    if (!ts.length) return h + '<div class="card"><div class="sub">Nessuna tappa scelta.</div><button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("plus") + "Aggiungi tappe</button></div></div>";
+    // senza cose da vedere il luogo stesso e' una tappa (prima della notte)
+    var hasSee = ts.some(function (t) { return t.k === "see"; }), place = { k: "", n: p.nome, lat: p.lat, lng: p.lng, d: "il luogo" };
+    var pts = hasSee ? ts.slice() : ts.filter(function (t) { return t.k !== "camp"; }).concat([place], ts.filter(function (t) { return t.k === "camp"; }));
+    h += '<div class="card l-tord">' + head("route", "Ordine delle tappe") +
+      '<div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(sb.start === "casa" ? "home" : "pin") + "</span>" +
+      '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">partenza</span></span></div>';
+    pts.forEach(function (t, i) {
+      var ti = ts.indexOf(t);
+      if (i) h += '<div class="l-tleg">' + ico("down") + tKm(pts[i - 1], t) + "</div>";
+      if (!t.k) { h += '<div class="l-tstop"><span class="l-tn num">' + (i + 1) + '</span><span class="l-tdot k-home" aria-hidden="true">' + ico("pin") + '</span><span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">il luogo</span></span></div>'; return; }
+      var ctl = t.k === "camp" ? "" : '<span class="l-tmv"><button type="button" data-ltmv="' + ti + ':-1" aria-label="Sposta su"' + (ti === 0 ? " disabled" : "") + ">" + ico("up") + "</button>" +
+        '<button type="button" data-ltmv="' + ti + ':1" aria-label="Sposta giù"' + (ti >= ts.length - 1 || ts[ti + 1].k === "camp" ? " disabled" : "") + ">" + ico("down") + "</button></span>";
+      h += tRow(t, null, ctl, i + 1);
+    });
+    h += '<div class="l-tbtns"><button type="button" class="l-btn ghost" data-ltsort="' + esc(id) + '">' + ico("swap") + "Ordina per distanza</button></div></div>";
+    if (!sb.editHome) {
+      var parts = [];
+      for (var i = 0; i < pts.length; i += ROUTE_MAX) parts.push(pts.slice(i, i + ROUTE_MAX));
+      h += '<div class="l-actions l-tgo">' + parts.map(function (part, k) {
+        var a = k * ROUTE_MAX + 1, b = a + part.length - 1, from = k ? pts[a - 2] : null;
+        var url = lRouteUrl(from ? from.lat + "," + from.lng : sb.origin, part);
+        return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener" data-ext>' + ico("route") +
+          (parts.length === 1 ? "Apri in Google Maps" : "Parte " + (k + 1) + " · tappe " + a + "–" + b) + "</a>";
+      }).join("") + "</div>";
+    }
+    return h + '<div class="sub">Distanze in linea d\'aria: strade e tempi li calcola Google Maps.</div></div>';
   }
 
   // ---- campeggi e aree sosta camper vicini (20/12/2026, richiesta di Marco): OpenStreetMap tramite Overpass,
@@ -2046,7 +2334,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       }).slice(0, CAMP_MAX);
       if (LCAMP[id] && LCAMP[id].km === km) LCAMP[id] = { km: km, list: list, key: key, shown: CAMP_PAGE };
     } catch (e) { if (LCAMP[id] && LCAMP[id].km === km) LCAMP[id] = { km: km, err: e.message || String(e) }; }
-    if (state.view === "l-place" && state.conid === id) render();
+    lRefresh(id);
   }
   function lSafeUrl(u) { u = String(u || "").trim(); if (/^www\./i.test(u)) u = "https://" + u; return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; }
   function lCampRow(x) {
@@ -2227,6 +2515,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         cur.luoghi[id] = { nome: f.nome.trim(), maps: f.maps.trim(), lat: f.lat, lng: f.lng, paese: f.paese.trim(), cc: f.cc || lCC(f.paese.trim()),
           regione: f.regione.trim(), citta: f.citta.trim(), stato: f.stato, periodo: f.periodo.trim(), note: f.note.trim(), foto: fotos,
           descrizione: f.descr.trim(), wiki: f.wiki, foto_info: info, creato: old.creato || now, aggiornato: now };
+        if (old.tappe && old.tappe.length) cur.luoghi[id].tappe = old.tappe;   // le tappe del viaggio restano
         if (f.prossimo && f.stato !== "ok") cur.luoghi[id].prossimo = old.prossimo || now;   // un posto visitato esce dai prossimi
       });
       f.orig.filter(function (x) { return fotos.indexOf(x) < 0 && x.indexOf("demo:") !== 0; }).forEach(function (x) {   // foto tolte: si cancellano
@@ -2302,6 +2591,16 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (e.target.closest("[data-lsightmore]")) { var sm = LSIGHT[state.conid]; if (sm && sm.list) { var sy = window.scrollY; sm.shown += SIGHT_PAGE; render(); window.scrollTo(0, sy); } return; }
     if (e.target.closest("[data-lsightless]")) { var sx = LSIGHT[state.conid]; if (sx) { sx.shown = SIGHT_PAGE; render(); var sc = document.querySelector(".l-sights"); if (sc) sc.scrollIntoView({ block: "start" }); } return; }
     if (e.target.closest("[data-lsightretry]")) { delete LSIGHT[state.conid]; lSights(state.conid); return; }
+    var tp = e.target.closest("[data-ltrip]"); if (tp) { state.trip = null; state.ttab = state.ttab || "see"; go("l-trip", tp.getAttribute("data-ltrip")); return; }
+    var tr = e.target.closest("[data-ltroute]"); if (tr) { go("l-troute", tr.getAttribute("data-ltroute")); return; }
+    var tt = e.target.closest("[data-lttab]"); if (tt) { state.ttab = tt.getAttribute("data-lttab"); render(); return; }
+    var ts1 = e.target.closest("[data-ltsee]"); if (ts1) { var sx1 = LSIGHT[state.conid]; if (sx1 && sx1.list) tToggle(state.conid, tFromSight(sx1.list[+ts1.getAttribute("data-ltsee")])); return; }
+    var tc1 = e.target.closest("[data-ltcamp]"); if (tc1) { var cx1 = LCAMP[state.conid]; if (cx1 && cx1.list) tToggle(state.conid, tFromCamp(cx1.list[+tc1.getAttribute("data-ltcamp")])); return; }
+    var tk1 = e.target.closest("[data-ltpark]"); if (tk1) { var px1 = LPARK[state.conid]; if (px1 && px1.list) tToggle(state.conid, tFromPark(px1.list[+tk1.getAttribute("data-ltpark")])); return; }
+    var pk = e.target.closest("[data-lparkkm]"); if (pk) { if (!pk.disabled) lParks(state.conid, +pk.getAttribute("data-lparkkm")); return; }
+    if (e.target.closest("[data-ltsave]")) { lTripSave(); return; }
+    var mv = e.target.closest("[data-ltmv]"); if (mv) { if (!mv.disabled) { var mp = mv.getAttribute("data-ltmv").split(":"); lTripMove(state.conid, +mp[0], +mp[1]); } return; }
+    if (e.target.closest("[data-ltsort]")) { lTripSort(state.conid); return; }
     if (e.target.closest("[data-ldesc]")) { state.ldesc = !state.ldesc; render(); return; }
     var ck = e.target.closest("[data-lcampkm]"); if (ck) { if (ck.disabled) return;   // scelta della distanza; se una ricerca c'e' gia', si rifa' subito
       state.lcampkm = +ck.getAttribute("data-lcampkm");
