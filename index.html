@@ -2003,8 +2003,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var groups = ord.map(function (p) { return { p: p, stops: lExpand(p) }; });
     var all = [].concat.apply([], groups.map(function (g) { return g.stops; }));
     var nt = all.length - groups.filter(function (g) { return g.stops.indexOf(g.p) >= 0; }).length;
+    var chain = (sll ? [sll] : []).concat(all), road = lRoad(chain), tot = 0;
+    for (var ci = 1; ci < chain.length; ci++) { var rk = lRoadKm(chain[ci - 1], chain[ci]); tot += rk != null ? rk : lKm(chain[ci - 1], chain[ci]); }
     var h = '<div class="card l-jour">' + head("route", "Il viaggio", null) +
-      '<div class="l-jsum">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") + (nt ? " · " + nt + (nt === 1 ? " tappa" : " tappe") : "") + "</div>" +
+      '<div class="l-jsum">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") + (nt ? " · " + nt + (nt === 1 ? " tappa" : " tappe") : "") +
+        (chain.length > 1 ?  ' · <b class="num">' + fmtKm(tot) + "</b> " + (road ? "su strada" : "in linea d'aria") : "") + "</div>" +
       '<div class="l-jstart">' + sb.h + "</div>";
     var n = 0, prev = sll;   // anche il primo luogo mostra la distanza dalla partenza, se nota
     if (!sll && !sb.editHome) h += '<div class="sub l-jnote">' + (sb.start === "casa" ? (LHOME_BUSY || LHOME_TRIED !== L.casa ? "Cerco la posizione di casa…" : "Posizione di casa non trovata: ordine dal primo luogo aggiunto.")
@@ -2279,7 +2282,29 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function tKey(t) { return t.k + "@" + (+t.lat).toFixed(5) + "," + (+t.lng).toFixed(5); }
   function tStops(p) { return (p && p.tappe) || []; }
   function tCount(list, k) { return list.filter(function (t) { return t.k === k; }).length; }
-  function tKm(a, b) { var k = lKm(a, b); return (k >= 1000 ? String(Math.round(k)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : num(k, k < 10 ? 1 : 0)) + " km"; }   // 1.994 km: in italiano le migliaia col punto anche a 4 cifre
+  // distanze su strada (21/12/2026): chieste a OSRM (OpenStreetMap, servizio pubblico senza chiave) per i tratti del
+  // percorso, una volta per sequenza e solo in memoria; finche' non arrivano, o se non c'e' strada, resta la linea d'aria
+  var LROAD = {}, LROAD_Q = {}, OSRM = "https://router.project-osrm.org/route/v1/driving/";
+  function rKey(a, b) { return (+a.lat).toFixed(5) + "," + (+a.lng).toFixed(5) + ">" + (+b.lat).toFixed(5) + "," + (+b.lng).toFixed(5); }
+  function lRoadKm(a, b) { var v = LROAD[rKey(a, b)]; return typeof v === "number" ? v : null; }
+  function lRoad(chain) {   // ritorna true se tutti i tratti hanno gia' la distanza su strada
+    chain = chain.filter(function (x) { return x && x.lat != null && x.lng != null; });
+    var todo = [], i;
+    for (i = 1; i < chain.length; i++) if (LROAD[rKey(chain[i - 1], chain[i])] === undefined) todo.push(i);
+    if (!todo.length) return chain.length > 1;
+    for (var c = 0; c < chain.length - 1; c += 40) (function (part) {   // a blocchi: il servizio pubblico accetta sequenze brevi
+      var q = part.map(function (x) { return (+x.lng).toFixed(5) + "," + (+x.lat).toFixed(5); }).join(";");
+      if (LROAD_Q[q]) return; LROAD_Q[q] = 1;
+      fetch(OSRM + q + "?overview=false").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var legs = j && j.code === "Ok" && j.routes && j.routes[0] ? j.routes[0].legs : null;
+        for (var k = 1; k < part.length; k++) LROAD[rKey(part[k - 1], part[k])] = legs && legs[k - 1] ? legs[k - 1].distance / 1000 : false;
+        if (/^l-(next|troute)$/.test(state.view)) render();
+      }).catch(function () { delete LROAD_Q[q]; });
+    })(chain.slice(c, c + 41));
+    return false;
+  }
+  function tKm(a, b) { var r = lRoadKm(a, b); return fmtKm(r != null ? r : lKm(a, b)); }
+  function fmtKm(k) { return (k >= 1000 ? String(Math.round(k)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : num(k, k < 10 ? 1 : 0)) + " km"; }   // 1.994 km: in italiano le migliaia col punto anche a 4 cifre
   function tGo(t) { return "https://www.google.com/maps/search/" + encodeURIComponent(t.n) + "/@" + t.lat + "," + t.lng + ",17z"; }
   function tSum(list) {
     var a = tCount(list, "see"), b = tCount(list, "park"), c = tCount(list, "camp");
@@ -2514,7 +2539,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
           (parts.length === 1 ? "Apri in Google Maps" : "Parte " + (k + 1) + " · tappe " + a + "–" + b) + "</a>";
       }).join("") + "</div>";
     }
-    return h + '<div class="sub">Distanze in linea d\'aria: strade e tempi li calcola Google Maps.</div></div>';
+    var road = lRoad(pts);
+    return h + '<div class="sub">' + (road ? "Distanze su strada (OpenStreetMap): i tempi li calcola Google Maps." : "Distanze in linea d\'aria, in attesa di quelle su strada: i tempi li calcola Google Maps.") + "</div></div>";
   }
 
   // ---- campeggi e aree sosta camper vicini (20/12/2026, richiesta di Marco): OpenStreetMap tramite Overpass,
