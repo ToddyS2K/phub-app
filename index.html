@@ -849,6 +849,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 
   async function load() {
     var p = params();
+    if ("demo" in p && inTg) throw new Error("NOLINK");   // dentro Telegram niente dati di prova: chi non ha accesso vede "Accesso riservato"
     if ("demo" in p) { p.u = "demo.txt"; p.k = DEMO_KEY; DEMO = true; }
     if (p.g && p.k) {
       var r = await fetch("https://api.github.com/gists/" + encodeURIComponent(p.g), { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
@@ -3076,7 +3077,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   });
   restoreLink().catch(function () {}).then(load).then(start).catch(function (e) {
     var m = e && e.message ? e.message : String(e);
-    if (m === "NOLINK") msg(inTg ? 'Apri PHub una volta dal pulsante <b>PHub</b> nella chat del bot: da quel momento si apre anche dall\'icona sulla schermata Home.'
+    if (m === "NOLINK") msg(inTg ? '<b>Accesso riservato.</b> Se hai accesso, apri PHub una volta dal pulsante <b>PHub</b> nella chat del bot: da quel momento si apre anche dall\'icona sulla schermata Home.'
       : 'Apri il portafoglio dal pulsante del bot Telegram. Vuoi vedere com\'è fatto? <a href="#demo">Apri i dati di prova</a>.');
     else msg("Dati non disponibili: " + esc(m), true);
   });
