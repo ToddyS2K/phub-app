@@ -351,16 +351,33 @@ img.l-broken { opacity: .35; }
 .l-chev { color: var(--muted); }
 .badge.fav { color: var(--down); border-color: var(--down); }
 .l-detail { display: flex; flex-direction: column; gap: 12px; }
-.l-hero { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); aspect-ratio: 4 / 3; }
+.l-hero { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); aspect-ratio: 16 / 9; max-height: 230px; }
 .l-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.l-hero .n { position: absolute; right: 8px; bottom: 8px; font-size: 11.5px; background: rgba(0, 0, 0, .55); color: #fff; padding: 2px 8px; border-radius: 999px; }
-.l-gal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.l-gal button { border-radius: 8px; overflow: hidden; aspect-ratio: 1; padding: 0; }
-.l-gal button.on { outline: 2px solid var(--accent); outline-offset: 1px; }
-.l-gal img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.l-ttl { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.l-hero .l-nophoto { display: none; }
+.l-hov { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 12px 10px; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.45) 55%, transparent); color: #fff; }
+.l-hov .l-ttl { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.l-hov .metas { color: rgba(255,255,255,.88); }
+.l-hov .l-star { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.45); color: #fff; }
+.l-hov .l-star.on { border-color: #F5B301; }
+.l-hero .n { position: absolute; right: 8px; top: 8px; font-size: 11.5px; background: rgba(0, 0, 0, .55); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.l-nav { position: absolute; top: 34%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.42); color: #fff; }
+.l-nav .i { width: 18px; height: 18px; vertical-align: 0; }
+.l-nav.prev { left: 8px; } .l-nav.next { right: 8px; }
+.l-hid { min-width: 0; }
+.l-where { margin-top: 3px; gap: 2px 12px; }
+.l-notitle .l-ttlrow { align-items: center; }
+.l-desc { padding: 11px 12px; }
+.l-desc .prose { font-size: 14px; line-height: 1.5; }
+.l-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.l-descf { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 13px; }
+.l-descf a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); text-decoration: none; }
+.l-descf .i { width: 13px; height: 13px; }
+.l-ctl { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.l-ctl .l-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.l-ctl .l-actions .btn, .l-ctl .l-actions .l-btn { padding: 8px 10px; font-size: 13.5px; }
+.l-ttl { font-size: 19px; font-weight: 650; line-height: 1.2; }
 .l-ttlrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.l-star { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+.l-star { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
 .l-star .i { width: 20px; height: 20px; vertical-align: 0; }
 .l-star.on { color: #E0A100; border-color: #E0A100; }
 .l-star.on .i, .badge.next .i, .l-staric, .l-toggle[aria-pressed="true"] .i { fill: #F5B301; color: #E0A100; }
@@ -375,24 +392,50 @@ img.l-broken { opacity: .35; }
 .l-seg button .i { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
 .l-home { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .l-home .l-btn { width: auto; margin: 0; padding-left: 14px; padding-right: 14px; }
-.l-camps { display: flex; flex-direction: column; gap: 8px; }
+.l-camps { display: flex; flex-direction: column; gap: 9px; }
+.l-camps .shead { margin: 0; }
+.l-csearch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.l-csearch .l-btn { padding: 7px 16px; }
+.l-csearch .l-btn .i { width: 16px; height: 16px; }
+.l-seg button[aria-pressed="true"].acc { border-color: var(--accent); color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.l-cres { font-size: 13px; color: var(--muted); } .l-cres b { color: var(--fg); }
 .l-camplist { display: flex; flex-direction: column; }
-.l-camp { padding: 10px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+.l-camp { padding: 9px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+.l-cic { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--up) 14%, transparent); color: var(--up); }
+.l-cic.area { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.l-cic .i { width: 17px; height: 17px; vertical-align: 0; }
+.l-cbody { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .l-camp-h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-.l-camp .t { font-weight: 600; font-size: 14.5px; }
-.l-camp .km { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.l-camp .t { font-weight: 600; font-size: 14.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-camp .km { font-size: 13px; color: var(--fg); font-weight: 600; white-space: nowrap; }
 .l-camp .m { font-size: 12.5px; color: var(--muted); }
-.l-camp .l-chips .chip { padding: 1px 8px; font-size: 11.5px; }
-.l-more { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
-.l-more .l-btn { padding: 7px 12px; font-size: 13px; }
-.l-camp-a { display: flex; flex-wrap: wrap; gap: 6px; }
-.l-camp-a .btn { font-size: 13px; padding: 6px 10px; }
-.l-camp-a .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
-.l-stops { margin: 0; padding-left: 22px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-.l-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; text-align: left; }
-.l-toggle[aria-pressed="true"] { border-color: #E0A100; color: var(--fg); font-weight: 600; }
+.l-camp .m .i { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.l-more { display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.l-more .sub { margin-right: auto; }
+.l-more .l-btn { padding: 6px 12px; font-size: 13px; }
+.l-camp-a { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.l-camp-a .btn { font-size: 12.5px; padding: 5px 10px; }
+.l-camp-a .btn .i { width: 14px; height: 14px; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.l-gmaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.l-gmaps .sub { grid-column: 1 / -1; font-size: 12px; }
+.l-gmaps .btn { font-size: 12.5px; padding: 6px 10px; justify-content: center; }
+.l-gmaps .btn .i { width: 14px; height: 14px; }
+.l-osm { font-size: 11.5px; margin-top: -3px; }
+.l-load { display: flex; flex-direction: column; gap: 6px; }
+.l-bar { height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; position: relative; }
+.l-bar span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--accent); animation: l-bar 1.1s ease-in-out infinite; }
+@keyframes l-bar { 0% { left: -40%; } 100% { left: 100%; } }
+.l-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: l-spin .7s linear infinite; }
+@keyframes l-spin { to { transform: rotate(360deg); } }
+.l-csearch .l-btn[disabled] { opacity: .85; }
+.l-seg button[disabled] { opacity: .5; cursor: wait; }
+.l-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
+.l-del { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 11px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--down) 45%, var(--line)); color: var(--down); font-size: 12.5px; background: transparent; }
+.l-del .i { width: 14px; height: 14px; vertical-align: 0; }
+.l-del:hover { background: color-mix(in srgb, var(--down) 10%, transparent); }
 .l-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.l-seg button { text-align: center; font-size: 12.5px; padding: 7px 4px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
+.l-seg button { display: inline-flex; align-items: center; justify-content: center; text-align: center; font-size: 12.5px; padding: 7px 4px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
 .l-seg button[aria-pressed="true"].soon { border-color: var(--c5); color: var(--c5); font-weight: 600; }
 .l-seg button[aria-pressed="true"].fav { border-color: var(--down); color: var(--down); font-weight: 600; }
 .l-seg button[aria-pressed="true"].ok { border-color: var(--up); color: var(--up); font-weight: 600; }
@@ -402,8 +445,8 @@ img.l-broken { opacity: .35; }
 .l-btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
 .l-btn[disabled] { opacity: .55; cursor: wait; }
 .l-btn .i { vertical-align: 0; }
-.l-mapcard { padding: 0; overflow: hidden; } .l-map { width: 100%; height: 220px; border: 0; display: block; }
-.l-mapcard .coord { font-size: 12.5px; color: var(--muted); padding: 7px 12px; }
+.l-mapcard { padding: 0; overflow: hidden; } .l-map { width: 100%; height: 190px; border: 0; display: block; }
+.l-mapcard .coord { font-size: 12px; color: var(--muted); padding: 6px 12px; display: flex; align-items: center; gap: 5px; } .l-mapcard .coord .i { width: 13px; height: 13px; }
 .l-link { color: var(--accent); font-size: inherit; text-decoration: underline; } .l-link.danger { color: var(--down); }
 .l-form label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
 .l-in { width: 100%; font: inherit; font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
@@ -426,7 +469,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 .l-tick { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; }
 .l-sug.on .l-tick { background: var(--accent); } .l-tick .i { width: 14px; height: 14px; }
 .l-cred { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #fff; background: rgba(0, 0, 0, .55); padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.l-credit { margin-top: -6px; font-size: 11.5px; }
+.l-credit { margin-top: -8px; font-size: 11px; }
 .l-toast { position: fixed; left: 50%; bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; background: var(--surface);
   color: var(--fg); border: 1px solid var(--up); border-radius: 999px; padding: 8px 16px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: opacity .4s; }
 .l-toast.err { border-color: var(--down); } .l-toast.out { opacity: 0; }
@@ -813,7 +856,6 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       var art = ART[sv.id] ? '<span class="art art-' + sv.id + '" aria-hidden="true" style="--art:url(&quot;data:image/svg+xml,' + encodeURIComponent(ART[sv.id]) + '&quot;)"></span>' : "";
       h += '<button type="button" class="card tile" data-goto="' + sv.view + '">' + art + '<span class="top"><span class="ic ic-' + sv.id + '">' + ICONS[sv.id] + '</span><span class="nm">' + esc(sv.name) + "</span></span>" + sv.tile() + "</button>";
     });
-    h += '<div class="card tile soon"><span class="top"><span class="ic">' + ICONS.soon + '</span><span class="nm">Altri servizi</span></span><div>In arrivo: quando ne aggiungiamo uno al Personal HUB compare qui e sulla tastiera del bot.</div></div>';
     return h + "</div>";
   }
 
@@ -867,6 +909,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    van: '<path d="M3 17V8a2 2 0 0 1 2-2h10l5 5v6"/><path d="M3 17h18M15 6v5h5M7 10h4"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
     clip: '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8L15 7.6"/>',
     vote: '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M9.5 13l2 2 3.5-3.5"/>',
     swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
@@ -1808,41 +1853,45 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     }).join("") : '<div class="sub" style="padding:12px">Nessun luogo in questo elenco.</div>') + "</div>";
   }
   function lMapsLink(p) { return p.lat != null ? "https://www.google.com/maps/search/?api=1&query=" + p.lat + "," + p.lng : p.maps || ""; }
+  // Scheda del luogo (21/12/2026): foto bassa con nome sopra, descrizione subito sotto, poi stato e azioni;
+  // a destra (su telefono sotto) mappa, campeggi e note. Pensata per stare in poco spazio in altezza.
   function lPlace(id) {
     var st = lState(); if (st) return st;
     var p = L.luoghi[id]; if (!p) return backBtn() + empty("Luogo non trovato.");
     p.id = id;
-    var fotos = p.foto || [], sel = Math.min(state.lphoto || 0, Math.max(0, fotos.length - 1));
-    var h = backBtn();
-    h += '<div class="l-detail"><div class="stack">';
-    if (fotos.length) {
+    var fotos = p.foto || [], n = fotos.length, sel = Math.min(state.lphoto || 0, Math.max(0, n - 1));
+    var nx = !!p.prossimo, nxl = nx ? "Togli dai prossimi da visitare" : "Aggiungi ai prossimi da visitare";
+    var star = '<button type="button" class="l-star' + (nx ? " on" : "") + '" data-lnext="' + esc(id) + '" aria-pressed="' + nx + '" title="' + nxl + '" aria-label="' + nxl + '">' + ico("star") + "</button>";
+    var where = [[null, flag(p.cc) + (p.paese || "")], [null, p.regione], ["pin", p.citta], ["calendar", p.periodo]].filter(function (f) { return f[1] && f[1].trim(); })
+      .map(function (f) { return "<span>" + (f[0] ? ico(f[0]) : "") + esc(f[1]) + "</span>"; }).join("");
+    var title = '<div class="l-ttlrow"><div class="l-hid"><div class="l-ttl">' + esc(p.nome) + '</div><div class="metas l-where">' + where + "</div></div>" + star + "</div>";
+    var h = backBtn() + '<div class="l-detail"><div class="stack">';
+    if (n) {
       var cr = (p.foto_info || {})[fotos[sel]];
-      h += '<div class="l-hero">' + lImg(fotos[sel], false) + (fotos.length > 1 ? '<span class="n">' + (sel + 1) + " / " + fotos.length + "</span>" : "") + "</div>";
+      h += '<div class="l-hero">' + lImg(fotos[sel], false) + '<div class="l-hov">' + title + "</div>" +
+        (n > 1 ? '<button type="button" class="l-nav prev" data-lstep="-1" aria-label="Foto precedente">' + ico("arrowl") + "</button>" +
+          '<button type="button" class="l-nav next" data-lstep="1" aria-label="Foto successiva">' + ico("chev") + "</button>" +
+          '<span class="n">' + (sel + 1) + " / " + n + "</span>" : "") + "</div>";
       if (cr) h += '<div class="sub l-credit">Foto: ' + esc(cr.autore || "") + (cr.licenza ? " · " + esc(cr.licenza) : "") +
         (cr.fonte ? ' · <a href="' + esc(cr.fonte) + '" target="_blank" rel="noopener" data-ext>Wikimedia Commons</a>' : " · Wikimedia Commons") + "</div>";
-      if (fotos.length > 1) h += '<div class="l-gal">' + fotos.map(function (f, i) { return '<button type="button" data-lsel="' + i + '"' + (i === sel ? ' class="on"' : "") + ">" + lImg(f, true) + "</button>"; }).join("") + "</div>";
+    } else h += '<div class="card l-notitle">' + title + "</div>";
+    if (p.descrizione) {
+      var long = p.descrizione.length > 260;
+      h += '<div class="card l-desc"><div class="prose' + (long && !state.ldesc ? " l-clamp" : "") + '">' + esc(p.descrizione) + "</div>" +
+        (long || p.wiki ? '<div class="l-descf">' + (long ? '<button type="button" class="l-link" data-ldesc>' + (state.ldesc ? "Mostra meno" : "Leggi tutto") + "</button>" : "<span></span>") +
+          (p.wiki ? '<a href="' + esc(p.wiki) + '" target="_blank" rel="noopener" data-ext>Wikipedia ' + ico("ext") + "</a>" : "") + "</div>" : "") + "</div>";
     }
-    var nx = !!p.prossimo, nxl = nx ? "Togli dai prossimi da visitare" : "Aggiungi ai prossimi da visitare";
-    h += '<div class="card meet"><div><div class="l-ttlrow"><div class="l-ttl">' + esc(p.nome) + "</div>" +
-      '<button type="button" class="l-star' + (nx ? " on" : "") + '" data-lnext="' + esc(id) + '" aria-pressed="' + nx + '" title="' + nxl + '" aria-label="' + nxl + '">' + ico("star") + "</button></div>" +
-      '<div class="metas" style="margin-top:5px">' +
-      [[null, flag(p.cc) + (p.paese || "")], ["map", p.regione], ["pin", p.citta]].filter(function (f) { return f[1] && f[1].trim(); })
-        .map(function (f) { return "<span>" + (f[0] ? ico(f[0]) : "") + esc(f[1]) + "</span>"; }).join("") + "</div>" +
-      '<div class="mbadges">' + lBadge(p.stato) + (nx ? '<span class="badge next">' + ico("star") + "prossimo da visitare</span>" : "") + (p.periodo ? '<span class="badge">' + ico("calendar") + esc(p.periodo) + "</span>" : "") + "</div></div>" +
-      '<div class="l-seg" role="group" aria-label="Stato">' + Object.keys(STATI).map(function (s) {
-        return '<button type="button" data-lstato="' + s + '" aria-pressed="' + (p.stato === s) + '" class="' + STATI[s][2] + '">' + STATI[s][0] + "</button>";
+    h += '<div class="card l-ctl"><div class="l-seg" role="group" aria-label="Stato">' + Object.keys(STATI).map(function (s) {
+        return '<button type="button" data-lstato="' + s + '" aria-pressed="' + (p.stato === s) + '" class="' + STATI[s][2] + '">' + ico(STATI[s][1]) + STATI[s][0] + "</button>";
       }).join("") + "</div>" +
-      '<div class="l-actions">' + (lMapsLink(p) ? '<a class="btn" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext>' + ico("ext") + "Apri in Google Maps</a>" : "") +
-      '<button type="button" class="l-btn ghost" data-ledit="' + esc(id) + '">' + ico("edit") + "Modifica</button></div></div></div>";
-    h += '<div class="stack">';
-    if (p.lat != null) h += '<div class="card l-mapcard"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" src="https://maps.google.com/maps?q=' +
-      p.lat + "," + p.lng + '&z=14&output=embed"></iframe><div class="coord num">' + p.lat + ", " + p.lng + "</div></div>";
-    if (p.lat != null) h += lCampCard(id, p);
-    if (p.descrizione) h += '<div class="card">' + head("info", "Cosa c'è") + '<div class="prose" style="font-size:14px">' + esc(p.descrizione) + "</div>" +
-      (p.wiki ? '<div class="sub" style="margin-top:6px"><a href="' + esc(p.wiki) + '" target="_blank" rel="noopener" data-ext>Leggi la voce su Wikipedia</a></div>' : "") + "</div>";
+      '<div class="l-actions">' + (lMapsLink(p) ? '<a class="btn" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext>' + ico("ext") + "Google Maps</a>" : "") +
+      '<button type="button" class="l-btn ghost" data-ledit="' + esc(id) + '">' + ico("edit") + "Modifica</button></div></div>";
     if (p.note) h += '<div class="card">' + head("doc", "Note") + '<div class="prose" style="font-size:14px">' + esc(p.note) + "</div></div>";
-    h += '<div class="sub">Aggiunto il ' + dmy((p.creato || "").slice(0, 10)) + (p.aggiornato && p.aggiornato !== p.creato ? " · modificato il " + dmy(p.aggiornato.slice(0, 10)) : "") +
-      ' · <button type="button" class="l-link danger" data-ldel="' + esc(id) + '">Elimina il luogo</button></div>';
+    h += '</div><div class="stack">';
+    if (p.lat != null) h += '<div class="card l-mapcard"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" src="https://maps.google.com/maps?q=' +
+      p.lat + "," + p.lng + '&z=14&output=embed"></iframe><div class="coord num">' + ico("pin") + p.lat + ", " + p.lng + "</div></div>" + lCampCard(id, p);
+    h += '<div class="l-foot"><span class="sub">Aggiunto il ' + dmy((p.creato || "").slice(0, 10)) + (p.aggiornato && p.aggiornato !== p.creato ? "<br>modificato il " + dmy(p.aggiornato.slice(0, 10)) : "") + "</span>" +
+      '<button type="button" class="l-del" data-ldel="' + esc(id) + '">' + ico("trash") + "Elimina luogo</button></div>";
     return h + "</div></div>";
   }
 
@@ -1910,44 +1959,45 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function lCampRow(x) {
     var t = x.t, area = t.tourism === "caravan_site";
     var srv = [["power_supply", "Corrente"], ["drinking_water", "Acqua"], ["sanitary_dump_station", "Scarico"], ["shower", "Docce"], ["toilets", "Bagni"],
-      ["internet_access", "Wi-Fi"], ["dog", "Cani ammessi"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; }).map(function (k) { return k[1]; });
+      ["internet_access", "Wi-Fi"], ["dog", "Cani"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; }).map(function (k) { return k[1]; });
     if (t.fee === "no") srv.unshift("Gratis");
     var web = lSafeUrl(t.website || t["contact:website"] || t.url), tel = String(t.phone || t["contact:phone"] || "").split(";")[0].trim();
     var nav = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng) + "&travelmode=driving";
-    return '<div class="l-camp"><div class="l-camp-h"><span class="t">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</span>" +
+    var meta = [area ? "Area camper" : "Campeggio", t.stars ? esc(t.stars) + "★" : "", esc(t["addr:city"] || "")].filter(Boolean).join(" · ");
+    return '<div class="l-camp"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
+      '<div class="l-cbody"><div class="l-camp-h"><span class="t">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</span>" +
       '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span></div>" +
-      '<div class="m">' + (area ? "Area sosta camper" : "Campeggio") + (t.stars ? " · " + esc(t.stars) + " stelle" : "") +
-      (t["addr:city"] ? " · " + esc(t["addr:city"]) : "") + "</div>" +
-      (srv.length ? '<div class="l-chips">' + srv.map(function (v) { return '<span class="chip">' + esc(v) + "</span>"; }).join("") + "</div>" : "") +
-      (t.opening_hours ? '<div class="m">' + ico("clock") + " " + esc(t.opening_hours) + "</div>" : "") +
-      '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Indicazioni</a>" +
+      '<div class="m">' + meta + (srv.length ? " · " + srv.join(", ") : "") + "</div>" +
+      (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
+      '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
       (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
-      (/^[+\d][\d\s().\/-]{5,}$/.test(tel) ? '<a class="btn ghost" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div>";
+      (/^[+\d][\d\s().\/-]{5,}$/.test(tel) ? '<a class="btn ghost" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div></div>";
   }
   function lCampCard(id, p) {
-    var c = LCAMP[id] || null, km = c ? c.km : 25;
+    var c = LCAMP[id] || null, km = c ? c.km : state.lcampkm || 25;
     var gsearch = function (w) { return "https://www.google.com/maps/search/" + encodeURIComponent(w) + "/@" + p.lat + "," + p.lng + ",12z"; };
-    var h = '<div class="card l-camps">' + head("tent", "Campeggi e aree camper vicini") +
-      '<div class="chips">' + CAMP_R.map(function (r) {
-        return '<button type="button" class="chip" data-lcamp="' + r + '" aria-pressed="' + (!!c && c.km === r) + '">' + (c ? "" : "Cerca entro ") + r + " km</button>";
-      }).join("") + "</div>";
-    if (c && c.busy) h += '<div class="l-busy">Cerco campeggi e aree sosta entro ' + km + " km…</div>";
+    var h = '<div class="card l-camps">' + head("tent", "Campeggi e aree camper") +
+      '<div class="l-csearch"><div class="l-seg" role="group" aria-label="Distanza massima">' + CAMP_R.map(function (r) {
+        return '<button type="button" data-lcampkm="' + r + '" aria-pressed="' + (km === r) + '" class="acc"' + (c && c.busy ? " disabled" : "") + ">" + r + " km</button>";
+      }).join("") + "</div>" +
+      '<button type="button" class="l-btn" data-lcamp="' + km + '"' + (c && c.busy ? " disabled" : "") + ">" + (c && c.busy ? '<span class="l-spin" aria-hidden="true"></span>Cerco…' : ico("search") + "Cerca") + "</button></div>";
+    if (c && c.busy) h += '<div class="l-load" role="status"><div class="l-bar"><span></span></div><div class="l-busy">Cerco campeggi e aree camper entro ' + km + " km su OpenStreetMap…</div></div>";
     else if (c && c.err) h += '<div class="msg err">' + esc(c.err) + "</div>";
     else if (c && c.list) {
       h += c.list.length
         ? (function () {
             var n = c.list.length, shown = Math.min(c.shown || CAMP_PAGE, n), rest = n - shown;
-            return '<div class="sub">' + n + (n === 1 ? " struttura" : " strutture") + " entro " + km + " km, dalla più vicina (distanza in linea d'aria).</div>" +
+            return '<div class="l-cres"><b>' + n + "</b> " + (n === 1 ? "struttura" : "strutture") + " entro " + km + " km · dalla più vicina</div>" +
               '<div class="l-camplist">' + c.list.slice(0, shown).map(lCampRow).join("") + "</div>" +
-              (n > CAMP_PAGE ? '<div class="l-more"><span class="sub">Mostrate ' + shown + " di " + n + "</span>" +
-                (rest ? '<button type="button" class="l-btn ghost" data-lcampmore>' + ico("plus") + "Mostra altre " + Math.min(CAMP_PAGE, rest) + "</button>" : "") +
-                (shown > CAMP_PAGE ? '<button type="button" class="l-link" data-lcampless>Riduci</button>' : "") + "</div>" : "");
+              (n > CAMP_PAGE ? '<div class="l-more"><span class="sub">' + shown + " di " + n + "</span>" +
+                (shown > CAMP_PAGE ? '<button type="button" class="l-link" data-lcampless>Riduci</button>' : "") +
+                (rest ? '<button type="button" class="l-btn ghost" data-lcampmore>' + ico("plus") + "Altre " + Math.min(CAMP_PAGE, rest) + "</button>" : "") + "</div>" : "");
           })()
-        : '<div class="sub">Nessun campeggio o area camper registrato su OpenStreetMap entro ' + km + " km." + (km < 50 ? " Prova un raggio più ampio." : "") + "</div>";
-    } else h += '<div class="sub">Scegli il raggio: cerco campeggi e aree sosta camper intorno al luogo.</div>';
-    h += '<div class="sub">Anche su Google Maps: <a href="' + esc(gsearch("campeggio")) + '" target="_blank" rel="noopener" data-ext>campeggi</a> · ' +
-      '<a href="' + esc(gsearch("area sosta camper")) + '" target="_blank" rel="noopener" data-ext>aree sosta camper</a>' +
-      (c && c.list ? " · Dati © OpenStreetMap" : "") + "</div>";
+        : '<div class="sub">Nessuna struttura su OpenStreetMap entro ' + km + " km." + (km < 50 ? " Prova una distanza maggiore." : "") + "</div>";
+    }
+    h += '<div class="l-gmaps"><span class="sub">Cerca anche su Google Maps</span><a class="btn ghost" href="' + esc(gsearch("campeggio")) + '" target="_blank" rel="noopener" data-ext>' + ico("tent") + "Campeggi</a>" +
+      '<a class="btn ghost" href="' + esc(gsearch("area sosta camper")) + '" target="_blank" rel="noopener" data-ext>' + ico("van") + "Aree camper</a></div>" +
+      (c && c.list && c.list.length ? '<div class="sub l-osm">Distanze in linea d\'aria · dati © OpenStreetMap</div>' : "");
     return h + "</div>";
   }
 
@@ -2125,14 +2175,22 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   }
   $("view").addEventListener("click", function (e) {
     var c = e.target.closest("[data-lcountry]"); if (c) { go("l-country", c.getAttribute("data-lcountry")); return; }
-    var p = e.target.closest("[data-lplace]"); if (p) { state.lphoto = 0; go("l-place", p.getAttribute("data-lplace")); return; }
+    var p = e.target.closest("[data-lplace]"); if (p) { state.lphoto = 0; state.ldesc = false; go("l-place", p.getAttribute("data-lplace")); return; }
     var fl = e.target.closest("[data-lfilter]"); if (fl) { state.lfilter = fl.getAttribute("data-lfilter"); render(); return; }
-    var sl = e.target.closest("[data-lsel]"); if (sl) { state.lphoto = +sl.getAttribute("data-lsel"); render(); return; }
+    var sl = e.target.closest("[data-lstep]"); if (sl) {   // foto precedente/successiva, in giro
+      var lp = L && L.luoghi[state.conid], ln = lp && lp.foto ? lp.foto.length : 0;
+      if (ln) { state.lphoto = ((state.lphoto || 0) + +sl.getAttribute("data-lstep") + ln) % ln; render(); } return;
+    }
+    if (e.target.closest("[data-ldesc]")) { state.ldesc = !state.ldesc; render(); return; }
+    var ck = e.target.closest("[data-lcampkm]"); if (ck) { if (ck.disabled) return;   // scelta della distanza; se una ricerca c'e' gia', si rifa' subito
+      state.lcampkm = +ck.getAttribute("data-lcampkm");
+      if (LCAMP[state.conid] && !LCAMP[state.conid].busy) lCamps(state.conid, state.lcampkm); else render(); return;
+    }
     var ed = e.target.closest("[data-ledit]"); if (ed) { LF = null; go("l-edit", ed.getAttribute("data-ledit")); return; }
     var dl = e.target.closest("[data-ldel]"); if (dl) { lDelete(dl.getAttribute("data-ldel")); return; }
     var ls = e.target.closest("[data-lstato]"); if (ls) { lSetState(state.conid, ls.getAttribute("data-lstato")); return; }
     var nx = e.target.closest("[data-lnext]"); if (nx) { lToggleNext(nx.getAttribute("data-lnext")); return; }
-    var cp = e.target.closest("[data-lcamp]"); if (cp) { lCamps(state.conid, +cp.getAttribute("data-lcamp")); return; }
+    var cp = e.target.closest("[data-lcamp]"); if (cp) { if (cp.disabled) return; lCamps(state.conid, +cp.getAttribute("data-lcamp")); return; }
     if (e.target.closest("[data-lcampmore]")) {   // blocco successivo; la pagina resta dov'era
       var cm = LCAMP[state.conid]; if (cm && cm.list) { var y = window.scrollY; cm.shown = (cm.shown || CAMP_PAGE) + CAMP_PAGE; render(); window.scrollTo(0, y); } return;
     }
