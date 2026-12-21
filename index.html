@@ -309,7 +309,9 @@ h1#title .brand { display: inline-flex; align-items: center; gap: 10px; font: in
   color: var(--fg); background: none; border: 0; padding: 3px 8px 3px 3px; margin: -3px 0 -3px -3px; border-radius: 10px; cursor: pointer; }
 h1#title .brand:hover, h1#title .brand:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
 h1#title .tdiv { width: 1px; height: 26px; background: var(--line); flex: none; }
-h1#title .tsec { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+h1#title .tsec { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font: inherit; color: var(--fg); background: none; border: 0;
+  padding: 3px 8px 3px 3px; margin: -3px 0; border-radius: 10px; cursor: pointer; }
+h1#title .tsec:hover, h1#title .tsec:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
 h1#title .tsec .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 3px rgba(0, 0, 0, .25); }
 h1#title .tsec .ic svg { width: 17px; height: 17px; }
@@ -413,7 +415,8 @@ img.l-broken { opacity: .35; }
 .l-cic.area { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 .l-cic .i { width: 17px; height: 17px; vertical-align: 0; }
 .l-cbody { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.l-camp-h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.l-camp-h { display: flex; gap: 8px; align-items: center; }
+.l-camp-h .t { flex: 1; } .l-camp-h .km, .l-camp-h .l-tadd { flex: none; }
 .l-camp .t { font-weight: 600; font-size: 14.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-camp .km { font-size: 13px; color: var(--fg); font-weight: 600; white-space: nowrap; }
 .l-camp .m { font-size: 12.5px; color: var(--muted); }
@@ -489,6 +492,8 @@ img.l-broken { opacity: .35; }
 .l-tnight { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); }
 .l-tnight .i { width: 14px; height: 14px; vertical-align: 0; }
 .l-tnight.on { background: var(--up); border-color: var(--up); color: #fff; }
+.l-tadd.sm { width: 32px; height: 32px; } .l-tadd.sm .i { width: 16px; height: 16px; }
+.l-tnight.sm { font-size: 12px; padding: 4px 8px; gap: 4px; } .l-tnight.sm .i { width: 13px; height: 13px; }
 .l-tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
   padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(12px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
@@ -760,7 +765,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function niceName(conid) { var a = asset(conid), i = ins(conid); return a.nome || i.description || i.symbol || ""; }
 
   $("crumb").addEventListener("click", function () { go("hub"); });
-  $("title").addEventListener("click", function (e) { if (e.target.closest("[data-brand]") && state.view !== "hub") go("hub"); });
+  $("title").addEventListener("click", function (e) {
+    if (e.target.closest("[data-brand]") && state.view !== "hub") go("hub");
+    if (e.target.closest("[data-svhome]")) { var sv = serviceOf(state.view), first = sv && sv.tabs[0][0]; if (first && state.view !== first) go(first); else window.scrollTo(0, 0); }
+  });
   $("eye").addEventListener("click", function () { SHOW_AMT = !SHOW_AMT; render(); });
 
   function go(view, conid, push) {
@@ -829,7 +837,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     // nelle sezioni: "Personal HUB › <sezione>"; toccando Personal HUB si torna sempre al menu iniziale (20/12/2026)
     else $("title").innerHTML = '<button type="button" class="brand" data-brand title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' +
       '<span class="logo">' + logoImg() + "</span><span>Hub</span></button>" + '<span class="tdiv" aria-hidden="true"></span>' +   // "Hub" e non "Personal HUB": piu' spazio al nome della sezione
-      '<span class="tsec"><span class="ic ic-' + sv.id + '" aria-hidden="true">' + ICONS[sv.id] + '</span><span class="tname">' + esc(sv.name) + "</span></span>";
+      '<button type="button" class="tsec" data-svhome title="Torna all\u2019inizio di ' + esc(sv.name) + '" aria-label="' + esc(sv.name) + ': torna all\u2019inizio della sezione">' +   // il nome della sezione riporta alla sua prima pagina (21/12/2026)
+      '<span class="ic ic-' + sv.id + '" aria-hidden="true">' + ICONS[sv.id] + '</span><span class="tname">' + esc(sv.name) + "</span></button>";
     $("sub").textContent = DEMO && hub ? "DATI DI PROVA" : "";   // niente sottotitolo nelle sezioni (20/12/2026): solo spazio
     $("foot").textContent = hub ? "" : sv.foot();
     backButton(!hub);
@@ -2052,11 +2061,13 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var n = c.list.length, shown = Math.min(c.shown, n), rest = n - shown;
     h += '<div class="l-slist">' + c.list.slice(0, shown).map(function (x) {
       var go = "https://www.google.com/maps/search/" + encodeURIComponent(x.t.replace(/\s*\([^)]*\)$/, "")) + "/@" + x.lat + "," + x.lng + ",16z";
+      var on = tHas(p, tFromSight(x)), qi = c.list.indexOf(x);
+      var add = '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-lqsee="' + qi + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button>";
       return '<div class="l-sight"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext>' +
         (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
         '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + esc(x.d) + "</span></span></a>" +
         '<span class="l-sr"><span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
-        '<a class="l-sgo" href="' + esc(go) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri ' + esc(x.t) + ' in Google Maps">' + ico("pin") + "</a></span></div>";
+        '<a class="l-sgo" href="' + esc(go) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri ' + esc(x.t) + ' in Google Maps">' + ico("pin") + "</a></span>" + add + "</div>";
     }).join("") + "</div>";
     if (n > SIGHT_PAGE) h += '<div class="l-more"><span class="sub">' + shown + " di " + n + "</span>" +
       (shown > SIGHT_PAGE ? '<button type="button" class="l-link" data-lsightless>Riduci</button>' : "") +
@@ -2112,14 +2123,25 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!state.trip || state.trip.id !== id) state.trip = { id: id, list: JSON.parse(JSON.stringify(tStops(p))), dirty: false };
     return state.trip;
   }
-  function tToggle(id, t) {
-    var dr = lTripDraft(id), k = tKey(t), i = -1;
-    dr.list.forEach(function (x, j) { if (tKey(x) === k) i = j; });
-    if (i >= 0) dr.list.splice(i, 1);
-    else if (t.k === "camp") { dr.list = dr.list.filter(function (x) { return x.k !== "camp"; }); dr.list.push(t); }     // una sola notte, sempre ultima
-    else if (t.k === "park") { var lp = -1; dr.list.forEach(function (x, j) { if (x.k === "park") lp = j; }); dr.list.splice(lp + 1, 0, t); }
-    else { var c = dr.list.length && dr.list[dr.list.length - 1].k === "camp" ? dr.list.length - 1 : dr.list.length; dr.list.splice(c, 0, t); }
-    dr.dirty = true; render();
+  function tToggleIn(list, t) {                              // aggiunge o toglie una tappa; restituisce true se l'ha aggiunta
+    var k = tKey(t), i = -1;
+    list.forEach(function (x, j) { if (tKey(x) === k) i = j; });
+    if (i >= 0) { list.splice(i, 1); return false; }
+    if (t.k === "camp") { for (var j = list.length - 1; j >= 0; j--) if (list[j].k === "camp") list.splice(j, 1); list.push(t); }     // una sola notte, sempre ultima
+    else if (t.k === "park") { var lp = -1; list.forEach(function (x, j) { if (x.k === "park") lp = j; }); list.splice(lp + 1, 0, t); }
+    else { var c = list.length && list[list.length - 1].k === "camp" ? list.length - 1 : list.length; list.splice(c, 0, t); }
+    return true;
+  }
+  function tToggle(id, t) { var dr = lTripDraft(id); tToggleIn(dr.list, t); dr.dirty = true; render(); }
+  // dalla scheda del luogo (21/12/2026): "+" sulle cose da vedere e "Notte" sui campeggi aggiungono la tappa subito
+  function tHas(p, t) { var k = tKey(t); return tStops(p).some(function (x) { return tKey(x) === k; }); }
+  function lQuick(id, t) {
+    var p = L.luoghi[id]; if (!p) return;
+    var list = tStops(p).slice(), added = tToggleIn(list, t);
+    if (list.length) p.tappe = list; else delete p.tappe;
+    state.trip = null; render();
+    toast(added ? (t.k === "camp" ? "Notte al viaggio: " + t.n : "Aggiunto al viaggio: " + t.n) : "Tolto dal viaggio: " + t.n);
+    clearTimeout(tSaveT); tSaveT = setTimeout(function () { var q = L.luoghi[id]; if (q) lTripPersist(id, tStops(q).slice(), true); }, 700);   // piu' tocchi di fila, un solo salvataggio
   }
   function tFromSight(x) { return { k: "see", n: x.t, lat: x.lat, lng: x.lng, d: (x.d || "").slice(0, 80), u: x.url }; }
   function tFromCamp(x) {
@@ -2190,7 +2212,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         var t = tFromCamp(x), on = !!keys[tKey(t)], area = x.t.tourism === "caravan_site";
         return '<div class="l-pick"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
           '<span class="l-sbody"><span class="t">' + esc(t.n) + '</span><span class="m">' + tKmTxt(x.km) + " · " + esc(t.d) + "</span></span>" +
-          '<button type="button" class="l-tnight' + (on ? " on" : "") + '" data-ltcamp="' + i + '" aria-pressed="' + on + '">' + ico("moon") + "Notte</button></div>";
+          '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltcamp="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.n) + '">' + ico(on ? "check" : "plus") + "</button></div>";
       }).join("") : '<div class="sub">Nessun campeggio entro ' + c.km + " km: prova una distanza maggiore.</div>";
     } else {
       c = LPARK[id];
@@ -2350,8 +2372,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     lRefresh(id);
   }
   function lSafeUrl(u) { u = String(u || "").trim(); if (/^www\./i.test(u)) u = "https://" + u; return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; }
-  function lCampRow(x) {
-    var t = x.t, area = t.tourism === "caravan_site";
+  function lCampRow(x, i) {
+    var t = x.t, area = t.tourism === "caravan_site", on = tHas(L.luoghi[state.conid], tFromCamp(x));
     var srv = [["power_supply", "Corrente"], ["drinking_water", "Acqua"], ["sanitary_dump_station", "Scarico"], ["shower", "Docce"], ["toilets", "Bagni"],
       ["internet_access", "Wi-Fi"], ["dog", "Cani"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; }).map(function (k) { return k[1]; });
     if (t.fee === "no") srv.unshift("Gratis");
@@ -2362,7 +2384,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var meta = [area ? "Area camper" : "Campeggio", t.stars ? esc(t.stars) + "★" : "", esc(t["addr:city"] || "")].filter(Boolean).join(" · ");
     return '<div class="l-camp"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
       '<div class="l-cbody"><div class="l-camp-h"><span class="t">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</span>" +
-      '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span></div>" +
+      '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
+      '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-lqcamp="' + i + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio per la notte") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.name || (area ? "area sosta camper" : "campeggio")) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button></div>" +
       '<div class="m">' + meta + (srv.length ? " · " + srv.join(", ") : "") + "</div>" +
       (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
@@ -2607,6 +2630,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var tp = e.target.closest("[data-ltrip]"); if (tp) { state.trip = null; state.ttab = state.ttab || "see"; go("l-trip", tp.getAttribute("data-ltrip")); return; }
     var tr = e.target.closest("[data-ltroute]"); if (tr) { go("l-troute", tr.getAttribute("data-ltroute")); return; }
     var tt = e.target.closest("[data-lttab]"); if (tt) { state.ttab = tt.getAttribute("data-lttab"); render(); return; }
+    var qs = e.target.closest("[data-lqsee]"); if (qs) { var qx = LSIGHT[state.conid]; if (qx && qx.list) lQuick(state.conid, tFromSight(qx.list[+qs.getAttribute("data-lqsee")])); return; }
+    var qc = e.target.closest("[data-lqcamp]"); if (qc) { var qy = LCAMP[state.conid]; if (qy && qy.list) lQuick(state.conid, tFromCamp(qy.list[+qc.getAttribute("data-lqcamp")])); return; }
     var ts1 = e.target.closest("[data-ltsee]"); if (ts1) { var sx1 = LSIGHT[state.conid]; if (sx1 && sx1.list) tToggle(state.conid, tFromSight(sx1.list[+ts1.getAttribute("data-ltsee")])); return; }
     var tc1 = e.target.closest("[data-ltcamp]"); if (tc1) { var cx1 = LCAMP[state.conid]; if (cx1 && cx1.list) tToggle(state.conid, tFromCamp(cx1.list[+tc1.getAttribute("data-ltcamp")])); return; }
     var tk1 = e.target.closest("[data-ltpark]"); if (tk1) { var px1 = LPARK[state.conid]; if (px1 && px1.list) tToggle(state.conid, tFromPark(px1.list[+tk1.getAttribute("data-ltpark")])); return; }
