@@ -150,6 +150,9 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--acc
 footer { font-size: 12px; color: var(--muted); text-align: center; padding-top: 4px; }
 .hleft { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
 .crumb { font-size: 13px; padding: 5px 12px 5px 8px; margin-bottom: 8px; }
+.l-addhome { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; text-align: left; color: var(--fg); cursor: pointer; }
+.l-addhome > .i { width: 22px; height: 22px; color: var(--accent); flex: none; }
+.l-addhome > span { display: flex; flex-direction: column; gap: 2px; } .l-addhome .sub { font-size: 12.5px; }
 .hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .tile { text-align: left; display: flex; flex-direction: column; gap: 6px; width: 100%; position: relative; overflow: hidden; isolation: isolate; }
 .tile > .art { position: absolute; right: -4px; bottom: -4px; width: 64%; height: 82%; z-index: -1; pointer-events: none; opacity: .13;
@@ -691,6 +694,15 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTg = !!(tg && tg.initData);
   var TG_BACK = inTg && !!tg.BackButton;   // c'e' il tasto Indietro di Telegram: niente pulsanti "indietro" nella pagina
+  // icona sulla schermata Home (21/12/2026): Telegram 8.0+ la crea con addToHomeScreen; il pulsante nell'Hub
+  // compare solo se Telegram la supporta e l'icona non c'e' ancora
+  var HOME_OK = inTg && typeof tg.addToHomeScreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0"), HOME_ST = HOME_OK ? "unknown" : "unsupported";
+  if (HOME_OK) {
+    try {
+      tg.checkHomeScreenStatus(function (st) { HOME_ST = st || "unknown"; if (state.view === "hub") render(); });
+      tg.onEvent("homeScreenAdded", function () { HOME_ST = "added"; if (state.view === "hub") render(); });
+    } catch (e) {}
+  }
   var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
   if (inTg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
@@ -852,6 +864,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var b = e.target.closest("button[data-view]"); if (b) go(b.getAttribute("data-view"));
   });
   $("view").addEventListener("click", function (e) {
+    if (e.target.closest("[data-addhome]")) { try { tg.addToHomeScreen(); } catch (err) {} return; }
     var ext = e.target.closest("a[data-ext]");
     if (ext && inTg && tg.openLink) { e.preventDefault(); try { tg.openLink(ext.href); } catch (err) { window.open(ext.href, "_blank"); } return; }
     var a = e.target.closest("[data-asset]"); if (a) { go("asset", a.getAttribute("data-asset")); return; }
@@ -1024,7 +1037,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       var art = ART[sv.id] ? '<span class="art art-' + sv.id + '" aria-hidden="true" style="--art:url(&quot;data:image/svg+xml,' + encodeURIComponent(ART[sv.id]) + '&quot;)"></span>' : "";
       h += '<button type="button" class="card tile" data-goto="' + sv.view + '">' + art + '<span class="top"><span class="ic ic-' + sv.id + '">' + ICONS[sv.id] + '</span><span class="nm">' + esc(sv.name) + "</span></span>" + sv.tile() + "</button>";
     });
-    return h + "</div>";
+    h += "</div>";
+    if (HOME_OK && HOME_ST !== "added" && HOME_ST !== "unsupported")
+      h += '<button type="button" class="card l-addhome" data-addhome>' + ico("plus") + "<span><b>Aggiungi PHub alla schermata Home</b>" +
+        '<span class="sub">Un\'icona per aprire la Mini App con un tocco</span></span></button>';
+    return h;
   }
 
   // ---------------------------------------------------------------- icone (tratto, colore dal testo)
