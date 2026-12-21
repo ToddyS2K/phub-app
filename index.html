@@ -2180,8 +2180,13 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // Una Mini App lasciata aperta (finestra sul PC, ridotta sul telefono) non sa che l'archivio e' cambiato: quando
   // si torna a guardarla, se l'ultima lettura ha piu' di 30 minuti la rilegge, restando sulla schermata in corso.
   var REFRESH_MS = 30 * 60 * 1000, loadedAt = 0, refreshing = false;
+  function typing() {                                          // un campo di testo ha il cursore (tastiera aperta)
+    var a = document.activeElement;
+    return !!a && (a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable ||
+      (a.tagName === "INPUT" && !/^(button|submit|reset|checkbox|radio|range|color|file|image)$/i.test(a.type)));
+  }
   function refresh() {
-    if (!D || refreshing || document.visibilityState === "hidden" || Date.now() - loadedAt < REFRESH_MS) return;
+    if (!D || refreshing || typing() || document.visibilityState === "hidden" || Date.now() - loadedAt < REFRESH_MS) return;
     refreshing = true;
     load().then(function (data) {
       if (!data || !data.summary) throw new Error("archivio senza riepilogo");
@@ -2203,7 +2208,21 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     return;
   }
   window.addEventListener("hashchange", function () { location.reload(); });
-  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (D) render(); }, 150); });
+  // La tastiera del telefono/tablet cambia solo l'altezza della finestra: ridisegnare la pagina in quel momento
+  // sostituirebbe il campo in cui si sta scrivendo e la tastiera si richiuderebbe subito. Si ridisegna quindi solo
+  // se cambia la larghezza (rotazione, finestra ridimensionata) e mai mentre si scrive: in quel caso alla fine.
+  var rt, lastW = window.innerWidth, pendingW = false;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (!D || window.innerWidth === lastW) return;
+      if (typing()) { pendingW = true; return; }
+      lastW = window.innerWidth; render();
+    }, 150);
+  });
+  document.addEventListener("focusout", function () {
+    setTimeout(function () { if (pendingW && D && !typing()) { pendingW = false; lastW = window.innerWidth; render(); } }, 200);
+  });
   load().then(start).catch(function (e) {
     var m = e && e.message ? e.message : String(e);
     if (m === "NOLINK") msg('Apri il portafoglio dal pulsante del bot Telegram. Vuoi vedere com\'è fatto? <a href="#demo">Apri i dati di prova</a>.');
