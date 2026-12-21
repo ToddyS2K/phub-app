@@ -414,7 +414,10 @@ img.l-broken { opacity: .35; }
 .l-jlist { gap: 10px; }
 .l-jfrom { font-weight: 600; color: var(--fg); white-space: nowrap; }
 .l-jfrom .i { width: 11px; height: 11px; vertical-align: -1px; margin-right: 2px; }
-@media (min-width: 900px) { .l-jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .l-jlist .l-tfrom { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .l-jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .l-jlist .l-tfrom, .l-jlist .l-jcountry { grid-column: 1 / -1; } }
+.l-jcountry { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.l-jcountry .m { margin-left: auto; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.l-jcountry img { width: 24px; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
 .l-jhead.solo { border-bottom: 0; } .l-jhead .l-tn { margin-right: 2px; }
 .l-jnone { font-size: 12.5px; color: var(--muted); padding: 7px 12px; border-top: 1px solid var(--line); }
 .l-jstops .l-tstop:first-child { border-top: 0; }
@@ -1812,8 +1815,15 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!ws.some(function (w) { return RE_LATIN.test(w); })) return String(t).trim();
     return ws.filter(function (w) { return RE_LATIN.test(w) || !RE_LETTER.test(w); }).join(" ").replace(/[\s\/\-–—,·|()]+$/, "").trim();
   }
+  // senza CAP (21/12/2026): Google da' i paesi come "18035 Dolceacqua IM"; si tolgono CAP e sigla della provincia
+  function noCap(t) {
+    var s = String(t || ""), c = s.replace(/(^|[\s,])\d{4,5}(-\d{3})?(?=[\s,]|$)/g, " ");
+    if (c === s) return s;
+    return c.replace(/\s+[A-Z]{2}\s*$/, "").replace(/\s*,\s*,/g, ",").replace(/^[\s,]+|[\s,]+$/g, "").replace(/\s{2,}/g, " ") || s;
+  }
   function lCleanAll(x) {
-    Object.keys((x && x.luoghi) || {}).forEach(function (k) { var p = x.luoghi[k]; ["paese", "regione", "citta"].forEach(function (f) { if (p[f]) p[f] = latinName(p[f]); }); });
+    Object.keys((x && x.luoghi) || {}).forEach(function (k) { var p = x.luoghi[k]; ["paese", "regione", "citta"].forEach(function (f) { if (p[f]) p[f] = latinName(p[f]); });
+      if (p.nome) p.nome = noCap(p.nome); if (p.citta) p.citta = noCap(p.citta); });
     return x;
   }
   function lCC(paese) { var x = lAll().filter(function (p) { return p.paese === paese && p.cc; })[0]; return x ? x.cc : ""; }
@@ -1928,7 +1938,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       }).join("") + "</div>";
   }
   function lNextRow(p) {
-    return '<div class="l-nrow">' + lRow(p).replace(ico("star", "l-staric"), "").replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + [p.regione, p.paese].filter(Boolean).join(", ")) + (p.citta ? " · " : "")) +
+    return '<div class="l-nrow">' + lRow(p).replace(ico("star", "l-staric"), "").replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + (p.regione || "")) + (p.citta ? " · " : "")) +
       '<button type="button" class="l-star on" data-lnext="' + esc(p.id) + '" aria-pressed="true" title="Togli dai prossimi" aria-label="Togli dai prossimi">' + ico("star") + "</button></div>";
   }
   // ---- percorso su Google Maps con le tappe dei prossimi: in ordine di vicinanza, partendo dal primo aggiunto
@@ -1962,7 +1972,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // tra un luogo e l'altro la distanza. In fondo il pulsante per aprire tutto in Google Maps.
   function lRoute(ps) {
     var pts = ps.filter(function (p) { return p.lat != null && p.lng != null; }), miss = ps.filter(function (p) { return p.lat == null || p.lng == null; });
-    var sb = lStartBlock(), sll = lStartLL(), groups = (pts.length ? lRouteOrder(pts, sll) : []).map(function (p) { return { p: p, stops: lExpand(p) }; });
+    var sb = lStartBlock(), sll = lStartLL(), ord = pts.length ? lRouteOrder(pts, sll) : [];
+    // raggruppati per paese (21/12/2026): si visita un paese alla volta; i paesi nell'ordine in cui il percorso li incontra
+    var cs = []; ord.forEach(function (p) { var c = p.paese || ""; if (cs.indexOf(c) < 0) cs.push(c); });
+    ord = [].concat.apply([], cs.map(function (c) { return ord.filter(function (p) { return (p.paese || "") === c; }); }));
+    var groups = ord.map(function (p) { return { p: p, stops: lExpand(p) }; });
     var all = [].concat.apply([], groups.map(function (g) { return g.stops; }));
     var nt = all.length - groups.filter(function (g) { return g.stops.indexOf(g.p) >= 0; }).length;
     var h = '<div class="card l-jour">' + head("route", "Il viaggio", null) +
@@ -1973,13 +1987,19 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       : LPOS_BUSY ? "Cerco la tua posizione…" : "Posizione non disponibile: ordine dal primo luogo aggiunto.") + "</div>";
     h += '<div class="l-jlist"><div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(sb.start === "casa" ? "home" : "pin") + "</span>" +
       '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">partenza</span></span></div>';
+    var curC = null;
     groups.forEach(function (g) {
       var p = g.p, first = g.stops[0];
+      if ((p.paese || "") !== curC) {   // intestazione del paese con la bandiera
+        curC = p.paese || ""; var nc = groups.filter(function (x) { return (x.p.paese || "") === curC; }).length;
+        var cc = (p.cc || lCC(curC)).toLowerCase();
+        h += '<div class="l-jcountry">' + (/^[a-z]{2}$/.test(cc) ? '<img src="https://flagcdn.com/w40/' + cc + '.png" srcset="https://flagcdn.com/w80/' + cc + '.png 2x" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") + '<span class="t">' + esc(curC || "Senza paese") + '</span><span class="m">' + nc + (nc === 1 ? " luogo" : " luoghi") + "</span></div>";
+      }
       var solo = g.stops.length === 1 && g.stops[0] === p;   // luogo senza tappe: il numero va sull'intestazione
       h += '<div class="l-jgroup' + (prev ? "" : " first") + '"><div class="l-jhead' + (solo ? " solo" : "") + '">' + (solo ? '<span class="l-tn num">' + (++n) + "</span>" : "") +
         '<button type="button" class="l-jopen" data-lplace="' + esc(p.id) + '">' + lImg((p.foto || [])[0], true, "l-jth") +
         '<span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' + (prev ? '<b class="l-jfrom num" title="Distanza dalla tappa precedente">' + ico("down") + tKm(prev, first) + "</b> · " : "") +   // distanza dal luogo precedente
-        esc(flag(p.cc) + [p.citta, p.regione, p.paese].filter(Boolean).join(", ")) + "</span></span>" +
+        esc([p.citta, p.regione].filter(Boolean).join(", ")) + "</span></span>" +
         '<span class="l-chev">' + ico("chev") + "</span></button>" +
         '<button type="button" class="l-star on" data-lnext="' + esc(p.id) + '" aria-pressed="true" title="Togli dai prossimi" aria-label="Togli ' + esc(p.nome) + ' dai prossimi">' + ico("star") + "</button></div>" +
         (solo ? '<div class="l-jnone">Nessuna tappa · <button type="button" class="l-link" data-lplace="' + esc(p.id) + '">aggiungile dalla scheda</button></div></div>' : "") +
@@ -2065,7 +2085,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       return '<button type="button" class="chip" data-lfilter="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + "</button>";
     }).join("");
     return '<div class="chips">' + chips + '</div><div class="card l-reg">' + (all.length ? all.map(function (p) {
-      return lRow(p).replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + [p.regione, p.paese].filter(Boolean).join(", ")) + (p.citta ? " · " : ""));
+      return lRow(p).replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + (p.regione || "")) + (p.citta ? " · " : ""));
     }).join("") : '<div class="sub" style="padding:12px">Nessun luogo in questo elenco.</div>') + "</div>";
   }
   // Google Maps aperto sulla scheda del posto (nome, foto, recensioni) e non su un semplice punto (21/12/2026):
@@ -2093,7 +2113,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var fotos = p.foto || [], n = fotos.length, sel = Math.min(state.lphoto || 0, Math.max(0, n - 1));
     var nx = !!p.prossimo, nxl = nx ? "Togli dai prossimi da visitare" : "Aggiungi ai prossimi da visitare";
     var star = '<button type="button" class="l-star' + (nx ? " on" : "") + '" data-lnext="' + esc(id) + '" aria-pressed="' + nx + '" title="' + nxl + '" aria-label="' + nxl + '">' + ico("star") + "</button>";
-    var where = [[null, flag(p.cc) + (p.paese || "")], [null, p.regione], ["pin", p.citta], ["calendar", p.periodo]].filter(function (f) { return f[1] && f[1].trim(); })
+    var where = [[null, flag(p.cc) + (p.regione || "")], ["pin", p.citta], ["calendar", p.periodo]].filter(function (f) { return f[1] && f[1].trim(); })
       .map(function (f) { return "<span>" + (f[0] ? ico(f[0]) : "") + esc(f[1]) + "</span>"; }).join("");
     var title = '<div class="l-ttlrow"><div class="l-hid"><div class="l-ttl">' + esc(p.nome) + '</div><div class="metas l-where">' + where + "</div></div>" + star + "</div>";
     var h = backBtn() + '<div class="l-detail"><div class="stack">';
@@ -2705,10 +2725,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       f.lat = r.lat; f.lng = r.lng;
       if (r.wiki && r.wiki.extract && !f.descr) { f.descr = r.wiki.extract; f.wiki = r.wiki.url || ""; }
       f.sug = (r.photos || []).slice(0, 4).map(function (s) { return Object.assign({ sel: true }, s); });
-      if (!f.nome && r.name) f.nome = r.name;
+      if (!f.nome && r.name) f.nome = noCap(r.name);
       if (r.country) { f.paese = latinName(r.country); f.cc = r.country_code || ""; }
       if (r.region) f.regione = latinName(r.region);
-      if (r.city && !f.citta) f.citta = latinName(r.city);
+      if (r.city && !f.citta) f.citta = noCap(latinName(r.city));
     } catch (e) { f.err = e && e.message ? e.message : String(e); }
     LBUSY = ""; render();
   }
@@ -2733,7 +2753,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var p = L.luoghi[id]; if (!p) return;
     var nf = (p.foto || []).length, nt = tStops(p).length;
     var lose = [nf ? nf + (nf === 1 ? " foto" : " foto") : "", p.note ? "le note" : "", nt ? nt + (nt === 1 ? " tappa del viaggio" : " tappe del viaggio") : ""].filter(Boolean);
-    var ok = await lConfirm({ title: "Eliminare " + p.nome + "?", sub: [flag(p.cc) + (p.paese || ""), p.regione, p.citta].filter(function (x) { return x && x.trim(); }).join(" · "),
+    var ok = await lConfirm({ title: "Eliminare " + p.nome + "?", sub: [flag(p.cc) + (p.regione || ""), p.citta].filter(function (x) { return x && x.trim(); }).join(" · "),
       img: (p.foto || [])[0], warn: (lose.length ? "Si cancellano anche " + lose.join(", ").replace(/, ([^,]*)$/, " e $1") + ". " : "") + "Non si pu\u00f2 annullare.", ok: "Elimina" });
     if (!ok) return;
     try {
