@@ -1996,7 +1996,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // tra un luogo e l'altro la distanza. In fondo il pulsante per aprire tutto in Google Maps.
   function lRoute(ps) {
     var pts = ps.filter(function (p) { return p.lat != null && p.lng != null; }), miss = ps.filter(function (p) { return p.lat == null || p.lng == null; });
-    var sb = lStartBlock(), sll = lStartLL(), ord = pts.length ? lRouteOrder(pts, sll) : [];
+    var sll = lStartLL(), sb = lStartBlock(), ord = pts.length ? lRouteOrder(pts, sll) : [];
     // raggruppati per paese (21/12/2026): si visita un paese alla volta; i paesi nell'ordine in cui il percorso li incontra
     var cs = []; ord.forEach(function (p) { var c = p.paese || ""; if (cs.indexOf(c) < 0) cs.push(c); });
     ord = [].concat.apply([], cs.map(function (c) { return ord.filter(function (p) { return (p.paese || "") === c; }); }));
@@ -2008,9 +2008,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<div class="l-jstart">' + sb.h + "</div>";
     var n = 0, prev = sll;   // anche il primo luogo mostra la distanza dalla partenza, se nota
     if (!sll && !sb.editHome) h += '<div class="sub l-jnote">' + (sb.start === "casa" ? (LHOME_BUSY || LHOME_TRIED !== L.casa ? "Cerco la posizione di casa…" : "Posizione di casa non trovata: ordine dal primo luogo aggiunto.")
-      : LPOS_BUSY ? "Cerco la tua posizione…" : "Posizione non disponibile: ordine dal primo luogo aggiunto.") + "</div>";
+      : LPOS_BUSY ? "Cerco la tua posizione…" : "Senza la tua posizione l'ordine parte dal primo luogo aggiunto.") + "</div>";
     h += '<div class="l-jlist"><div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(sb.start === "casa" ? "home" : "pin") + "</span>" +
-      '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">partenza</span></span></div>';
+      '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">' + lStartMeta(sb) + "</span></span></div>";
     var curC = null;
     groups.forEach(function (g) {
       var p = g.p, first = g.stops[0];
@@ -2076,12 +2076,46 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       return null;
     }
     if (LPOS && Date.now() - LPOS.t < 600000) return LPOS;
-    if (!LPOS_BUSY && navigator.geolocation && !LPOS_ERR) {
-      LPOS_BUSY = true;
-      navigator.geolocation.getCurrentPosition(function (g) { LPOS = { lat: g.coords.latitude, lng: g.coords.longitude, t: Date.now() }; LPOS_BUSY = false; if (state.view === "l-next") render(); },
-        function () { LPOS_ERR = "Posizione non disponibile"; LPOS_BUSY = false; if (state.view === "l-next") render(); }, { maximumAge: 600000, timeout: 15000 });
-    }
+    if (!LPOS_BUSY && !LPOS_ERR) { LPOS_BUSY = true; lGetPos(); }
     return LPOS;
+  }
+  // posizione del telefono (21/12/2026): dentro Telegram si chiede a Telegram (LocationManager, con il suo permesso),
+  // perche' la richiesta del browser li' viene spesso negata senza chiedere; fuori da Telegram, quella del browser
+  function lPosDone(lat, lng, err) {
+    LPOS_BUSY = false;
+    if (lat != null) { LPOS = { lat: lat, lng: lng, t: Date.now() }; LPOS_ERR = ""; lPosName(); } else LPOS_ERR = err || "nd";
+    if (/^l-(next|troute)$/.test(state.view)) render();
+  }
+  function lGetPos() {
+    var tg = window.Telegram && Telegram.WebApp, lm = tg && tg.LocationManager;
+    var web = function () {
+      if (!navigator.geolocation) { lPosDone(null, null, "nd"); return; }
+      navigator.geolocation.getCurrentPosition(function (g) { lPosDone(g.coords.latitude, g.coords.longitude); },
+        function (e) { lPosDone(null, null, e && e.code === 1 ? "denied" : "nd"); }, { maximumAge: 600000, timeout: 15000 });
+    };
+    if (!lm || !tg.isVersionAtLeast || !tg.isVersionAtLeast("8.0")) { web(); return; }
+    var ask = function () {
+      if (!lm.isLocationAvailable) { web(); return; }
+      lm.getLocation(function (d) { if (d && d.latitude != null) lPosDone(d.latitude, d.longitude); else lPosDone(null, null, lm.isAccessRequested && !lm.isAccessGranted ? "tgdenied" : "nd"); });
+    };
+    try { if (lm.isInited) ask(); else lm.init(ask); } catch (e) { web(); }
+  }
+  // nome della zona di partenza (citta'), da OpenStreetMap; senza risposta restano le coordinate
+  function lPosName() {
+    var q = LPOS; if (!q || q.name !== undefined) return; q.name = "";
+    fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=" + q.lat.toFixed(3) + "&lon=" + q.lng.toFixed(3), { headers: { "Accept-Language": "it" } })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var a = (j && j.address) || {}; q.name = a.city || a.town || a.village || a.municipality || a.county || "";
+        if (q.name && /^l-(next|troute)$/.test(state.view)) render();
+      }).catch(function () {});
+  }
+  function lStartMeta(sb) {
+    if (sb.start === "casa") return "partenza";
+    var q = LPOS && Date.now() - LPOS.t < 600000 ? LPOS : null;
+    if (q) return "partenza · " + (q.name ? esc(q.name) + " · " : "") + '<span class="num">' + q.lat.toFixed(4) + ", " + q.lng.toFixed(4) + "</span>";
+    if (LPOS_BUSY) return "cerco la posizione…";
+    return (LPOS_ERR === "tgdenied" ? 'accesso alla posizione negato a Telegram · <button type="button" class="l-link" data-lposset>Impostazioni</button>'
+      : LPOS_ERR === "denied" ? "accesso alla posizione negato" : "posizione non disponibile") + ' · <button type="button" class="l-link" data-lposretry>Riprova</button>';
   }
   async function lSetHome(v) {
     v = (v || "").trim(); if (!v) { toast("Scrivi l'indirizzo di casa", true); return; }
@@ -2445,20 +2479,21 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       ? '<div class="l-home"><input class="l-in" id="l-home-in" type="text" autocomplete="street-address" placeholder="Indirizzo di casa, es. Via Roma 1, Milano" value="' + esc(casa) + '">' +
         '<button type="button" class="l-btn" data-lhomesave>' + ico("check") + "Salva</button></div>"
       : '<div class="sub">' + ico("home") + " " + esc(casa) + ' · <button type="button" class="l-link" data-lhomeedit>Cambia</button></div>';
-    return { h: h, editHome: editHome, origin: start === "casa" ? casa : "", start: start };
+    var q = start !== "casa" && LPOS && Date.now() - LPOS.t < 600000 ? LPOS : null;   // la posizione trovata, se c'e'; altrimenti Google Maps usa la sua
+    return { h: h, editHome: editHome, origin: start === "casa" ? casa : q ? q.lat.toFixed(5) + "," + q.lng.toFixed(5) : "", start: start };
   }
   function lTripRoute(id) {
     var st = lState(); if (st) return st;
     var p = L.luoghi[id]; if (!p || p.lat == null) return backBtn() + empty("Luogo non trovato.");
     p.id = id;
-    var ts = tStops(p), sb = lStartBlock();
+    lStartLL(); var ts = tStops(p), sb = lStartBlock();
     var h = backBtn() + '<div class="l-tripw l-tripr"><div class="l-tripttl">' + ico("route") + "<span>Percorso per <b>" + esc(p.nome) + "</b></span></div>" +
       '<div class="card l-route">' + sb.h + "</div>";
     if (!ts.length) return h + '<div class="card"><div class="sub">Nessuna tappa scelta.</div><button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("plus") + "Aggiungi tappe</button></div></div>";
     var place = { k: "", n: p.nome, lat: p.lat, lng: p.lng, d: "il luogo" }, pts = tOrder(p, ts, place);   // il luogo dopo il parcheggio
     h += '<div class="card l-tord">' + head("route", "Ordine delle tappe") +
       '<div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(sb.start === "casa" ? "home" : "pin") + "</span>" +
-      '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">partenza</span></span></div>';
+      '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">' + lStartMeta(sb) + "</span></span></div>";
     pts.forEach(function (t, i) {
       var ti = ts.indexOf(t);
       if (i) h += '<div class="l-tleg">' + ico("down") + tKm(pts[i - 1], t) + "</div>";
@@ -2859,6 +2894,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (e.target.closest("[data-lcampless]")) {
       var cl = LCAMP[state.conid]; if (cl) { cl.shown = CAMP_PAGE; render(); var cc = document.querySelector(".l-camps"); if (cc) cc.scrollIntoView({ block: "start" }); } return;
     }
+    if (e.target.closest("[data-lposretry]")) { LPOS_ERR = ""; LPOS = null; render(); return; }
+    if (e.target.closest("[data-lposset]")) { try { Telegram.WebApp.LocationManager.openSettings(); } catch (err) {} LPOS_ERR = ""; return; }
     var sp = e.target.closest("[data-lstart]"); if (sp) { if (sp.getAttribute("data-lstart") === "pos") LPOS_ERR = "";   // un nuovo tocco richiede di nuovo la posizione
       try { localStorage.setItem(LSTART_KEY, sp.getAttribute("data-lstart")); } catch (err) {} render(); return; }
     if (e.target.closest("[data-lhomeedit]")) { state.lhomeEdit = true; render(); return; }
