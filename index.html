@@ -492,6 +492,9 @@ img.l-broken { opacity: .35; }
 .l-tnight { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); }
 .l-tnight .i { width: 14px; height: 14px; vertical-align: 0; }
 .l-tnight.on { background: var(--up); border-color: var(--up); color: #fff; }
+.l-tdel { width: 28px; height: 28px; flex: none; border-radius: 7px; display: grid; place-items: center; color: var(--muted); border: 1px solid transparent; }
+.l-tdel:hover, .l-tdel:focus-visible { color: var(--down); border-color: var(--line); outline: none; }
+.l-tdel .i { width: 15px; height: 15px; vertical-align: 0; }
 .l-tadd.sm { width: 32px; height: 32px; } .l-tadd.sm .i { width: 16px; height: 16px; }
 .l-tnight.sm { font-size: 12px; padding: 4px 8px; gap: 4px; } .l-tnight.sm .i { width: 13px; height: 13px; }
 .l-tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
@@ -518,7 +521,12 @@ img.l-broken { opacity: .35; }
 @keyframes l-spin { to { transform: rotate(360deg); } }
 .l-csearch .l-btn[disabled] { opacity: .85; }
 .l-seg button[disabled] { opacity: .5; cursor: wait; }
-.l-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
+.l-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 2px 2px 0; }
+.l-facts { display: flex; gap: 6px 22px; flex-wrap: wrap; margin: 0; padding: 8px 12px 9px; border-top: 1px solid var(--line); }
+.l-facts div { min-width: 0; }
+.l-facts dt { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.l-facts dd { margin: 1px 0 0; font-size: 13px; color: var(--fg); white-space: nowrap; }
+.l-factcard { padding: 0; } .l-factcard .l-facts { border-top: 0; }
 .l-del { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 11px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--down) 45%, var(--line)); color: var(--down); font-size: 12.5px; background: transparent; }
 .l-del .i { width: 14px; height: 14px; vertical-align: 0; }
 .l-del:hover { background: color-mix(in srgb, var(--down) 10%, transparent); }
@@ -1970,6 +1978,14 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   }
   // Scheda del luogo (21/12/2026): foto bassa con nome sopra, descrizione subito sotto, poi stato e azioni;
   // a destra (su telefono sotto) mappa, campeggi e note. Pensata per stare in poco spazio in altezza.
+  // dettagli del luogo sotto la mappa (21/12/2026): posizione, aggiunto, modificato, in colonne con l'etichetta
+  function lFacts(p, pos) {
+    var f = [];
+    if (pos) f.push(["Posizione", (+p.lat).toFixed(4) + ", " + (+p.lng).toFixed(4)]);
+    if (p.creato) f.push(["Aggiunto", dmy(p.creato.slice(0, 10))]);
+    if (p.aggiornato && p.aggiornato.slice(0, 10) !== (p.creato || "").slice(0, 10)) f.push(["Modificato", dmy(p.aggiornato.slice(0, 10))]);
+    return '<dl class="l-facts">' + f.map(function (x) { return "<div><dt>" + x[0] + '</dt><dd class="num">' + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>";
+  }
   function lPlace(id) {
     var st = lState(); if (st) return st;
     var p = L.luoghi[id]; if (!p) return backBtn() + empty("Luogo non trovato.");
@@ -2010,10 +2026,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (p.lat != null) h += '<div class="card l-mapcard"><div class="l-mapw"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" tabindex="-1" src="https://maps.google.com/maps?q=' +
       p.lat + "," + p.lng + '&z=14&output=embed"></iframe>' +   // toccando la mappa si apre la scheda del posto in Google Maps
       '<a class="l-mapgo" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext aria-label="Apri la scheda in Google Maps"><span>' + ico("ext") + "Apri in Google Maps</span></a></div>" +
-      '<div class="coord num">' + ico("pin") + p.lat + ", " + p.lng + "</div></div>";
+      lFacts(p, true) + "</div>";
+    else h += '<div class="card l-factcard">' + lFacts(p, false) + "</div>";
     if (p.lat != null) h += lCampCard(id, p);
-    h += '<div class="l-foot"><span class="sub">Aggiunto il ' + dmy((p.creato || "").slice(0, 10)) + (p.aggiornato && p.aggiornato !== p.creato ? "<br>modificato il " + dmy(p.aggiornato.slice(0, 10)) : "") + "</span>" +
-      '<button type="button" class="l-del" data-ldel="' + esc(id) + '">' + ico("trash") + "Elimina luogo</button></div>";
+    h += '<div class="l-foot"><button type="button" class="l-del" data-ldel="' + esc(id) + '">' + ico("trash") + "Elimina luogo</button></div>";
     return h + "</div></div>";
   }
 
@@ -2108,13 +2124,17 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function lTripCard(id, p) {
     var ts = tStops(p);
     var h = '<div class="card l-trip">' + head("van", "Il mio viaggio qui", ts.length || null);
-    if (!ts.length) return h + '<div class="sub">Cose da vedere, un parcheggio per il camper e il campeggio per la notte.</div>' +
-      '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("plus") + "Aggiungi tappe</button></div>";
+    if (!ts.length) return h + '<div class="sub">Tocca ' + ico("plus") + ' sulle cose da vedere e sui campeggi qui sotto per aggiungerli al viaggio.</div>' +
+      '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '" data-lttab2="park">' + ico("park") + "Parcheggio per il camper</button></div>";
     h += '<div class="l-tkpi">' + [["see", "da vedere"], ["park", "parcheggi"], ["camp", "notte"]].map(function (x) {
       return '<span class="k-' + x[0] + '"><b class="num">' + tCount(ts, x[0]) + "</b>" + x[1] + "</span>"; }).join("") + "</div>";
-    h += '<div class="l-tlist">' + ts.map(function (t) { return tRow(t, p); }).join("") + "</div>";
+    h += '<div class="l-tlist">' + ts.map(function (t, i) {   // la "x" toglie la tappa subito (21/12/2026)
+      var badge = t.k === "camp" ? '<span class="badge l-bnight">' + ico("moon") + "notte</span>" : t.k === "park" ? '<span class="badge l-bpark">sosta</span>' : "";
+      return tRow(t, p, badge + '<button type="button" class="l-tdel" data-lqdel="' + i + '" title="Togli dal viaggio" aria-label="Togli ' + esc(t.n) + ' dal viaggio">' + ico("x") + "</button>");
+    }).join("") + "</div>";
+    // le cose da vedere e i campeggi si aggiungono con "+" qui sotto; i parcheggi per il camper hanno la loro lista
     return h + '<div class="l-tbtns"><button type="button" class="l-btn" data-ltroute="' + esc(id) + '">' + ico("route") + "Percorso</button>" +
-      '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("edit") + "Modifica tappe</button></div></div>";
+      '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '" data-lttab2="park">' + ico("park") + "Parcheggi</button></div></div>";
   }
 
   // pagina "Aggiungi tappe": tre liste; la scelta resta in una bozza e si salva con Fatto (o tornando indietro)
@@ -2627,9 +2647,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (e.target.closest("[data-lsightmore]")) { var sm = LSIGHT[state.conid]; if (sm && sm.list) { var sy = window.scrollY; sm.shown += SIGHT_PAGE; render(); window.scrollTo(0, sy); } return; }
     if (e.target.closest("[data-lsightless]")) { var sx = LSIGHT[state.conid]; if (sx) { sx.shown = SIGHT_PAGE; render(); var sc = document.querySelector(".l-sights"); if (sc) sc.scrollIntoView({ block: "start" }); } return; }
     if (e.target.closest("[data-lsightretry]")) { delete LSIGHT[state.conid]; lSights(state.conid); return; }
-    var tp = e.target.closest("[data-ltrip]"); if (tp) { state.trip = null; state.ttab = state.ttab || "see"; go("l-trip", tp.getAttribute("data-ltrip")); return; }
+    var tp = e.target.closest("[data-ltrip]"); if (tp) { state.trip = null; state.ttab = tp.getAttribute("data-lttab2") || state.ttab || "see"; go("l-trip", tp.getAttribute("data-ltrip")); return; }
     var tr = e.target.closest("[data-ltroute]"); if (tr) { go("l-troute", tr.getAttribute("data-ltroute")); return; }
     var tt = e.target.closest("[data-lttab]"); if (tt) { state.ttab = tt.getAttribute("data-lttab"); render(); return; }
+    var qd = e.target.closest("[data-lqdel]"); if (qd) { var qp = L.luoghi[state.conid], qt = qp && tStops(qp)[+qd.getAttribute("data-lqdel")]; if (qt) lQuick(state.conid, qt); return; }
     var qs = e.target.closest("[data-lqsee]"); if (qs) { var qx = LSIGHT[state.conid]; if (qx && qx.list) lQuick(state.conid, tFromSight(qx.list[+qs.getAttribute("data-lqsee")])); return; }
     var qc = e.target.closest("[data-lqcamp]"); if (qc) { var qy = LCAMP[state.conid]; if (qy && qy.list) lQuick(state.conid, tFromCamp(qy.list[+qc.getAttribute("data-lqcamp")])); return; }
     var ts1 = e.target.closest("[data-ltsee]"); if (ts1) { var sx1 = LSIGHT[state.conid]; if (sx1 && sx1.list) tToggle(state.conid, tFromSight(sx1.list[+ts1.getAttribute("data-ltsee")])); return; }
