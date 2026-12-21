@@ -199,6 +199,9 @@ nav.tabs .i { width: 15px; height: 15px; opacity: .85; }
   .tabn { min-width: 15px; line-height: 15px; font-size: 10px; padding: 0 4px; }
   nav.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   nav.tabs .i { width: 17px; height: 17px; }
+  nav.tabs.many { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  nav.tabs.many button { flex-direction: row; justify-content: center; gap: 7px; padding: 9px 6px; font-size: var(--tbf, 14px); }
+  nav.tabs.many .i { width: 18px; height: 18px; flex: none; }
   .app { gap: 10px; }
   nav.tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface); }
 }
@@ -749,6 +752,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
     $("tabs").hidden = hub || !!DETAIL[v];
     if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
+    $("tabs").classList.toggle("many", !!sv && sv.tabs.length > 4);   // sul telefono: 3 per riga, piu' grandi (21/12/2026)
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub || !sv.foot();   // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
