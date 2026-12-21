@@ -422,6 +422,25 @@ img.l-broken { opacity: .35; }
 .l-gmaps .btn { font-size: 12.5px; padding: 6px 10px; justify-content: center; }
 .l-gmaps .btn .i { width: 14px; height: 14px; }
 .l-osm { font-size: 11.5px; margin-top: -3px; }
+.l-sights { display: flex; flex-direction: column; gap: 4px; }
+.l-sights .shead { margin-bottom: 4px; }
+.l-slist { display: flex; flex-direction: column; }
+.l-sight { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+.l-sa { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+.l-simg { width: 46px; height: 46px; flex: none; border-radius: 8px; object-fit: cover; background: var(--track); display: grid; place-items: center; color: var(--muted); }
+.l-simg .i { width: 20px; height: 20px; }
+.l-sbody { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.l-sight .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-sight .m { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-sr { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.l-sr .km { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.l-sgo { width: 30px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--accent); }
+.l-sgo .i { width: 14px; height: 14px; vertical-align: 0; }
+.l-bar.det span { position: static; display: block; height: 100%; transition: width .35s ease;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); background-size: 200% 100%; animation: l-shim 1.2s linear infinite; }
+@keyframes l-shim { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.l-load .l-busy { display: flex; justify-content: space-between; gap: 10px; }
+.l-load .l-busy b { flex: none; }
 .l-load { display: flex; flex-direction: column; gap: 6px; }
 .l-bar { height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; position: relative; }
 .l-bar span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--accent); animation: l-bar 1.1s ease-in-out infinite; }
@@ -445,6 +464,10 @@ img.l-broken { opacity: .35; }
 .l-btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
 .l-btn[disabled] { opacity: .55; cursor: wait; }
 .l-btn .i { vertical-align: 0; }
+.l-mapw { position: relative; }
+.l-mapgo { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 8px; text-decoration: none; }
+.l-mapgo span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.l-mapgo .i { width: 13px; height: 13px; vertical-align: 0; }
 .l-mapcard { padding: 0; overflow: hidden; } .l-map { width: 100%; height: 190px; border: 0; display: block; }
 .l-mapcard .coord { font-size: 12px; color: var(--muted); padding: 6px 12px; display: flex; align-items: center; gap: 5px; } .l-mapcard .coord .i { width: 13px; height: 13px; }
 .l-link { color: var(--accent); font-size: inherit; text-decoration: underline; } .l-link.danger { color: var(--down); }
@@ -909,6 +932,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+    landmark: '<path d="M3 20h18M4 10h16M12 3l8 5H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     van: '<path d="M3 17V8a2 2 0 0 1 2-2h10l5 5v6"/><path d="M3 17h18M15 6v5h5M7 10h4"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
     clip: '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8L15 7.6"/>',
@@ -1633,7 +1657,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // li scrive. La pagina cifra tutto prima di inviarlo: la funzione vede solo dati cifrati. Aggiungere e modificare
   // richiede la firma di Telegram (solo dentro la Mini App); guardare funziona anche dal browser.
   var LUOGHI_API = "https://phub-luoghi.vercel.app/api/luoghi";      // #...&a=<indirizzo> per provarne un altro
-  var L = null, LERR = "", LF = null, LPH = {}, LBUSY = "";
+  var L = null, LERR = "", LF = null, LPH = {}, LBUSY = "", LPROG = null;   // LPROG: passi fatti/totali del salvataggio
   var STATI = { todo: ["Da visitare", "flag", "soon"], fav: ["Preferito", "heart", "fav"], ok: ["Visitato", "check", "ok"] };
   function lApi() { return params().a || LUOGHI_API; }
   function lKey() { return params().k; }
@@ -1851,7 +1875,14 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       return lRow(p).replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + [p.regione, p.paese].filter(Boolean).join(", ")) + (p.citta ? " · " : ""));
     }).join("") : '<div class="sub" style="padding:12px">Nessun luogo in questo elenco.</div>') + "</div>";
   }
-  function lMapsLink(p) { return p.lat != null ? "https://www.google.com/maps/search/?api=1&query=" + p.lat + "," + p.lng : p.maps || ""; }
+  // Google Maps aperto sulla scheda del posto (nome, foto, recensioni) e non su un semplice punto (21/12/2026):
+  // il link condiviso da Google Maps porta proprio li'; senza, si cerca il nome vicino alle coordinate del luogo.
+  function lMapsLink(p) {
+    if (/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]+\/maps)/i.test((p.maps || "").trim())) return p.maps.trim();
+    var q = [p.nome, p.citta].filter(function (x) { return x && x.trim(); }).join(", ");
+    if (p.lat != null) return "https://www.google.com/maps/search/" + encodeURIComponent(q || p.lat + "," + p.lng) + "/@" + p.lat + "," + p.lng + ",15z";
+    return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q + (p.paese ? ", " + p.paese : "")) : "";
+  }
   // Scheda del luogo (21/12/2026): foto bassa con nome sopra, descrizione subito sotto, poi stato e azioni;
   // a destra (su telefono sotto) mappa, campeggi e note. Pensata per stare in poco spazio in altezza.
   function lPlace(id) {
@@ -1885,13 +1916,72 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       }).join("") + "</div>" +
       '<div class="l-actions">' + (lMapsLink(p) ? '<a class="btn" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext>' + ico("ext") + "Google Maps</a>" : "") +
       '<button type="button" class="l-btn ghost" data-ledit="' + esc(id) + '">' + ico("edit") + "Modifica</button></div></div>";
+    if (p.lat != null) h += lSightCard(id, p);
     if (p.note) h += '<div class="card">' + head("doc", "Note") + '<div class="prose" style="font-size:14px">' + esc(p.note) + "</div></div>";
     h += '</div><div class="stack">';
-    if (p.lat != null) h += '<div class="card l-mapcard"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" src="https://maps.google.com/maps?q=' +
-      p.lat + "," + p.lng + '&z=14&output=embed"></iframe><div class="coord num">' + ico("pin") + p.lat + ", " + p.lng + "</div></div>" + lCampCard(id, p);
+    if (p.lat != null) h += '<div class="card l-mapcard"><div class="l-mapw"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" tabindex="-1" src="https://maps.google.com/maps?q=' +
+      p.lat + "," + p.lng + '&z=14&output=embed"></iframe>' +   // toccando la mappa si apre la scheda del posto in Google Maps
+      '<a class="l-mapgo" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext aria-label="Apri la scheda in Google Maps"><span>' + ico("ext") + "Apri in Google Maps</span></a></div>" +
+      '<div class="coord num">' + ico("pin") + p.lat + ", " + p.lng + "</div></div>" + lCampCard(id, p);
     h += '<div class="l-foot"><span class="sub">Aggiunto il ' + dmy((p.creato || "").slice(0, 10)) + (p.aggiornato && p.aggiornato !== p.creato ? "<br>modificato il " + dmy(p.aggiornato.slice(0, 10)) : "") + "</span>" +
       '<button type="button" class="l-del" data-ldel="' + esc(id) + '">' + ico("trash") + "Elimina luogo</button></div>";
     return h + "</div></div>";
+  }
+
+  // ---- da vedere nei dintorni (21/12/2026, richiesta di Marco): voci di Wikipedia con coordinate entro 10 km,
+  // chieste dal telefono (nessuna chiave). Si scartano comuni, stazioni, scuole e simili: restano monumenti,
+  // musei, chiese, quartieri storici, paesaggi. In italiano; se ce ne sono poche, dalla Wikipedia inglese.
+  var LSIGHT = {}, SIGHT_PAGE = 5, SIGHT_MAX = 30;
+  var SIGHT_SKIP = /^(comune|municipality|provincia|province|circondario|regione|region|frazione|centro abitato|località|village|town|city|human settlement|census|stazione|station|railway|ferrovi|linea|liceo|scuola|school|istituto|università|university|ospedale|hospital|impianto sportivo|palazzetto|stadio|stadium|strada|autostrada|road|highway|aeroporto|airport|squadra|club|società|company|partito|diocesi|diocese|arcidiocesi)\b/i,
+    SIGHT_SKIP_ANY = /campionat|championship|edizione|edition|stagione|season|elezion|election|battaglia|battle|railway station|stazione ferroviaria/i,
+    SIGHT_SKIP_T = /^(stazione|station|università|university|liceo|ospedale|hospital|aeroporto|airport)\b|\b(station|stazione|university|school|hospital)$/i;
+  async function lSightsLang(lang, p) {
+    var u = "https://" + lang + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=" + p.lat + "%7C" + p.lng +
+      "&ggsradius=10000&ggslimit=50&prop=coordinates%7Cpageimages%7Cdescription%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=160&pilimit=50&colimit=50";
+    var r = await fetch(u); if (!r.ok) throw new Error("Wikipedia non risponde (HTTP " + r.status + ")");
+    var j = await r.json(), own = String(p.wiki || "").split("/wiki/")[1] || "";
+    try { own = decodeURIComponent(own).replace(/_/g, " "); } catch (e) {}
+    return Object.keys((j.query || {}).pages || {}).map(function (k) { return j.query.pages[k]; }).filter(function (x) {
+      return x.coordinates && x.coordinates[0] && !SIGHT_SKIP.test(x.description || "") && !SIGHT_SKIP_ANY.test(x.description || "") && !SIGHT_SKIP_T.test(x.title) && x.title !== own &&
+        x.title.toLowerCase() !== String(p.citta || "").toLowerCase();
+    }).map(function (x) {
+      var c = x.coordinates[0];
+      return { t: x.title, d: x.description || "", img: (x.thumbnail || {}).source || "", url: x.fullurl || "https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(x.title),
+        lat: c.lat, lng: c.lon, km: lKm(p, { lat: c.lat, lng: c.lon }) };
+    }).sort(function (a, b) { return (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.km - b.km; }).slice(0, SIGHT_MAX)   // prima quelle con foto
+      .sort(function (a, b) { return a.km - b.km; });
+  }
+  async function lSights(id) {
+    var p = L.luoghi[id]; if (!p || p.lat == null || LSIGHT[id]) return;
+    LSIGHT[id] = { busy: true };
+    if (state.view === "l-place" && state.conid === id) render();
+    try {
+      var list = await lSightsLang("it", p);
+      if (list.length < 5) { try { var en = await lSightsLang("en", p); if (en.length > list.length) list = en; } catch (e) {} }
+      LSIGHT[id] = { list: list, shown: SIGHT_PAGE };
+    } catch (e) { LSIGHT[id] = { err: e.message || String(e) }; }
+    if (state.view === "l-place" && state.conid === id) render();
+  }
+  function lSightCard(id, p) {
+    var c = LSIGHT[id];
+    if (!c) setTimeout(function () { lSights(id); }, 0);   // si cerca da solo all'apertura della scheda
+    var h = '<div class="card l-sights">' + head("landmark", "Da vedere nei dintorni", c && c.list && c.list.length ? c.list.length : null);
+    if (!c || c.busy) return h + '<div class="l-load" role="status"><div class="l-bar"><span></span></div><div class="l-busy">Cerco cosa vedere entro 10 km…</div></div></div>';
+    if (c.err) return h + '<div class="msg err">' + esc(c.err) + ' <button type="button" class="l-link" data-lsightretry>Riprova</button></div></div>';
+    if (!c.list.length) return h + '<div class="sub">Nessun luogo d\'interesse su Wikipedia entro 10 km.</div></div>';
+    var n = c.list.length, shown = Math.min(c.shown, n), rest = n - shown;
+    h += '<div class="l-slist">' + c.list.slice(0, shown).map(function (x) {
+      var go = "https://www.google.com/maps/search/" + encodeURIComponent(x.t.replace(/\s*\([^)]*\)$/, "")) + "/@" + x.lat + "," + x.lng + ",16z";
+      return '<div class="l-sight"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext>' +
+        (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
+        '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + esc(x.d) + "</span></span></a>" +
+        '<span class="l-sr"><span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
+        '<a class="l-sgo" href="' + esc(go) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri ' + esc(x.t) + ' in Google Maps">' + ico("pin") + "</a></span></div>";
+    }).join("") + "</div>";
+    if (n > SIGHT_PAGE) h += '<div class="l-more"><span class="sub">' + shown + " di " + n + "</span>" +
+      (shown > SIGHT_PAGE ? '<button type="button" class="l-link" data-lsightless>Riduci</button>' : "") +
+      (rest ? '<button type="button" class="l-btn ghost" data-lsightmore>' + ico("plus") + "Altri " + Math.min(SIGHT_PAGE, rest) + "</button>" : "") + "</div>";
+    return h + "</div>";
   }
 
   // ---- campeggi e aree sosta camper vicini (20/12/2026, richiesta di Marco): OpenStreetMap tramite Overpass,
@@ -2044,8 +2134,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<button type="button" class="l-toggle" data-lfnext aria-pressed="' + !!f.prossimo + '">' + ico("star") + "<span>Tra i prossimi da visitare</span></button>" +
       inp("periodo", "Periodo migliore (facoltativo)", "Es. aprile–giugno") +
       '<div><label for="lf-note">Note</label><textarea class="l-in" id="lf-note" data-lf="note" rows="3" placeholder="Cosa vedere, dove parcheggiare, dove mangiare…">' + esc(f.note) + "</textarea></div>" +
-      (f.err ? '<div class="msg err">' + esc(f.err) + "</div>" : "") + (LBUSY ? '<div class="l-busy">' + esc(LBUSY) + "</div>" : "") +
-      '<button type="button" class="l-btn" data-lsave' + (LBUSY ? " disabled" : "") + ">" + ico("plus") + (id ? "Salva le modifiche" : "Salva nel mio archivio") + "</button></div>";
+      (f.err ? '<div class="msg err">' + esc(f.err) + "</div>" : "") + (LBUSY ? lProgress() : "") +
+      '<button type="button" class="l-btn" data-lsave' + (LBUSY ? " disabled" : "") + ">" +
+      (LBUSY && LPROG ? '<span class="l-spin" aria-hidden="true"></span>Salvataggio in corso…' : ico("plus") + (id ? "Salva le modifiche" : "Salva nel mio archivio")) + "</button></div>";
     return h;
   }
 
@@ -2073,36 +2164,56 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       catch (e) { if (e.status !== 409 || t) throw e; }
     }
   }
-  function lBusy(text) { LBUSY = text; if (/^l-(add|edit)$/.test(state.view)) render(); }
+  function lBusy(text, done, total) {
+    LBUSY = text; LPROG = total ? { done: done, total: total } : null;
+    if (/^l-(add|edit)$/.test(state.view)) render();
+  }
+  // barra di avanzamento (21/12/2026): nel salvataggio si riempie passo per passo (ogni foto sono due invii, poi
+  // l'elenco), con la percentuale; nelle attese senza passi (Crea scheda) scorre come quella dei campeggi
+  function lProgress() {
+    var pc = LPROG ? Math.round(100 * LPROG.done / LPROG.total) : 0;
+    return '<div class="l-load" role="status">' +
+      (LPROG ? '<div class="l-bar det"><span style="width:' + Math.max(pc, 4) + '%"></span></div>' : '<div class="l-bar"><span></span></div>') +
+      '<div class="l-busy">' + esc(LBUSY) + (LPROG ? '<b class="num">' + pc + "%</b>" : "") + "</div></div>";
+  }
+  function lWait() { return DEMO ? new Promise(function (r) { setTimeout(r, 450); }) : Promise.resolve(); }   // la demo simula l'invio
   async function lSave() {
     var f = LF; f.err = "";
     if (!f.nome.trim() || !f.paese.trim() || !f.regione.trim()) { f.err = "Servono almeno nome, paese e regione."; render(); return; }
     try {
       var fotos = f.keep.slice(), info = {};
       f.keep.forEach(function (x) { if (f.info[x]) info[x] = f.info[x]; });
-      var picked = f.sug.filter(function (s) { return s.sel; });
+      var picked = f.sug.filter(function (s) { return s.sel; }), np = picked.length + f.add.length, total = 2 * np + 1, step = 0;
       for (var j = 0; j < picked.length; j++) {
-        lBusy("Scarico e salvo la foto proposta " + (j + 1) + " di " + picked.length + "…");
+        lBusy("Scarico la foto proposta " + (j + 1) + " di " + np + "…", step, total);
         var s = picked[j], sid = DEMO ? s.url : rid();
         if (!DEMO) {
           var blob = await lFetchImage(s.url);
           await lPost({ op: "photo", id: sid + "_t", data: await encryptBytes(await lResize(blob, 360, 0.78), lKey()) });
-          await lPost({ op: "photo", id: sid, data: await encryptBytes(await lResize(blob, 1600, 0.82), lKey()) });
-        }
+        } else await lWait();
+        lBusy("Salvo la foto " + (j + 1) + " di " + np + "…", ++step, total);
+        if (!DEMO) await lPost({ op: "photo", id: sid, data: await encryptBytes(await lResize(blob, 1600, 0.82), lKey()) });
+        else await lWait();
+        step++;
         fotos.push(sid);
         info[sid] = { autore: s.author, licenza: s.license, fonte: s.page };
       }
       for (var i = 0; i < f.add.length; i++) {
-        lBusy("Preparo e carico la foto " + (i + 1) + " di " + f.add.length + "…");
+        var k = picked.length + i + 1;
+        lBusy("Preparo la foto " + k + " di " + np + "…", step, total);
         var pid = DEMO ? "demo:" + ["mare", "collina", "tramonto", "roccia", "spiaggia", "bosco"][i % 6] : rid();
         if (!DEMO) {
           var big = await lResize(f.add[i].file, 1600, 0.82), small = await lResize(f.add[i].file, 360, 0.78);
           await lPost({ op: "photo", id: pid + "_t", data: await encryptBytes(small, lKey()) });
-          await lPost({ op: "photo", id: pid, data: await encryptBytes(big, lKey()) });
-        }
+        } else await lWait();
+        lBusy("Carico la foto " + k + " di " + np + "…", ++step, total);
+        if (!DEMO) await lPost({ op: "photo", id: pid, data: await encryptBytes(big, lKey()) });
+        else await lWait();
+        step++;
         fotos.push(pid);
       }
-      lBusy("Salvo il luogo…");
+      lBusy("Salvo il luogo nell'archivio…", step, total);
+      await lWait();
       var id = f.id || rid(), now = new Date().toISOString();
       await lWriteIndex(function (cur) {
         var old = cur.luoghi[id] || {};
@@ -2115,12 +2226,13 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
       });
       f.add.forEach(function (a) { URL.revokeObjectURL(a.url); });
-      LF = null; LBUSY = "";
+      lBusy("Salvato", total, total);
+      LF = null; LBUSY = ""; LPROG = null;
       toast(DEMO ? "Demo: luogo salvato solo in questa pagina" : "Luogo salvato");
       state.lphoto = 0;
       if (f.id) history.back();
       else { state.view = "l-home"; history.replaceState({ view: "l-home" }, ""); go("l-place", id); }   // Indietro porta a Paesi, non al modulo
-    } catch (e) { LBUSY = ""; f.err = e && e.message ? e.message : String(e); render(); }
+    } catch (e) { LBUSY = ""; LPROG = null; f.err = e && e.message ? e.message : String(e); render(); }
   }
   async function lFind() {
     var f = LF, url = (f.maps || "").trim(); f.err = "";
@@ -2180,6 +2292,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       var lp = L && L.luoghi[state.conid], ln = lp && lp.foto ? lp.foto.length : 0;
       if (ln) { state.lphoto = ((state.lphoto || 0) + +sl.getAttribute("data-lstep") + ln) % ln; render(); } return;
     }
+    if (e.target.closest("[data-lsightmore]")) { var sm = LSIGHT[state.conid]; if (sm && sm.list) { var sy = window.scrollY; sm.shown += SIGHT_PAGE; render(); window.scrollTo(0, sy); } return; }
+    if (e.target.closest("[data-lsightless]")) { var sx = LSIGHT[state.conid]; if (sx) { sx.shown = SIGHT_PAGE; render(); var sc = document.querySelector(".l-sights"); if (sc) sc.scrollIntoView({ block: "start" }); } return; }
+    if (e.target.closest("[data-lsightretry]")) { delete LSIGHT[state.conid]; lSights(state.conid); return; }
     if (e.target.closest("[data-ldesc]")) { state.ldesc = !state.ldesc; render(); return; }
     var ck = e.target.closest("[data-lcampkm]"); if (ck) { if (ck.disabled) return;   // scelta della distanza; se una ricerca c'e' gia', si rifa' subito
       state.lcampkm = +ck.getAttribute("data-lcampkm");
