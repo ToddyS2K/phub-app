@@ -413,9 +413,9 @@ img.l-broken { opacity: .35; }
 .l-more { display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
 .l-more .sub { margin-right: auto; }
 .l-more .l-btn { padding: 6px 12px; font-size: 13px; }
-.l-camp-a { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
-.l-camp-a .btn { font-size: 12.5px; padding: 5px 10px; }
-.l-camp-a .btn .i { width: 14px; height: 14px; }
+.l-camp-a { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.l-camp-a .btn { font-size: 12px; padding: 4px 8px; gap: 4px; }
+.l-camp-a .btn .i { width: 13px; height: 13px; }
 .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 .l-gmaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
 .l-gmaps .sub { grid-column: 1 / -1; font-size: 12px; }
@@ -2052,6 +2052,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (t.fee === "no") srv.unshift("Gratis");
     var web = lSafeUrl(t.website || t["contact:website"] || t.url), tel = String(t.phone || t["contact:phone"] || "").split(";")[0].trim();
     var nav = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng) + "&travelmode=driving";
+    // scheda del campeggio in Google Maps (21/12/2026): il nome cercato nel punto esatto apre la sua scheda
+    var card = "https://www.google.com/maps/search/" + encodeURIComponent(t.name || (area ? "area sosta camper" : "campeggio")) + "/@" + x.lat + "," + x.lng + ",17z";
     var meta = [area ? "Area camper" : "Campeggio", t.stars ? esc(t.stars) + "★" : "", esc(t["addr:city"] || "")].filter(Boolean).join(" · ");
     return '<div class="l-camp"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
       '<div class="l-cbody"><div class="l-camp-h"><span class="t">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</span>" +
@@ -2059,6 +2061,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<div class="m">' + meta + (srv.length ? " · " + srv.join(", ") : "") + "</div>" +
       (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
+      '<a class="btn ghost" href="' + esc(card) + '" target="_blank" rel="noopener" data-ext>' + ico("pin") + "Maps</a>" +
       (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
       (/^[+\d][\d\s().\/-]{5,}$/.test(tel) ? '<a class="btn ghost" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div></div>";
   }
