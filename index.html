@@ -333,6 +333,7 @@ img.l-broken { opacity: .35; }
 .l-todo.done { color: var(--up); border-color: var(--up); }
 .l-todo .i { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
 .l-reg { padding: 0; overflow: hidden; }
+.l-fl { width: 1.35em; height: auto; margin-right: .45em; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); vertical-align: -.08em; }
 .l-reg .rh { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .l-reg .rh .i { color: var(--muted); } .l-reg .rh .t { font-weight: 600; } .l-reg .rh .n { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--font-num); }
 .l-place { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
@@ -2029,6 +2030,10 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   function rid() { return bytesToB64(crypto.getRandomValues(new Uint8Array(12))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   // bandierine tolte (20/12/2026): su Windows le emoji delle bandiere non si disegnano e compaiono come due lettere ("MA")
   function flag() { return ""; }
+  function lFlag(cc, paese) {   // bandierina accanto a un nome (immagine: le emoji delle bandiere su Windows non si vedono)
+    cc = String(cc || "").toLowerCase(); if (!/^[a-z]{2}$/.test(cc)) return "";
+    return '<img class="l-fl" src="https://flagcdn.com/w40/' + cc + '.png" srcset="https://flagcdn.com/w80/' + cc + '.png 2x" alt="' + esc(paese || "") + '" title="' + esc(paese || "") + '" loading="lazy" referrerpolicy="no-referrer">';
+  }
   // nomi in piu' alfabeti (es. regioni del Marocco in latino, berbero e arabo): si tiene la parte in caratteri latini
   var RE_LETTER = null, RE_LATIN = null;
   try { RE_LETTER = new RegExp("\\p{L}", "u"); RE_LATIN = new RegExp("\\p{Script=Latin}", "u"); } catch (e) {}
@@ -2176,7 +2181,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     var ps = lAll().filter(function (p) { return (p.paese || "Senza paese") === k; }), regs = {};
     ps.forEach(function (p) { (regs[p.regione || "Senza regione"] = regs[p.regione || "Senza regione"] || []).push(p); });
     var ok = ps.filter(function (p) { return p.stato === "ok"; }).length;
-    return backBtn() + '<div class="dhead"><h1>' + flag(lCC(k)) + esc(k) + '</h1><div class="sub">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") + " in " +
+    return backBtn() + '<div class="dhead"><h1>' + lFlag(lCC(k), "") + esc(k) + '</h1><div class="sub">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") + " in " +
       Object.keys(regs).length + (Object.keys(regs).length === 1 ? " regione" : " regioni") + " · " + ok + (ok === 1 ? " visitato" : " visitati") + "</div></div>" +
       '<div class="stack cgrid">' + Object.keys(regs).sort().map(function (r) {
         return '<div class="card l-reg"><div class="rh">' + ico("map") + '<span class="t">' + esc(r) + '</span><span class="n">' + regs[r].length + "</span></div>" +
@@ -2652,7 +2657,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       return '<button type="button" class="chip" data-lfilter="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + "</button>";
     }).join("");
     return '<div class="chips">' + chips + '</div><div class="card l-reg">' + (all.length ? all.map(function (p) {
-      return lRow(p).replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + (p.regione || "")) + (p.citta ? " · " : ""));
+      return lRow(p).replace('<span class="t">', function (x) { return x + lFlag(p.cc || lCC(p.paese), p.paese); }).replace('<span class="m">', '<span class="m">' + esc(p.regione || "") + (p.citta ? " · " : ""));
     }).join("") : '<div class="sub" style="padding:12px">Nessun luogo in questo elenco.</div>') + "</div>";
   }
   // Google Maps aperto sulla scheda del posto (nome, foto, recensioni) e non su un semplice punto (21/12/2026):
