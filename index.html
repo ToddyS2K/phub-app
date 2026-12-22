@@ -60,9 +60,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 [hidden] { display: none !important; }
 
-nav.tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+main:focus { outline: none; }
+/* menu di sezione: sempre fissato in alto, sotto la barra di Telegram a schermo intero (::before copre lo spazio sopra) */
+nav.tabs::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--navtop); background: var(--bg); pointer-events: none; }
+nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 4px;
   background: var(--bg); padding: 4px 0 8px; }
-nav.tabs::-webkit-scrollbar { display: none; }
 nav.tabs button { flex: 1 0 auto; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; color: var(--muted); border: 1px solid transparent; white-space: nowrap; }
 .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .badge.todo { color: var(--c3); border-color: var(--c3); }
@@ -75,7 +78,9 @@ nav.tabs button { flex: 1 0 auto; padding: 8px 10px; border-radius: 8px; font-si
 .com .r { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .prose { font-size: 14.5px; line-height: 1.55; white-space: pre-line; }
 a.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 500; }
-nav.tabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); font-weight: 600; border-color: var(--line); }
+nav.tabs button.on { background: var(--surface); color: var(--fg); font-weight: 600; border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+nav.tabs button.on .i { color: var(--accent); opacity: 1; }
+nav.tabs button:focus-visible { outline-offset: -3px; }
 
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .kpi .lbl { font-size: 12px; color: var(--muted); }
@@ -115,7 +120,7 @@ nav.tabs button[aria-selected="true"] { background: var(--surface); color: var(-
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .desc { margin: 10px 0 0; font-size: 14px; line-height: 1.5; max-width: 70ch; }
 
-.back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; width: max-content; color: var(--fg); font-size: 13.5px; font-weight: 500;
+.back { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; width: max-content; color: var(--fg); font-size: 13.5px; font-weight: 500;
   padding: 6px 13px 6px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); transition: border-color .15s; }
 .back .i { color: var(--accent); width: 16px; height: 16px; vertical-align: 0; }
 .back:hover { border-color: var(--accent); }
@@ -201,18 +206,17 @@ nav.tabs .i { width: 15px; height: 15px; opacity: .85; }
 /* telefono: tutte le sezioni visibili, a griglia (icona sopra, nome sotto), senza scorrere di lato */
 @media (max-width: 899px) {
   /* una sola fila, tante colonne quante le schede; nomi corti dove servono */
-  nav.tabs { position: static; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; overflow: visible; padding: 0; }
-  nav.tabs button { flex-direction: column; gap: 2px; padding: 5px 1px 4px; font-size: var(--tbf, 12px); line-height: 1.2;
+  nav.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; overflow: visible; padding: 4px 0; margin: -4px 0; }
+  nav.tabs button { flex-direction: column; gap: 2px; padding: 4px 1px; min-height: 48px; font-size: var(--tbf, 12px); line-height: 1.2;
     border-color: var(--line); background: transparent; min-width: 0; }
   nav.tabs .tl { display: none; } nav.tabs .ts { display: inline; }
   .tabn { min-width: 15px; line-height: 15px; font-size: 10px; padding: 0 4px; }
   nav.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   nav.tabs .i { width: 17px; height: 17px; }
   nav.tabs.many { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  nav.tabs.many button { flex-direction: row; justify-content: center; gap: 7px; padding: 9px 6px; font-size: var(--tbf, 14px); }
+  nav.tabs.many button { flex-direction: row; justify-content: center; gap: 7px; padding: 4px 6px; min-height: 44px; font-size: var(--tbf, 14px); }
   nav.tabs.many .i { width: 18px; height: 18px; flex: none; }
   .app { gap: 10px; }
-  nav.tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface); }
 }
 .cic { --k: var(--c8); width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none;
   color: var(--k); background: var(--track); background: color-mix(in srgb, var(--k) 15%, transparent); }
@@ -315,11 +319,11 @@ h1#title .logo img { width: 100%; height: 100%; display: block; }
 h1#title { flex-wrap: nowrap; column-gap: 12px; min-width: 0; white-space: nowrap; }   /* mai a capo */
 /* sezioni: [logo] Personal HUB | [icona] Sezione, stessa misura e peso; Personal HUB riporta al menu iniziale */
 h1#title .brand { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: var(--tf, 19px); font-weight: 700; letter-spacing: -.01em;
-  color: var(--fg); background: none; border: 0; padding: 3px 8px 3px 3px; margin: -3px 0 -3px -3px; border-radius: 10px; cursor: pointer; }
+  color: var(--fg); background: none; border: 0; padding: 3px 8px 3px 3px; min-height: 44px; margin: -5px 0 -5px -3px; border-radius: 10px; cursor: pointer; }
 h1#title .brand:hover, h1#title .brand:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
 h1#title .tdiv { width: 1px; height: 26px; background: var(--line); flex: none; }
 h1#title .tsec { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font: inherit; color: var(--fg); background: none; border: 0;
-  padding: 3px 8px 3px 3px; margin: -3px 0; border-radius: 10px; cursor: pointer; }
+  padding: 3px 8px 3px 3px; min-height: 44px; margin: -5px 0; border-radius: 10px; cursor: pointer; }
 h1#title .tsec:hover, h1#title .tsec:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
 h1#title .tsec .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 3px rgba(0, 0, 0, .25); }
@@ -396,11 +400,12 @@ img.l-broken { opacity: .35; }
 @media (max-width: 350px) { .l-ib { width: 34px; } .l-ctl .l-seg button { font-size: 12px; } }
 .l-ttl { font-size: 19px; font-weight: 650; line-height: 1.2; }
 .l-ttlrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.l-star { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+.l-star { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
 .l-star .i { width: 20px; height: 20px; vertical-align: 0; }
 .l-star.on { color: #E0A100; border-color: #E0A100; }
-.l-star.on .i, .badge.next .i, .l-staric, .l-toggle[aria-pressed="true"] .i { fill: #F5B301; color: #E0A100; }
-.l-staric { width: 14px; height: 14px; margin: 0 4px 0 5px; vertical-align: -2px; }
+.l-star.on { background: color-mix(in srgb, #F5B301 16%, transparent); }
+.badge.next .i, .l-staric, .l-toggle[aria-pressed="true"] .i { color: #E0A100; }
+.l-staric { width: 16px; height: 16px; margin: 0 4px 0 5px; vertical-align: -2px; }
 .badge.next { color: #B98900; border-color: #E0A100; }
 .l-nrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-top: 1px solid var(--line); }
 .l-nrow .l-place { border-top: 0; }
@@ -428,8 +433,10 @@ img.l-broken { opacity: .35; }
 .l-jsee .i { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
 .l-jrow .l-tn { width: 22px; height: 22px; } .l-jrow.cur .l-tn { background: var(--accent); color: #fff; }
 .l-now { padding: 0; overflow: hidden; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.l-nowh { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; text-align: left; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
-.l-nowh .l-sbody { flex: 1; } .l-nowh .k { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.l-nowo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; color: inherit; } .l-nowo .t { overflow: hidden; text-overflow: ellipsis; }
+.l-goroute { gap: 6px; } .l-goroute .i { width: 15px; height: 15px; vertical-align: 0; }
+.l-nowh { display: flex; align-items: center; gap: 10px; padding: 9px 12px; text-align: left; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
+.l-nowh .k { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
 .l-nowh .t { font-size: 17px; font-weight: 700; } .l-nowh .m { font-size: 12px; color: var(--muted); }
 .l-nowb { padding: 0 12px 12px; } .l-nowb .l-tstop:first-child { border-top: 0; } .l-nowb .l-sbody { flex: 1; }
 .l-go { flex: none; min-width: 64px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 9px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none; }
@@ -657,7 +664,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   h1 { font-size: 22px; }
   h1#title .logo { width: 40px; height: 40px; }
   nav.tabs { display: flex; gap: 6px; padding-top: 6px; }
-  nav.tabs button { flex: 0 0 auto; padding: 8px 18px; font-size: 14.5px; }
+  nav.tabs button { flex: 0 0 auto; padding: 8px 18px; min-height: 44px; font-size: 14.5px; }
   .home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
   .home .kpis { grid-column: 1 / -1; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
   .home .kpi.big { grid-column: auto; }
@@ -699,9 +706,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
   </header>
   <div class="msg" id="msg" hidden></div>
-  <nav class="tabs" id="tabs" role="tablist" hidden>
+  <nav class="tabs" id="tabs" aria-label="Sezioni" hidden>
   </nav>
-  <main id="view"></main>
+  <main id="view" tabindex="-1"></main>
   <footer id="foot" hidden></footer>
 </div>
 
@@ -712,7 +719,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var root = document.documentElement;
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTg = !!(tg && tg.initData);
-  var TG_BACK = inTg && !!tg.BackButton;   // c'e' il tasto Indietro di Telegram: niente pulsanti "indietro" nella pagina
+  var TG_BACK = inTg && !!tg.BackButton && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.1"));   // c'e' il tasto Indietro di Telegram: niente pulsanti "indietro" nella pagina
   // icona sulla schermata Home (21/12/2026): Telegram 8.0+ la crea con addToHomeScreen; il pulsante nell'Hub
   // compare solo se Telegram la supporta e l'icona non c'e' ancora
   var HOME_OK = inTg && typeof tg.addToHomeScreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0"), HOME_ST = HOME_OK ? "unknown" : "unsupported";
@@ -911,25 +918,58 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 
   $("crumb").addEventListener("click", function () { go("hub"); });
   $("title").addEventListener("click", function (e) {
-    if (e.target.closest("[data-brand]") && state.view !== "hub") go("hub");
-    if (e.target.closest("[data-svhome]")) { var sv = serviceOf(state.view), first = sv && sv.tabs[0][0]; if (first && state.view !== first) go(first); else window.scrollTo(0, 0); }
+    if (e.target.closest("[data-brand]") && state.view !== "hub") { leave(function () { go("hub"); }); return; }
+    if (e.target.closest("[data-svhome]")) { var sv = serviceOf(state.view), first = sv && sv.tabs[0][0]; if (first && state.view !== first) leave(function () { go(first); }); else window.scrollTo(0, 0); }
   });
   $("eye").addEventListener("click", function () { SHOW_AMT = !SHOW_AMT; render(); });
 
   function go(view, conid, push) {
+    tripAutosave(view);
     state.from = state.view;
     state.view = view; state.conid = conid || null;
-    if (push !== false) history.pushState({ view: view, conid: state.conid, from: state.from }, "");
+    state.tab = tabOf(view);
+    if (push !== false) history.pushState({ view: view, conid: state.conid, from: state.from, tab: state.tab }, "");
     render();
     window.scrollTo(0, 0);
+    viewFocus();
+  }
+  // voce del menu da evidenziare: la scheda stessa oppure, nei dettagli, quella da cui si e' arrivati (22/12/2026)
+  function tabOf(v) {
+    var sv = serviceOf(v); if (!sv) return null;
+    if (!DETAIL[v]) return v;
+    return sv.tabs.some(function (t) { return t[0] === state.tab; }) ? state.tab : sv.tabs[0][0];
+  }
+  // le tappe scelte non si perdono uscendo dalla pagina, da qualunque parte si esca
+  function tripAutosave(to) {
+    if (state.view === "l-trip" && to !== "l-trip" && !state.tripBusy && state.trip && state.trip.dirty) lTripPersist(state.trip.id, state.trip.list, true);
+  }
+  // cambiata schermata, tastiera e lettore di schermo ripartono dal contenuto (se il pulsante premuto non c'e' piu')
+  function viewFocus() { var a = document.activeElement; if (!a || a === document.body) $("view").focus({ preventScroll: true }); }
+  // uscita da un modulo: mai durante il salvataggio; se una modifica non e' salvata si chiede conferma
+  var leaving = false;
+  async function leave(then) {
+    if (leaving) return;
+    if (LBUSY && !LFINDING && (state.view === "l-edit" || state.view === "l-add")) { toast("Salvataggio in corso: attendi un momento"); return; }
+    if (state.view === "l-edit" && lFormDirty()) {
+      leaving = true;
+      var ok = await lConfirm({ title: "Uscire senza salvare?", sub: LF.nome, warn: "Le modifiche fatte a questa scheda andranno perse.", ok: "Esci", icon: "arrowl", no: "Resta qui" });
+      leaving = false;
+      if (!ok) return;
+    }
+    if (state.view === "l-edit") LF = null;
+    then();
   }
   window.addEventListener("popstate", function (e) {
     var s = e.state || { view: "hub" };
-    if (state.view === "l-trip" && s.view !== "l-trip" && state.trip && state.trip.dirty) lTripPersist(state.trip.id, state.trip.list, true);
-    state.view = s.view; state.conid = s.conid || null; state.from = s.from || null; if (D) render();
+    tripAutosave(s.view);
+    state.view = s.view; state.conid = s.conid || null; state.from = s.from || null; state.tab = s.tab || null; state.tab = tabOf(s.view);
+    if (D) { render(); viewFocus(); }
   });
   $("tabs").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-view]"); if (b) go(b.getAttribute("data-view"));
+    var b = e.target.closest("button[data-view]"); if (!b) return;
+    var v = b.getAttribute("data-view");
+    if (v === state.view) { window.scrollTo(0, 0); return; }   // gia' qui: si torna in cima, senza ridisegnare
+    leave(function () { go(v); });
   });
   $("view").addEventListener("click", function (e) {
     if (e.target.closest("[data-addhome]")) { try { tg.addToHomeScreen(); } catch (err) {} return; }
@@ -939,7 +979,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var cm = e.target.closest("[data-com]"); if (cm) { go("c-com", cm.getAttribute("data-com")); return; }
     var ka = e.target.closest("[data-kasset]"); if (ka) { go("k-asset", ka.getAttribute("data-kasset")); return; }
     var gt = e.target.closest("[data-goto]"); if (gt) { go(gt.getAttribute("data-goto")); return; }
-    var bk = e.target.closest("[data-back]"); if (bk) { history.back(); return; }
+    var bk = e.target.closest("[data-back]"); if (bk) { leave(function () { history.back(); }); return; }
     var f = e.target.closest("[data-filter]"); if (f) { state.filter = f.getAttribute("data-filter"); render(); return; }
     var r = e.target.closest("[data-range]"); if (r) { state.range = r.getAttribute("data-range"); render(); }
   });
@@ -949,7 +989,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
   var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
-  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); } catch (e) {} }
+  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
 
@@ -959,7 +999,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (TG_BACK) return "";
     var sv = state.from ? serviceOf(state.from) : null;
     var tab = sv && !DETAIL[state.from] ? sv.tabs.filter(function (t) { return t[0] === state.from; })[0] : null;
-    return '<button type="button" class="back" data-back>' + ico("arrowl") + "<span>" + (tab ? "Torna a " + tab[1] : "Indietro") + "</span></button>";
+    return '<button type="button" class="back" data-back>' + ico("arrowl") + "<span>" + (tab ? "Torna a " + tab[1] : state.from === "l-place" ? "Torna alla scheda" : "Indietro") + "</span></button>";
   }
   function serviceOf(v) {
     if (v === "hub") return null;
@@ -971,8 +1011,12 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function render() {
     var v = state.view, hub = v === "hub", sv = serviceOf(v);
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
-    $("tabs").hidden = hub || !!DETAIL[v];
-    if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (t[0] === v) + '">' + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
+    $("tabs").hidden = hub;   // il menu resta anche nelle pagine di dettaglio (22/12/2026, richiesta di Marco)
+    state.tab = tabOf(v);
+    var act = document.activeElement, had = act && $("tabs").contains(act) ? act.getAttribute("data-view") : null;
+    if (sv) $("tabs").setAttribute("aria-label", "Sezioni di " + sv.name);
+    if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" data-view="' + t[0] + '"' + (t[0] === state.tab ? ' class="on" aria-current="' + (t[0] === v ? "page" : "true") + '"' : "") + ">" + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
+    if (had) { var bh = $("tabs").querySelector('[data-view="' + had + '"]'); if (bh) bh.focus({ preventScroll: true }); }   // ridisegnando non si perde il punto della tastiera
     $("tabs").classList.toggle("many", !!sv && sv.tabs.length > 4);   // sul telefono: 3 per riga, piu' grandi (21/12/2026)
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
@@ -1005,6 +1049,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     t.style.removeProperty("--tbf");
     var sp = t.hidden ? [] : t.querySelectorAll("button > span");
     if (sp.length) for (f = parseFloat(getComputedStyle(sp[0]).fontSize); f > 10.5 && [].some.call(sp, cut); ) { f -= 0.5; t.style.setProperty("--tbf", f + "px"); }
+    document.documentElement.style.scrollPaddingTop = t.hidden ? "" : (t.offsetHeight + (parseFloat(getComputedStyle(t).top) || 0) + 8) + "px";   // niente finisce sotto il menu fisso
   }
   // nomi corti delle schede sul telefono, perche' stiano tutte su una sola fila
   var TAB_SHORT = { home: "Sintesi", trades: "Operaz.", "k-home": "Sintesi", "k-moves": "Movim.", "c-todo": "Evidenza", "c-meet": "Riunioni",
@@ -1085,7 +1130,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
           '<div class="sub">Kraken · ' + s.positions.length + (s.positions.length === 1 ? " crypto" : " crypto") + "</div>";
       } },
     { id: "luoghi", name: "Luoghi", view: "l-home",
-      tabs: [["l-home", "Paesi", "globe"], ["l-next", "Prossimi", "star", function () { return L ? lAll().filter(function (p) { return p.prossimo; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
+      tabs: [["l-home", "Paesi", "globe"], ["l-next", "Viaggio", "van", function () { return L ? lAll().filter(function (p) { return p.prossimo; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
       sub: function () { return "Archivio dei posti da visitare"; },
       foot: function () { return ""; },
       tile: function () {
@@ -1095,7 +1140,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         if (!s.n) return '<div>Nessun luogo ancora: aggiungi il primo.</div>';
         return '<div class="big num">' + s.n + ' <span style="font-size:15px;font-weight:400">' + (s.n === 1 ? "luogo" : "luoghi") + "</span></div>" +
           "<div>" + s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " · " + s.ok + (s.ok === 1 ? " visitato" : " visitati") + " · " + (s.n - s.ok) + " da visitare</div>" +
-          (s.next ? "<div>" + ico("star", "l-staric") + s.next + (s.next === 1 ? " prossimo" : " prossimi") + " da visitare</div>" : "") +
+          (s.next ? "<div>" + ico("van", "l-staric") + s.next + " nel viaggio</div>" : "") +
           (s.last ? '<div class="sub">Ultimo aggiunto: ' + esc(s.last.nome) + "</div>" : "");
       } }
   ];
@@ -2038,7 +2083,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   }
   function lRow(p) {
     return '<button type="button" class="l-place" data-lplace="' + esc(p.id) + '">' + lImg((p.foto || [])[0], true, "l-pth") +
-      '<span><span class="t">' + esc(p.nome) + (p.prossimo ? ico("star", "l-staric") : "") + '</span><span class="m">' + esc(p.citta || "") + "</span>" +
+      '<span><span class="t">' + esc(p.nome) + (p.prossimo ? ico("van", "l-staric") : "") + '</span><span class="m">' + esc(p.citta || "") + "</span>" +
       '<span style="margin-top:3px;display:block">' + lBadge(p.stato) + "</span></span>" + '<span class="l-chev">' + ico("chev") + "</span></button>";
   }
   function lCountry(k) {
@@ -2054,8 +2099,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       }).join("") + "</div>";
   }
   function lNextRow(p) {
-    return '<div class="l-nrow">' + lRow(p).replace(ico("star", "l-staric"), "").replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + (p.regione || "")) + (p.citta ? " · " : "")) +
-      '<button type="button" class="l-star on" data-lnext="' + esc(p.id) + '" aria-pressed="true" title="Togli dai prossimi" aria-label="Togli dai prossimi">' + ico("star") + "</button></div>";
+    return '<div class="l-nrow">' + lRow(p).replace(ico("van", "l-staric"), "").replace('<span class="m">', '<span class="m">' + esc(flag(p.cc) + (p.regione || "")) + (p.citta ? " · " : "")) +
+      '<button type="button" class="l-star on" data-lnext="' + esc(p.id) + '" aria-pressed="true" title="Togli dal viaggio" aria-label="Togli dal viaggio">' + ico("van") + "</button></div>";
   }
   // ---- percorso su Google Maps con le tappe dei prossimi: in ordine di vicinanza, partendo dal primo aggiunto
   var ROUTE_MAX = 10;   // posti per link: Google Maps accetta partenza + 9 tappe intermedie + arrivo; oltre si divide in piu parti
@@ -2143,7 +2188,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var all = [].concat.apply([], groups.map(function (g) { return g.stops; }));
     var chain = (sll ? [sll] : []).concat(all), road = lRoad(chain), tot = 0;
     for (var ci = 1; ci < chain.length; ci++) { var rk = lRoadKm(chain[ci - 1], chain[ci]); tot += rk != null ? rk : lKm(chain[ci - 1], chain[ci]); }
-    var h = ord.length ? lNowCard(ord[0], ord[1], sll) : "";
+    var h = ord.length ? lNowCard(ord[0], ord[1], sll, sb) : "";
     h += '<div class="card l-jour">' + head("route", "Il viaggio", null) +
       '<div class="l-jsum">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") +
         (chain.length > 1 ?  ' · <b class="num">' + fmtKm(tot) + "</b> " + (road ? "su strada" : "in linea d'aria") : "") + "</div>" +
@@ -2178,29 +2223,32 @@ textarea.l-in { resize: vertical; min-height: 70px; }
         var a = k * ROUTE_MAX + 1, b = a + part.length - 1, from = k ? all[a - 2] : null;   // dalla seconda parte si riparte dall'ultima tappa
         var url = lRouteUrl(from ? from.lat + "," + from.lng : sb.origin, part);
         return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener" data-ext>' + ico("route") +
-          (parts.length === 1 ? "Apri in Google Maps" : "Parte " + (k + 1) + " · tappe " + a + "–" + b) + "</a>";
+          (parts.length === 1 ? "Tutto il viaggio in Google Maps" : "Viaggio, parte " + (k + 1) + " · tappe " + a + "–" + b) + "</a>";
       }).join("") + "</div>";
     }
     return h + "</div>";
   }
   // ---- la tappa di adesso (22/12/2026): il luogo in cui si va o si e', con i suoi parcheggi e il campeggio. L.tappa (id,
-  // nell'elenco cifrato) la tiene ferma da quando si tocca "Vai" finche' non si tocca "Fatto"; prima e' la piu' comoda.
-  function lNowCard(p, next, from) {
+  // nell'elenco cifrato) la tiene ferma da quando si tocca "Vai" finche' non si tocca "Completa e continua"; prima e' la piu' comoda.
+  function lNowCard(p, next, from, sb) {
     var ts = tStops(p), parks = ts.filter(function (t) { return t.k === "park"; }), camp = ts.filter(function (t) { return t.k === "camp"; })[0], sees = ts.filter(function (t) { return t.k === "see"; });
     function row(k, t, m, x) {
       return '<div class="l-tstop"><span class="l-tdot k-' + k + '" aria-hidden="true">' + ico(TRIP_K[k][1]) + '</span><span class="l-sbody"><span class="t">' + esc(t) + '</span><span class="m">' + esc(m) + "</span></span>" + x + "</div>";
     }
-    function vai(t, o) {
-      return '<a class="l-go' + (o ? " o" : "") + '" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + t.lat + "%2C" + t.lng + '&amp;travelmode=driving" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>';
+    function vai(t) {
+      return '<a class="l-go o" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + t.lat + "%2C" + t.lng + '&amp;travelmode=driving" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>';
     }
     function scegli(k, t) { return '<button type="button" class="l-go o" data-ltrip="' + esc(p.id) + '" data-lttab2="' + k + '" aria-label="Scegli ' + t + '">Scegli</button>'; }
-    var meta = [from ? tKm(from, lExpand(p)[0]) + (lRoadKm(from, lExpand(p)[0]) != null ? " su strada" : "") : p.citta || p.regione || ""].filter(Boolean).join(" · ");
-    return '<div class="card l-now"><button type="button" class="l-nowh" data-lplace="' + esc(p.id) + '"><span class="l-sbody"><span class="k">Tappa di adesso</span><span class="t">' + esc(p.nome) + "</span>" +
-      (meta ? '<span class="m">' + esc(meta) + "</span>" : "") + '</span><span class="l-chev">' + ico("chev") + '</span></button><div class="l-nowb">' +
+    var meta = [from ? tKm(from, lExpand(p)[0]) + (lRoadKm(from, lExpand(p)[0]) != null ? " su strada" : "") + (sb.start === "casa" ? " da casa" : " da qui") : p.citta || p.regione || ""].filter(Boolean).join(" · ");
+    return '<div class="card l-now"><div class="l-nowh"><button type="button" class="l-nowo" data-lplace="' + esc(p.id) + '" title="Apri la scheda"><span class="l-sbody"><span class="k">Tappa di adesso</span><span class="t">' + esc(p.nome) + "</span>" +
+      (meta ? '<span class="m">' + esc(meta) + "</span>" : "") + '</span><span class="l-chev">' + ico("chev") + "</span></button>" +
+      // il tragitto dalla partenza alla tappa: al primo parcheggio scelto, altrimenti al luogo; senza partenza nota, dalla posizione del telefono
+      '<a class="l-go l-goroute" href="' + esc(lRouteUrl(sb.origin, [lExpand(p)[0]])) + '" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Percorso per ' + esc(p.nome) + ' in Google Maps">' + ico("route") + "Percorso</a>" +
+      '</div><div class="l-nowb">' +
       (parks.length ? parks.map(function (t) { return row("park", t.n, t.d || "sosta", vai(t)); }).join("") : row("park", "Parcheggio", "da scegliere", scegli("park", "il parcheggio"))) +
-      sees.map(function (t) { return row("see", t.n, t.d || "da vedere", vai(t, true)); }).join("") +   // i luoghi scelti, tra il parcheggio e la notte
+      sees.map(function (t) { return row("see", t.n, t.d || "da vedere", vai(t)); }).join("") +   // i luoghi scelti, tra il parcheggio e la notte
       (camp ? row("camp", camp.n, camp.d || "notte", vai(camp)) : row("camp", "Campeggio", "da scegliere", scegli("camp", "il campeggio"))) +
-      '<button type="button" class="l-btn ghost l-nowdone" data-ldone="' + esc(p.id) + '" data-lnextid="' + esc(next ? next.id : "") + '">' + ico("check") + "<span>" + (next ? "Fatto, prossima tappa: " + esc(next.nome) : "Fatto, viaggio finito") + "</span></button></div></div>";
+      '<button type="button" class="l-btn ghost l-nowdone" data-ldone="' + esc(p.id) + '" data-lnextid="' + esc(next ? next.id : "") + '" title="Segna ' + esc(p.nome) + " come visitato" + (next ? " e passa a " + esc(next.nome) : "") + '">' + ico("check") + "<span>" + (next ? "Completa e continua" : "Completa il viaggio") + "</span></button></div></div>";
   }
   var LQ = Promise.resolve();   // salvataggi della tappa uno dopo l'altro: "Annulla" non supera il salvataggio che corregge
   function lNowWrite(change) {
@@ -2225,7 +2273,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       if (next && cur.luoghi[next]) cur.tappa = next; else delete cur.tappa;
     }).then(function (ok) { if (!ok) { back(L); render(); } });   // non salvato: si torna a com'era
     window.scrollTo(0, 0);
-    undoToast("Visitato: " + p.nome, function () { lNowWrite(back); });
+    undoToast(p.nome + ": tappa completata", function () { lNowWrite(back); });
   }
   // coordinate della partenza, per ordinare i Prossimi: casa (indirizzo convertito una volta con OpenStreetMap e salvato
   // cifrato nell'archivio) oppure la posizione del telefono (chiesta una volta, tenuta 10 minuti)
@@ -2304,8 +2352,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   function lNext() {
     var st = lState(); if (st) return st;
     var ps = lAll().filter(function (p) { return p.prossimo; }).sort(function (a, b) { return String(a.prossimo).localeCompare(String(b.prossimo)) || a.nome.localeCompare(b.nome); });
-    if (!ps.length) return '<div class="card meet">' + head("star", "Nessun prossimo da visitare") +
-      '<div class="sub">Apri la scheda di un luogo e tocca la stellina accanto al nome: il posto compare qui. Toccala di nuovo per toglierlo.</div>' +
+    if (!ps.length) return '<div class="card meet">' + head("van", "Nessun luogo nel viaggio") +
+      '<div class="sub">Apri la scheda di un luogo e tocca il camper accanto al nome: il posto entra nel viaggio. Toccalo di nuovo per toglierlo.</div>' +
       '<button type="button" class="l-btn ghost" data-goto="l-list">' + ico("list") + "Vai all'elenco</button></div>";
     return lRoute(ps);
   }
@@ -2343,8 +2391,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var p = L.luoghi[id]; if (!p) return backBtn() + empty("Luogo non trovato.");
     p.id = id;
     var fotos = p.foto || [], n = fotos.length, sel = Math.min(state.lphoto || 0, Math.max(0, n - 1));
-    var nx = !!p.prossimo, nxl = nx ? "Togli dai prossimi da visitare" : "Aggiungi ai prossimi da visitare";
-    var star = '<button type="button" class="l-star' + (nx ? " on" : "") + '" data-lnext="' + esc(id) + '" aria-pressed="' + nx + '" title="' + nxl + '" aria-label="' + nxl + '">' + ico("star") + "</button>";
+    var nx = !!p.prossimo, nxl = nx ? "Togli dal viaggio" : "Aggiungi al viaggio";
+    var star = '<button type="button" class="l-star' + (nx ? " on" : "") + '" data-lnext="' + esc(id) + '" aria-pressed="' + nx + '" title="' + nxl + '" aria-label="' + nxl + '">' + ico("van") + "</button>";
     var where = [[null, flag(p.cc) + (p.regione || "")], ["pin", p.citta], ["calendar", p.periodo]].filter(function (f) { return f[1] && f[1].trim(); })
       .map(function (f) { return "<span>" + (f[0] ? ico(f[0]) : "") + esc(f[1]) + "</span>"; }).join("");
     var title = '<div class="l-ttlrow"><div class="l-hid"><div class="l-ttl">' + esc(p.nome) + '</div><div class="metas l-where">' + where + "</div></div>" + star + "</div>";
@@ -2592,7 +2640,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (tab === "park" && !LPARK[id]) setTimeout(function () { lParks(id, 10); }, 0);
     var n = function (c) { return c && c.list ? '<span class="count">' + c.list.length + "</span>" : ""; };
     var h = backBtn() + '<div class="l-tripw"><div class="l-tripttl">' + ico("van") + "<span>Tappe per <b>" + esc(p.nome) + "</b></span></div>" +
-      '<div class="l-seg l-ttabs" role="tablist">' + [["see", "Da vedere", LSIGHT[id]], ["camp", "Campeggi", LCAMP[id]], ["park", "Parcheggi", LPARK[id]]].map(function (x) {
+      '<div class="l-seg l-ttabs" role="group" aria-label="Tipo di tappa">' + [["see", "Da vedere", LSIGHT[id]], ["camp", "Campeggi", LCAMP[id]], ["park", "Parcheggi", LPARK[id]]].map(function (x) {
         return '<button type="button" data-lttab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '" class="acc">' + x[1] + n(x[2]) + "</button>"; }).join("") + "</div>";
     var rows = "", c;
     if (tab === "see") {
@@ -2647,7 +2695,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     state.tripBusy = true; render();
     var ok = await lTripPersist(dr.id, dr.list);
     state.tripBusy = false;
-    if (ok) { state.trip = null; history.back(); } else render();
+    if (ok) { state.trip = null; if (state.view === "l-trip" && state.conid === dr.id) history.back(); else render(); } else render();
   }
 
   // pagina "Percorso": partenza, ordine delle tappe (frecce su/giu', notte sempre ultima), link per Google Maps
@@ -2833,6 +2881,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       descr: p ? p.descrizione || "" : "", wiki: p ? p.wiki || "" : "", info: p ? Object.assign({}, p.foto_info || {}) : {},
       keep: p ? (p.foto || []).slice() : [], orig: p ? (p.foto || []).slice() : [], add: [], sug: [], msg: "", err: "" };
   }
+  function lFormDirty() {   // la scheda aperta ha modifiche non salvate?
+    if (!LF || !LF.id) return false;
+    var o = lNewForm(LF.id);
+    return LF.add.length > 0 || ["nome", "maps", "paese", "regione", "citta", "stato", "prossimo", "periodo", "note", "descr", "wiki", "keep"].some(function (k) { return JSON.stringify(LF[k]) !== JSON.stringify(o[k]); });
+  }
   function lForm(id) {
     var st = lState(); if (st) return st;
     if (!LF || LF.id !== (id || null)) LF = lNewForm(id);
@@ -2866,7 +2919,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<div><label>Stato</label><div class="l-seg">' + Object.keys(STATI).map(function (s) {
         return '<button type="button" data-lfstato="' + s + '" aria-pressed="' + (f.stato === s) + '" class="' + STATI[s][2] + '">' + STATI[s][0] + "</button>";
       }).join("") + "</div></div>" +
-      '<button type="button" class="l-toggle" data-lfnext aria-pressed="' + !!f.prossimo + '">' + ico("star") + "<span>Tra i prossimi da visitare</span></button>" +
+      '<button type="button" class="l-toggle" data-lfnext aria-pressed="' + !!f.prossimo + '">' + ico("van") + "<span>Nel viaggio</span></button>" +
       inp("periodo", "Periodo migliore (facoltativo)", "Es. aprile–giugno") +
       '<div><label for="lf-note">Note</label><textarea class="l-in" id="lf-note" data-lf="note" rows="3" placeholder="Cosa vedere, dove parcheggiare, dove mangiare…">' + esc(f.note) + "</textarea></div>" +
       (f.err ? '<div class="msg err">' + esc(f.err) + "</div>" : "") + (LBUSY && !LFINDING ? lProgress() : "") +
@@ -2966,8 +3019,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       LF = null; LBUSY = ""; LPROG = null;
       toast(DEMO ? "Demo: luogo salvato solo in questa pagina" : "Luogo salvato");
       state.lphoto = 0;
-      if (f.id) history.back();
-      else { state.view = "l-home"; history.replaceState({ view: "l-home" }, ""); go("l-place", id); }   // Indietro porta a Paesi, non al modulo
+      if (f.id) { if (state.view === "l-edit") history.back(); else render(); }
+      else { state.view = state.tab = "l-home"; history.replaceState({ view: "l-home", tab: "l-home" }, ""); go("l-place", id); }   // Indietro porta a Paesi, non al modulo
     } catch (e) { LBUSY = ""; LPROG = null; f.err = e && e.message ? e.message : String(e); render(); }
   }
   // "Crea scheda" e' una sola richiesta al server: niente percentuale, ma i secondi che passano fanno vedere che lavora
@@ -3003,7 +3056,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var was = !!(L.luoghi[id] || {}).prossimo;
     try {
       await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (p) { p.stato = s; p.aggiornato = new Date().toISOString(); if (s === "ok") { delete p.prossimo; if (cur.tappa === id) delete cur.tappa; } } });
-      toast("Stato aggiornato: " + STATI[s][0].toLowerCase() + (s === "ok" && was ? " (tolto dai prossimi)" : ""));
+      toast("Stato aggiornato: " + STATI[s][0].toLowerCase() + (s === "ok" && was ? " (tolto dal viaggio)" : ""));
     }
     catch (e) { toast(e.message || String(e), true); }
     render();
@@ -3012,7 +3065,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var on = !(L.luoghi[id] || {}).prossimo;
     try {
       await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; if (on) p.prossimo = new Date().toISOString(); else { delete p.prossimo; if (cur.tappa === id) delete cur.tappa; } });
-      toast(on ? "Aggiunto ai prossimi da visitare" : "Tolto dai prossimi da visitare");
+      toast(on ? "Aggiunto al viaggio" : "Tolto dal viaggio");
     } catch (e) { toast(e.message || String(e), true); }
     render();
   }
@@ -3028,7 +3081,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       (p.foto || []).filter(function (x) { return x.indexOf("demo:") !== 0; }).forEach(function (x) {
         lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
       });
-      toast("Luogo eliminato"); history.back();
+      toast("Luogo eliminato"); if (state.view === "l-place" && state.conid === id) history.back(); else render();
     } catch (e) { toast(e.message || String(e), true); }
   }
   // conferma nella Mini App (21/12/2026): riquadro che sale dal basso al posto della finestra di sistema
@@ -3038,9 +3091,15 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       w.innerHTML = '<div class="l-dim" data-no></div><div class="l-sheet" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="l-grab"></div>' +
         '<div class="l-shead">' + (o.img !== undefined ? lImg(o.img, true, "l-shth") : "") + '<div class="l-sbody"><div class="t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="m">' + esc(o.sub) + "</div>" : "") + "</div></div>" +
         (o.warn ? '<div class="l-swarn">' + ico("alert") + "<span>" + esc(o.warn) + "</span></div>" : "") +
-        '<div class="l-sbtns"><button type="button" class="l-btn ghost" data-no>Annulla</button><button type="button" class="l-btn danger" data-yes>' + ico("trash") + esc(o.ok || "Conferma") + "</button></div></div>";
-      function close(v) { document.removeEventListener("keydown", key); w.classList.add("out"); setTimeout(function () { w.remove(); }, 200); done(v); }
-      function key(e) { if (e.key === "Escape") close(false); }
+        '<div class="l-sbtns"><button type="button" class="l-btn ghost" data-no>' + esc(o.no || "Annulla") + '</button><button type="button" class="l-btn danger" data-yes>' + ico(o.icon || "trash") + esc(o.ok || "Conferma") + "</button></div></div>";
+      var opener = document.activeElement;   // chiuso il riquadro, la tastiera torna dov'era
+      function close(v) { document.removeEventListener("keydown", key); if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur(); w.classList.add("out"); setTimeout(function () { w.remove(); }, 200); done(v); }
+      function key(e) {
+        if (e.key === "Escape") { close(false); return; }
+        if (e.key !== "Tab") return;   // Tab gira solo tra i pulsanti del riquadro
+        var bs = w.querySelectorAll("button"), i = [].indexOf.call(bs, document.activeElement);
+        e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus();
+      }
       w.addEventListener("click", function (e) { if (e.target.closest("[data-yes]")) close(true); else if (e.target.closest("[data-no]")) close(false); });
       document.addEventListener("keydown", key);
       document.body.appendChild(w); lFillPhotos();
