@@ -316,19 +316,19 @@ h1#title .tname { font-size: var(--tf, 16px); overflow: hidden; text-overflow: e
 .l-kpis .card { padding: 7px 10px; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .l-kpis .v { font-size: 20px; font-weight: 600; } .l-kpis .l { font-size: 14.5px; font-weight: 500; color: var(--fg); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 379px) { .l-kpis .card { padding: 7px 8px; gap: 5px; } .l-kpis .v { font-size: 18px; } .l-kpis .l { font-size: 13.5px; } }
-.l-country { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; text-align: left; width: 100%; }
+.l-country { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 11px; align-items: center; padding: 7px 11px; text-align: left; width: 100%; }
 button.l-country:hover, .l-place:hover { border-color: var(--accent); }
 .l-thumb, .l-pth { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: var(--track); }
-.l-thumb.l-flag { display: grid; place-items: center; background: transparent; }
-.l-flag img { width: 64px; height: auto; max-height: 48px; object-fit: contain; border-radius: 5px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .25); display: block; }
+.l-country .l-thumb { width: 46px; height: 40px; border-radius: 7px; } .l-thumb.l-flag { display: grid; place-items: center; background: transparent; }
+.l-flag img { width: 46px; height: auto; max-height: 36px; object-fit: contain; border-radius: 5px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .25); display: block; }
 .l-pth { width: 52px; height: 52px; border-radius: 9px; }
 .l-nophoto { display: grid; place-items: center; color: var(--muted); } .l-nophoto .i { width: 22px; height: 22px; }
 img.l-broken { opacity: .35; }
-.l-country .t { font-weight: 600; font-size: 15.5px; display: block; }
-.l-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.l-chips .chip { padding: 1px 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.l-count { font-size: 12.5px; color: var(--muted); text-align: right; } .l-count b { display: block; color: var(--fg); font-size: 19px; font-weight: 500; }
-.l-todo { display: block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+.l-country .t { font-weight: 600; font-size: 15px; line-height: 1.3; display: block; }
+.l-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.l-chips .chip { padding: 0 7px; font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.l-count { font-size: 12.5px; color: var(--muted); text-align: right; } .l-count { line-height: 1.3; } .l-count b { margin-right: 4px; color: var(--fg); font-size: 15px; font-weight: 600; }
+.l-todo { display: block; margin-top: 3px; padding: 0 8px; line-height: 1.5; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
   color: var(--c5); border: 1px solid var(--c5); }
 .l-todo.done { color: var(--up); border-color: var(--up); }
 .l-todo .i { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
