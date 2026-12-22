@@ -558,6 +558,7 @@ img.l-broken { opacity: .35; }
 .l-bar span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--accent); animation: l-bar 1.1s ease-in-out infinite; }
 @keyframes l-bar { 0% { left: -40%; } 100% { left: 100%; } }
 .l-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: l-spin .7s linear infinite; }
+.l-btn.ghost .l-spin { border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-top-color: var(--accent); }
 @keyframes l-spin { to { transform: rotate(360deg); } }
 .l-csearch .l-btn[disabled] { opacity: .85; }
 .l-seg button[disabled] { opacity: .5; cursor: wait; }
@@ -617,6 +618,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; margin: 0 !important; }
 .l-add .i { width: 20px; height: 20px; }
 .l-busy { font-size: 13px; color: var(--accent); }
+.l-finding { margin-top: 8px; }
 .l-sug { padding: 0; border: 2px solid transparent; } .l-sug.on { border-color: var(--accent); }
 .l-sug:not(.on) img { opacity: .45; }
 .l-tick { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; }
@@ -2839,8 +2841,9 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (!DEMO && !(inTg && tg.initData)) h += '<div class="msg">Dal browser i luoghi si guardano soltanto: per aggiungere o modificare apri la Mini App da Telegram.</div>';
     h += '<div class="card meet l-form">' + inp("nome", "Nome del luogo", "Es. Setenil de las Bodegas") +
       '<div><label for="lf-maps">Link di Google Maps o coordinate</label><div class="l-inrow"><input class="l-in" id="lf-maps" data-lf="maps" value="' + esc(f.maps) +
-      '" placeholder="https://maps.app.goo.gl/… oppure 36.8636, -5.1800" autocomplete="off"><button type="button" class="l-btn ghost" data-lfind>' + ico("target") + "Crea scheda</button></div>" +
-      (f.lat != null ? '<div class="l-okmsg">' + ico("check") + "Posizione: " + f.lat + ", " + f.lng + "</div>" :
+      '" placeholder="https://maps.app.goo.gl/… oppure 36.8636, -5.1800" autocomplete="off"><button type="button" class="l-btn ghost" data-lfind' + (LBUSY ? " disabled" : "") + ">" + (LFINDING ? '<span class="l-spin" aria-hidden="true"></span>Creo…' : ico("target") + "Crea scheda") + "</button></div>" +
+      (LFINDING ? '<div class="l-finding">' + lProgress() + "</div>" : f.ferr ? '<div class="msg err l-finding">' + esc(f.ferr) + "</div>" : "") +   // qui, sotto il pulsante: in fondo al modulo non si vedeva
+      (LFINDING ? "" : f.lat != null ? '<div class="l-okmsg">' + ico("check") + "Posizione: " + f.lat + ", " + f.lng + "</div>" :
         '<div class="sub" style="margin-top:4px">In Google Maps apri il luogo, tocca Condividi e copia il link: "Crea scheda" compila nome, posizione, paese, regione, descrizione e foto proposte.</div>') + "</div>" +
       '<div class="l-two">' + inp("paese", "Paese", "Es. Spagna", paesi) + inp("regione", "Regione", "Es. Andalucía", regioni) + "</div>" +
       inp("citta", "Città o zona", "Es. Cádiz") +
@@ -2861,7 +2864,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<button type="button" class="l-toggle" data-lfnext aria-pressed="' + !!f.prossimo + '">' + ico("star") + "<span>Tra i prossimi da visitare</span></button>" +
       inp("periodo", "Periodo migliore (facoltativo)", "Es. aprile–giugno") +
       '<div><label for="lf-note">Note</label><textarea class="l-in" id="lf-note" data-lf="note" rows="3" placeholder="Cosa vedere, dove parcheggiare, dove mangiare…">' + esc(f.note) + "</textarea></div>" +
-      (f.err ? '<div class="msg err">' + esc(f.err) + "</div>" : "") + (LBUSY ? lProgress() : "") +
+      (f.err ? '<div class="msg err">' + esc(f.err) + "</div>" : "") + (LBUSY && !LFINDING ? lProgress() : "") +
       '<button type="button" class="l-btn" data-lsave' + (LBUSY ? " disabled" : "") + ">" +
       (LBUSY && LPROG ? '<span class="l-spin" aria-hidden="true"></span>Salvataggio in corso…' : ico("plus") + (id ? "Salva le modifiche" : "Salva nel mio archivio")) + "</button></div>";
     return h;
@@ -2901,7 +2904,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     var pc = LPROG ? Math.round(100 * LPROG.done / LPROG.total) : 0;
     return '<div class="l-load" role="status">' +
       (LPROG ? '<div class="l-bar det"><span style="width:' + Math.max(pc, 4) + '%"></span></div>' : '<div class="l-bar"><span></span></div>') +
-      '<div class="l-busy">' + esc(LBUSY) + (LPROG ? '<b class="num">' + pc + "%</b>" : "") + "</div></div>";
+      '<div class="l-busy">' + "<span>" + esc(LBUSY) + "</span>" + (LPROG ? '<b class="num">' + pc + "%</b>" : LFINDING ? '<b class="num" id="l-secs" aria-hidden="true">' + lSecs() + "</b>" : "") + "</div></div>";
   }
   function lWait() { return DEMO ? new Promise(function (r) { setTimeout(r, 450); }) : Promise.resolve(); }   // la demo simula l'invio
   async function lSave() {
@@ -2962,11 +2965,18 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       else { state.view = "l-home"; history.replaceState({ view: "l-home" }, ""); go("l-place", id); }   // Indietro porta a Paesi, non al modulo
     } catch (e) { LBUSY = ""; LPROG = null; f.err = e && e.message ? e.message : String(e); render(); }
   }
+  // "Crea scheda" e' una sola richiesta al server: niente percentuale, ma i secondi che passano fanno vedere che lavora
+  var LFINDING = 0;
+  function lSecs() { return Math.round((Date.now() - LFINDING) / 1000) + " s"; }
   async function lFind() {
-    var f = LF, url = (f.maps || "").trim(); f.err = "";
-    if (!url) { f.err = "Incolla prima il link di Google Maps o le coordinate."; render(); return; }
+    if (LBUSY) return;
+    var f = LF, url = (f.maps || "").trim(), tick = 0, ok = false; f.err = f.ferr = "";
+    if (!url) { f.ferr = "Incolla prima il link di Google Maps o le coordinate."; render(); return; }
     try {
-      lBusy("Creo la scheda: posizione, descrizione e foto…");
+      LFINDING = Date.now(); if (document.activeElement) document.activeElement.blur();   // chiude la tastiera: copriva l'avanzamento
+      tick = setInterval(function () { var x = $("l-secs"); if (x) x.textContent = lSecs(); }, 1000);
+      lBusy("Cerco posizione, descrizione e foto…");
+      if (DEMO) await new Promise(function (r) { setTimeout(r, 2500); });
       var r = DEMO ? { lat: 36.8636, lng: -5.18, name: "Setenil de las Bodegas", country: "Spagna", region: "Andalusia", city: "Setenil de las Bodegas", country_code: "ES",
         wiki: { lang: "it", url: "https://it.wikipedia.org/wiki/Setenil_de_las_Bodegas", extract: "Setenil de las Bodegas è un comune spagnolo situato nella comunità autonoma dell'Andalusia, famoso per le case costruite sotto le rocce." },
         photos: [{ url: "demo:roccia", author: "Autore di prova", license: "CC BY-SA 4.0", page: "" }, { url: "demo:collina", author: "Autore di prova", license: "CC BY 4.0", page: "" },
@@ -2978,8 +2988,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       if (!f.nome && r.name) f.nome = lName(r.name, f.paese, f.cc);
       if (r.region) f.regione = latinName(r.region);
       if (r.city && !f.citta) f.citta = noCap(latinName(r.city));
-    } catch (e) { f.err = e && e.message ? e.message : String(e); }
-    LBUSY = ""; render();
+      ok = true;
+    } catch (e) { f.ferr = e && e.message ? e.message : String(e); }
+    clearInterval(tick); LFINDING = 0; LBUSY = "";
+    if (/^l-(add|edit)$/.test(state.view)) render();
+    if (ok) toast("Scheda creata: controlla e salva");
   }
   async function lSetState(id, s) {
     var was = !!(L.luoghi[id] || {}).prossimo;
