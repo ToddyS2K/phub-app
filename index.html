@@ -150,6 +150,12 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--acc
 footer { font-size: 12px; color: var(--muted); text-align: center; padding-top: 4px; }
 .hleft { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
 .crumb { font-size: 13px; padding: 5px 12px 5px 8px; margin-bottom: 8px; }
+.splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--muted); font-size: 13px; transition: opacity .25s; }
+.splash svg { width: 112px; height: 112px; color: #C49222; fill: currentColor; }
+.splash .orb { transform-origin: 32px 32px; animation: splash-turn 6s linear infinite; }
+.splash.out { opacity: 0; pointer-events: none; }
+@keyframes splash-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .splash .orb { animation: none; } }
 .l-addhomew { display: flex; justify-content: center; margin-top: 14px; }
 .l-addhome { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); background: none; border: 0; padding: 4px 8px; cursor: pointer; }
 .l-addhome .i { width: 13px; height: 13px; }
@@ -674,12 +680,18 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 </style>
 </head>
 <body>
+<!-- schermata di avvio (22/12/2026): prosegue il launch screen di Telegram (stesso simbolo e stessi sfondi, impostati
+     in BotFather) finche' i dati non sono pronti; la toglie splashOff() -->
+<div class="splash" id="splash" role="status" aria-label="Carico i dati">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><g class="orb"><circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="32" cy="11" r="4.2"/><circle cx="53" cy="32" r="4.2"/><circle cx="32" cy="53" r="4.2"/><circle cx="11" cy="32" r="4.2"/></g><circle cx="32" cy="27" r="5.8"/><path d="M21.5 43.5A10.5 10 0 0 1 42.5 43.5V44.5H21.5z"/></svg>
+  <span>Carico i dati…</span>
+</div>
 <div class="app">
   <header>
     <div class="hleft"><button type="button" class="back crumb" id="crumb" hidden>Tutti i servizi</button><h1 id="title">Personal HUB</h1></div>
     <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
   </header>
-  <div class="msg" id="msg">Carico i dati…</div>
+  <div class="msg" id="msg" hidden></div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
   </nav>
   <main id="view"></main>
@@ -705,7 +717,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   }
   var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
   if (inTg) {
-    try { tg.ready(); tg.expand(); } catch (e) {}
+    try { tg.expand(); } catch (e) {}   // tg.ready() e' in splashOff(): chiamato qui toglieva subito il launch screen
     // 20/12/2026 (richiesta di Marco, come MacroDesk di FL444): su telefono e tablet (Android, iOS) schermo intero
     // all'apertura; sul computer la finestra di Telegram, con il pulsante dello schermo intero
     try { if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
@@ -744,7 +756,13 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   var MONTHS_L = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
   function dmy(d) { return d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "–"; }
   function dm(d) { return d.slice(8, 10) + " " + MONTHS[+d.slice(5, 7) - 1]; }
-  function msg(text, err) { var m = $("msg"); m.innerHTML = text; m.className = "msg" + (err ? " err" : ""); m.hidden = false; }
+  // fine dell'avvio: via la schermata iniziale e, in Telegram, il suo launch screen
+  function splashOff() {
+    var x = $("splash"); if (!x) return;
+    x.id = ""; x.classList.add("out"); setTimeout(function () { x.remove(); }, 300);
+    if (inTg) try { tg.ready(); } catch (e) {}
+  }
+  function msg(text, err) { splashOff(); var m = $("msg"); m.innerHTML = text; m.className = "msg" + (err ? " err" : ""); m.hidden = false; }
 
   // ---------------------------------------------------------------- dati: gist o file, poi decifratura
   function hashParams() {
@@ -3022,6 +3040,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     state.view = sv ? sv.view : "hub";
     history.replaceState({ view: state.view }, "");
     render();
+    splashOff();
     setupFullscreen();
     loadedAt = Date.now();
     loadLuoghi();
