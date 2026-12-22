@@ -313,9 +313,9 @@ h1#title .tname { font-size: var(--tf, 16px); overflow: hidden; text-overflow: e
 
 /* ---------------------------------------------------------------- Luoghi */
 .l-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.l-kpis .card { padding: 7px 10px; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.l-kpis .v { font-size: 20px; font-weight: 600; } .l-kpis .l { font-size: 14.5px; font-weight: 500; color: var(--fg); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 379px) { .l-kpis .card { padding: 7px 8px; gap: 5px; } .l-kpis .v { font-size: 18px; } .l-kpis .l { font-size: 13.5px; } }
+.l-kpis .card { padding: 4px 10px; line-height: 1.35; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.l-kpis .v { font-size: 17px; font-weight: 600; } .l-kpis .l { font-size: 13.5px; font-weight: 500; color: var(--fg); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 379px) { .l-kpis .card { padding: 4px 8px; gap: 5px; } .l-kpis .v { font-size: 16px; } .l-kpis .l { font-size: 13px; } }
 .l-country { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 11px; align-items: center; padding: 7px 11px; text-align: left; width: 100%; }
 button.l-country:hover, .l-place:hover { border-color: var(--accent); }
 .l-thumb, .l-pth { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: var(--track); }
@@ -703,7 +703,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
    Una barra sola, come i riquadri della pagina, sempre fissata in alto (a schermo intero sotto la barra di Telegram:
    ::before copre lo spazio sopra, ma solo a titolo scorso via: prima coprirebbe la riga con Hub; ::after e' il fondo della barra). Voce attiva: fondo pieno, icona azzurra, nome in grassetto. */
 nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
-  position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 2px; padding: 8px 4px; margin: -4px 0; background: var(--bg); }
+  position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 2px; padding: 6px 3px; margin: -4px 0; background: var(--bg); }
 nav.tabs.stuck::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: calc(100% - 2px); height: calc(var(--navtop) + 3px); background: var(--bg); pointer-events: none; }
 nav.tabs::after { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); pointer-events: none; }
 nav.tabs.stuck::after { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35); }
@@ -720,6 +720,7 @@ nav.tabs .ts { display: none; }
 nav.tabs button.thome { display: none; }
 nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 0 7px; margin-right: 6px; color: var(--fg); font-weight: 650; }
 .thome img { width: 30px; height: 30px; border-radius: 8px; display: block; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) { nav.tabs button { min-height: 36px; } .thome img { width: 26px; height: 26px; } }   /* con il mouse basta meno; sui tablet restano 44px */
 @media (max-width: 899px) {
   nav.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   nav.tabs button { flex-direction: column; gap: 3px; padding: 3px 1px; font-size: var(--tbf, 12.5px); }
@@ -730,7 +731,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   nav.tabs.stuck button.thome { padding: 0; margin: 0; } nav.tabs .thome span { display: none; }   /* sul telefono solo il simbolo */
   nav.tabs.stuck:not(.many) { grid-template-columns: 46px; }
   nav.tabs.many { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  nav.tabs.many button { flex-direction: row; gap: 7px; min-height: 44px; font-size: var(--tbf, 14px); }
+  nav.tabs.many button { flex-direction: row; gap: 7px; min-height: 40px; font-size: var(--tbf, 14px); }   /* due file: pulsanti larghi, 40px bastano al dito */
   nav.tabs.many .i { width: 18px; height: 18px; }
   nav.tabs.many.stuck { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); }
   nav.tabs.many.stuck .thome { grid-row: span 2; }
