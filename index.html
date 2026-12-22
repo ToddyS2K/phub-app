@@ -417,7 +417,7 @@ img.l-broken { opacity: .35; }
 .l-jopen .m { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-jopen .l-chev { margin-left: auto; color: var(--muted); }
 .l-jfrom { font-weight: 600; color: var(--fg); white-space: nowrap; }
-@media (min-width: 900px) { .l-jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; } .l-jlist .l-tfrom, .l-jlist .l-jcountry { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .l-jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; } .l-jlist .l-tfrom, .l-jlist .l-jcountry { grid-column: 1 / -1; } .l-jcountry + .l-jrow + .l-jrow { border-top: 0; } }
 .l-jcountry { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .l-jcountry .m { margin-left: auto; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .l-jcountry img { width: 24px; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
@@ -425,6 +425,7 @@ img.l-broken { opacity: .35; }
 .l-jcountry + .l-jrow { border-top: 0; }
 .l-jn { flex: none; width: 34px; min-height: 48px; display: flex; align-items: center; }
 .l-jrow .l-jopen { padding: 7px 0; } .l-jrow .l-jopen .t { font-size: 14px; font-weight: 600; }
+.l-jsee .i { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
 .l-jrow .l-tn { width: 22px; height: 22px; } .l-jrow.cur .l-tn { background: var(--accent); color: #fff; }
 .l-now { padding: 0; overflow: hidden; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .l-nowh { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; text-align: left; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
@@ -440,7 +441,9 @@ img.l-broken { opacity: .35; }
 .l-seg.l-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .l-seg button .i { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
 .l-home { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.l-home .l-btn { width: auto; margin: 0; padding-left: 14px; padding-right: 14px; }
+.l-home .l-btn { width: auto; margin: 0; padding: 0 12px; font-size: 13px; gap: 5px; } .l-home .l-btn .i { width: 14px; height: 14px; }
+.l-home .l-in { height: 34px; padding: 0 10px; }
+.l-jstart { display: flex; flex-direction: column; gap: 8px; }
 .l-camps { display: flex; flex-direction: column; gap: 9px; }
 .l-camps .shead { margin: 0; }
 .l-csearch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
@@ -2152,7 +2155,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">' + lStartMeta(sb) + "</span></span></div>";
     var curC = null;
     groups.forEach(function (g, i) {   // una riga per luogo (22/12/2026): le tappe si vedono nella tappa di adesso e nella scheda
-      var p = g.p, ts = tStops(p), np = tCount(ts, "park"), nk = tCount(ts, "camp");
+      var p = g.p, ts = tStops(p), np = tCount(ts, "park"), nk = tCount(ts, "camp"), ns = ts.filter(function (t) { return t.k === "see"; }).map(function (t) { return t.n; });
       if ((p.paese || "") !== curC) {   // intestazione del paese con la bandiera
         curC = p.paese || ""; var nc = groups.filter(function (x) { return (x.p.paese || "") === curC; }).length;
         var cc = (p.cc || lCC(curC)).toLowerCase();
@@ -2161,7 +2164,8 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       h += '<div class="l-jrow' + (i ? "" : " cur") + '"><button type="button" class="l-jn" data-lpin="' + esc(p.id) + '" title="Vai qui adesso" aria-label="Fai di ' + esc(p.nome) + ' la tappa di adesso"' + (i ? "" : " disabled") + '><span class="l-tn num">' + (i + 1) + "</span></button>" +
         '<button type="button" class="l-jopen" data-lplace="' + esc(p.id) + '"><span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' +
         [prev ? '<b class="l-jfrom num" title="Distanza dalla tappa precedente">' + tKm(prev, g.stops[0]) + "</b>" : "", np ? np + (np === 1 ? " parcheggio" : " parcheggi") : "",
-          nk ? "campeggio" : "", np && nk ? "" : "scegli " + [np ? "" : "parcheggio", nk ? "" : "campeggio"].filter(Boolean).join(" e ")].filter(Boolean).join(" · ") + '</span></span><span class="l-chev">' + ico("chev") + "</span></button></div>";
+          nk ? "campeggio" : "", np && nk ? "" : "scegli " + [np ? "" : "parcheggio", nk ? "" : "campeggio"].filter(Boolean).join(" e ")].filter(Boolean).join(" · ") + "</span>" +
+        (ns.length ? '<span class="m l-jsee">' + ico("landmark") + esc(ns.join(", ")) + "</span>" : "") + '</span><span class="l-chev">' + ico("chev") + "</span></button></div>";
       prev = g.stops[g.stops.length - 1];
     });
     h += "</div>";
@@ -2182,18 +2186,19 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   // ---- la tappa di adesso (22/12/2026): il luogo in cui si va o si e', con i suoi parcheggi e il campeggio. L.tappa (id,
   // nell'elenco cifrato) la tiene ferma da quando si tocca "Vai" finche' non si tocca "Fatto"; prima e' la piu' comoda.
   function lNowCard(p, next, from) {
-    var ts = tStops(p), parks = ts.filter(function (t) { return t.k === "park"; }), camp = ts.filter(function (t) { return t.k === "camp"; })[0], ns = tCount(ts, "see");
+    var ts = tStops(p), parks = ts.filter(function (t) { return t.k === "park"; }), camp = ts.filter(function (t) { return t.k === "camp"; })[0], sees = ts.filter(function (t) { return t.k === "see"; });
     function row(k, t, m, x) {
       return '<div class="l-tstop"><span class="l-tdot k-' + k + '" aria-hidden="true">' + ico(TRIP_K[k][1]) + '</span><span class="l-sbody"><span class="t">' + esc(t) + '</span><span class="m">' + esc(m) + "</span></span>" + x + "</div>";
     }
-    function vai(t) {
-      return '<a class="l-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + t.lat + "%2C" + t.lng + '&amp;travelmode=driving" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>';
+    function vai(t, o) {
+      return '<a class="l-go' + (o ? " o" : "") + '" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + t.lat + "%2C" + t.lng + '&amp;travelmode=driving" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>';
     }
     function scegli(k, t) { return '<button type="button" class="l-go o" data-ltrip="' + esc(p.id) + '" data-lttab2="' + k + '" aria-label="Scegli ' + t + '">Scegli</button>'; }
-    var meta = [from ? tKm(from, lExpand(p)[0]) + (lRoadKm(from, lExpand(p)[0]) != null ? " su strada" : "") : p.citta || p.regione || "", ns ? ns + " da vedere" : ""].filter(Boolean).join(" · ");
+    var meta = [from ? tKm(from, lExpand(p)[0]) + (lRoadKm(from, lExpand(p)[0]) != null ? " su strada" : "") : p.citta || p.regione || ""].filter(Boolean).join(" · ");
     return '<div class="card l-now"><button type="button" class="l-nowh" data-lplace="' + esc(p.id) + '"><span class="l-sbody"><span class="k">Tappa di adesso</span><span class="t">' + esc(p.nome) + "</span>" +
       (meta ? '<span class="m">' + esc(meta) + "</span>" : "") + '</span><span class="l-chev">' + ico("chev") + '</span></button><div class="l-nowb">' +
       (parks.length ? parks.map(function (t) { return row("park", t.n, t.d || "sosta", vai(t)); }).join("") : row("park", "Parcheggio", "da scegliere", scegli("park", "il parcheggio"))) +
+      sees.map(function (t) { return row("see", t.n, t.d || "da vedere", vai(t, true)); }).join("") +   // i luoghi scelti, tra il parcheggio e la notte
       (camp ? row("camp", camp.n, camp.d || "notte", vai(camp)) : row("camp", "Campeggio", "da scegliere", scegli("camp", "il campeggio"))) +
       '<button type="button" class="l-btn ghost l-nowdone" data-ldone="' + esc(p.id) + '" data-lnextid="' + esc(next ? next.id : "") + '">' + ico("check") + "<span>" + (next ? "Fatto, prossima tappa: " + esc(next.nome) : "Fatto, viaggio finito") + "</span></button></div></div>";
   }
