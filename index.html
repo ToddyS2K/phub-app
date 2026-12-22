@@ -414,6 +414,19 @@ img.l-broken { opacity: .35; }
 .l-nowdone { width: 100%; min-height: 42px; margin-top: 6px; } .l-nowdone span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-jmiss { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
 .l-jmiss .l-nrow:first-of-type { border-top: 0; }
+.l-jmove { flex: none; width: 44px; min-height: 48px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.l-jdiff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 10px; border-radius: 9px; font-size: 13px; background: color-mix(in srgb, #E0A100 14%, transparent); }
+.l-jdiff > span { flex: 1 1 auto; } .l-jdiff .l-go { gap: 6px; background: var(--surface); }
+.l-jdiff.ok { padding: 0; background: none; color: var(--muted); font-size: 12.5px; gap: 6px; } .l-jdiff.ok .i { width: 14px; height: 14px; color: var(--up); }
+.l-jmiss .l-jrow { gap: 10px; border-top: 0; } .l-jmiss .l-lbl { margin: 0; }
+.l-tdot.k-skip { color: #B98900; } .l-tdot.k-done { color: var(--up); }
+.l-jfold { display: flex; align-items: center; gap: 6px; min-height: 36px; background: none; border: 0; padding: 0; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; } .l-jfold .i { width: 16px; height: 16px; }
+.l-nowact { display: flex; gap: 8px; margin-top: 6px; } .l-nowact .l-btn { min-height: 42px; margin-top: 0; justify-content: center; } .l-nowact .l-nowdone { flex: 1; width: auto; min-width: 0; }
+@media (max-width: 359px) { .l-nowact .l-btn { padding-left: 10px; padding-right: 10px; } .l-nowdone .i { display: none; } }
+.l-picks { display: flex; flex-direction: column; margin: 10px 0; max-height: 52vh; overflow-y: auto; }
+.l-pick { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 4px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--fg); text-align: left; font-size: 14px; cursor: pointer; }
+.l-pick:first-child { border-top: 0; } .l-pick .t { flex: 1; min-width: 0; } .l-pick .v { flex: none; font-size: 12.5px; color: var(--muted); } .l-pick.on { opacity: 1; cursor: default; } .l-pick.on .t { color: var(--accent); font-weight: 700; }
+.l-sbtns.one { grid-template-columns: 1fr; }
 .l-lbl { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
 .l-seg.l-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .l-seg button .i { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
@@ -563,9 +576,11 @@ img.l-broken { opacity: .35; }
 .l-btn[disabled] { opacity: .55; cursor: wait; }
 .l-btn .i { vertical-align: 0; }
 .l-mapw { position: relative; }
-.l-notes { margin-top: 10px; padding: 8px 0 2px 11px; border-left: 3px solid var(--accent); }
+.l-notes { --nota: 18%; margin-top: 10px; padding: 9px 12px 10px; border-radius: 8px; border-left: 3px solid #E3BC3A; background: color-mix(in srgb, #F5D34F var(--nota), var(--surface)); }   /* un foglietto giallo, tenue */
+:root[data-theme="dark"] .l-notes { --nota: 11%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .l-notes { --nota: 11%; } }
 .l-notes.solo { margin-top: 0; }
-.l-nhead { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.l-nhead { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, #B98900 70%, var(--fg)); margin-bottom: 3px; }
 .l-nhead .i { width: 13px; height: 13px; }
 /* titoli delle sezioni del luogo a fascia (21/12/2026): sfondo tenue, icona e conteggio nel colore del tema */
 .l-trip > .shead:first-child, .l-sights > .shead:first-child, .l-camps > .shead:first-child, .l-jour > .shead:first-child, .l-tord > .shead:first-child {
@@ -1145,7 +1160,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
           '<div class="sub">Kraken · ' + s.positions.length + (s.positions.length === 1 ? " crypto" : " crypto") + "</div>";
       } },
     { id: "luoghi", name: "Luoghi", view: "l-home",
-      tabs: [["l-home", "Paesi", "globe"], ["l-next", "Viaggio", "van", function () { return L ? lAll().filter(function (p) { return p.prossimo; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
+      tabs: [["l-home", "Paesi", "globe"], ["l-next", "Viaggio", "van", function () { return L ? lAll().filter(function (p) { return p.prossimo && !p.salta; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
       sub: function () { return "Archivio dei posti da visitare"; },
       foot: function () { return ""; },
       tile: function () {
@@ -1175,7 +1190,9 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   // logo del Personal HUB, "La persona connessa" (assets/branding/phub_icon.svg, da tools/make_icon.py): lo stesso disegno dell'icona della pagina
   function logoImg() { var l = document.querySelector('link[rel="icon"]'); return '<img src="' + (l ? l.href : "") + '" alt="">'; }
   var IC = {
+    dots: '<path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+    minus: '<path d="M5 12h14"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
@@ -2010,7 +2027,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     all.forEach(function (p) { paesi[p.paese || "—"] = 1; });
     var last = all.slice().sort(function (a, b) { return (b.creato || "").localeCompare(a.creato || ""); })[0];
     return { n: all.length, paesi: Object.keys(paesi).length, ok: all.filter(function (p) { return p.stato === "ok"; }).length, last: last,
-      next: all.filter(function (p) { return p.prossimo; }).length };
+      next: all.filter(function (p) { return p.prossimo && !p.salta; }).length };
   }
 
   async function lGet(op, extra) {
@@ -2137,29 +2154,34 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   // Fino a LEXACT luoghi il confronto e' completo; oltre, partenza dal piu' vicino e scambi finche' migliora. Finche'
   // la tabella non arriva, o se manca, valgono i km in linea d'aria. Si entra in un luogo dalla prima tappa e si
   // riparte dall'ultima. "from" e' la partenza, o il luogo della tappa di adesso; "paese" quello da finire prima.
-  var LTAB = {}, LORD = { k: "", v: null }, LEXACT = 11, LTAB_MAX = 90, OSRM_T = "https://router.project-osrm.org/table/v1/driving/";
+  var LPAIR = {}, LTAB_Q = {}, LORD = {}, LEXACT = 11, LTAB_MAX = 90, BORDER = 1e6, OSRM_T = "https://router.project-osrm.org/table/v1/driving/";   // BORDER: cambiare paese costa piu' di ogni strada
   function llKey(x) { return (+x.lng).toFixed(5) + "," + (+x.lat).toFixed(5); }
-  function lTable(pts) {   // tabella dei km tra i punti: { k: indice per coordinate, d: metri } oppure null
-    var idx = {}, qs = [];
-    pts.forEach(function (x) { var k = llKey(x); if (idx[k] == null) { idx[k] = qs.length; qs.push(k); } });
-    if (qs.length < 3 || qs.length > LTAB_MAX) return null;
-    var q = qs.join(";"), t = LTAB[q];
-    if (t) return t.d ? { k: idx, d: t.d } : null;
-    LTAB[q] = { d: null };
-    fetch(OSRM_T + q + "?annotations=distance").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (j && j.code === "Ok" && j.distances) { LTAB[q].d = j.distances; if (state.view === "l-next") render(); }
-    }).catch(function () { setTimeout(function () { delete LTAB[q]; }, 15000); });   // senza rete: si riprova piu' tardi
-    return null;
+  function lTable(pts) {   // chiede km e minuti che mancano tra i punti; true quando ci sono tutti
+    var seen = {}, qs = [], miss = false;
+    pts.forEach(function (x) { var k = llKey(x); if (!seen[k]) { seen[k] = 1; qs.push(k); } });
+    qs.forEach(function (a) { qs.forEach(function (b) { if (a !== b && LPAIR[a + ">" + b] === undefined) miss = true; }); });
+    if (!miss) return true;
+    var q = qs.join(";"); if (qs.length > LTAB_MAX || LTAB_Q[q]) return false;
+    LTAB_Q[q] = 1;
+    fetch(OSRM_T + q + "?annotations=distance,duration").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (j) {
+      if (!j || j.code !== "Ok" || !j.distances) return;
+      qs.forEach(function (a, x) { qs.forEach(function (b, y) { var d = j.distances[x][y], t = j.durations && j.durations[x][y]; LPAIR[a + ">" + b] = d == null ? null : { km: d / 1000, min: t == null ? null : t / 60 }; }); });
+      if (state.view === "l-next") render();
+    }).catch(function () { setTimeout(function () { delete LTAB_Q[q]; }, 15000); });   // senza rete: si riprova piu' tardi
+    return false;
   }
-  function lRouteOrder(ps, from, paese) {
+  function lPair(a, b) {   // un tratto: su strada se noto, altrimenti una stima dalla linea d'aria, senza minuti
+    var ka = llKey(a), kb = llKey(b); if (ka === kb) return { km: 0, min: 0, ok: true };
+    var v = LPAIR[ka + ">" + kb]; return v ? { km: v.km, min: v.min, ok: v.min != null } : { km: lKm(a, b) * 1.3, min: 0, ok: false };
+  }
+  function lRouteOrder(ps, from, paese, tab) {
     var n = ps.length; if (n < 2) return ps.slice();
     var inn = [], out = [], i, j, m;
     ps.forEach(function (p) { var e = lExpand(p); inn.push(e[0]); out.push(e[e.length - 1]); });
-    var start = from && from.lat != null ? from : null, tab = lTable((start ? [start] : []).concat(inn, out));
+    var start = from && from.lat != null ? from : null;
     var memo = (tab ? "s" : "a") + (start ? llKey(start) : "") + "|" + (paese || "") + "|" + ps.map(function (p, x) { return p.id + (p.paese || "") + llKey(inn[x]) + llKey(out[x]); }).join("|");
-    if (LORD.k === memo) return LORD.v.map(function (x) { return ps[x]; });
-    var BORDER = 1e6;   // cambiare paese costa piu' di ogni strada: ogni paese si finisce prima di passare al successivo
-    function km(a, b) { var v = tab ? tab.d[tab.k[llKey(a)]][tab.k[llKey(b)]] : null; return v != null ? v / 1000 : lKm(a, b) * 1.3; }
+    if (LORD[memo]) return LORD[memo].map(function (x) { return ps[x]; });
+    function km(a, b) { return lPair(a, b).km; }
     var D = ps.map(function (p, a) { return ps.map(function (q, b) { return a === b ? 0 : km(out[a], inn[b]) + ((p.paese || "") !== (q.paese || "") ? BORDER : 0); }); });
     var S = ps.map(function (p, a) { return start ? km(start, inn[a]) + (paese != null && (p.paese || "") !== paese ? BORDER : 0) : a ? 1e9 : 0; });   // senza partenza: dal primo aggiunto
     function len(o) { var t = S[o[0]]; for (var x = 1; x < o.length; x++) t += D[o[x - 1]][o[x]]; return t; }
@@ -2189,8 +2211,70 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
         ].forEach(function (o) { var l = len(o); if (l < L0 - 0.01) { best = o; L0 = l; again = true; } });
       }
     }
-    LORD = { k: memo, v: best };
+    if (Object.keys(LORD).length > 20) LORD = {};
+    LORD[memo] = best;
     return best.map(function (x) { return ps[x]; });
+  }
+  // ---- tappe come blocchi indipendenti (22/12/2026): ogni luogo del viaggio e' "da fare" (prossimo), "saltata" (prossimo +
+  // salta) o "fatta" (fatto). L'ordine piu' corto e' la proposta iniziale; dalla prima scelta l'ordine resta quello in
+  // L.ordine e cambia solo se lo cambia l'utente. Accanto, la differenza dal percorso piu' corto da dove si e' adesso.
+  var LPLAN = null, LDONE_DAYS = 45, LNEAR_KM = 25;
+  function lOut(cur, id) {   // il luogo esce dal viaggio
+    var p = cur.luoghi[id]; if (p) { delete p.prossimo; delete p.salta; }
+    if (cur.tappa === id) delete cur.tappa;
+    if (cur.ordine) { cur.ordine = cur.ordine.filter(function (x) { return x !== id; }); if (!cur.ordine.length) delete cur.ordine; }
+  }
+  function lHasLL(p) { return p.lat != null && p.lng != null; }
+  function lEnds(p) { var e = lExpand(p); return [e[0], e[e.length - 1]]; }   // si entra dalla prima tappa e si riparte dall'ultima
+  function lDoneList() {
+    return lAll().filter(function (p) { return p.fatto && !p.prossimo && Date.now() - Date.parse(p.fatto.t) < LDONE_DAYS * 864e5; }).sort(function (a, b) { return a.fatto.t < b.fatto.t ? -1 : 1; });
+  }
+  function lFrom() {   // da dove si riparte: la posizione del telefono, poi l'ultima tappa fatta, poi casa
+    var s = lStartLL(); if (s && lStart() === "pos") return { ll: s, k: "pos" };
+    var d = lDoneList().filter(lHasLL).pop(); if (d) return { ll: lEnds(d)[1], k: "done", n: d.nome };
+    return s ? { ll: s, k: "casa" } : null;
+  }
+  function lLen(ord, from) {   // km e minuti di guida tra le tappe in quest'ordine
+    var t = { km: 0, min: 0, ok: true }, prev = from;
+    ord.forEach(function (p) { var e = lEnds(p); if (prev) { var x = lPair(prev, e[0]); t.km += x.km; t.min += x.min; t.ok = t.ok && x.ok; } prev = e[1]; });
+    return t;
+  }
+  function lDiff(a, b) { return { km: a.km - b.km, min: a.min - b.min, ok: a.ok && b.ok }; }
+  function lSlot(ord, p, from, lock) {   // il posto piu' comodo per una tappa in piu', senza toccare le altre
+    var best = ord.length, low = Infinity;
+    for (var i = lock && ord.length ? 1 : 0; i <= ord.length; i++) {
+      var o = ord.slice(); o.splice(i, 0, p);
+      var c = lLen(o, from).km; for (var x = 1; x < o.length; x++) if ((o[x].paese || "") !== (o[x - 1].paese || "")) c += BORDER;
+      if (c < low - 0.01) { low = c; best = i; }
+    }
+    return best;
+  }
+  function lPlan(ps, skip) {
+    var f = lFrom(), from = f && f.ll, pts = from ? [from] : [];
+    ps.concat(skip).forEach(function (p) { pts = pts.concat(lEnds(p)); });
+    var tab = lTable(pts), tap = ps.filter(function (p) { return p.id === L.tappa; })[0], ord = null, opt;
+    function rest(a) { return [a].concat(lRouteOrder(ps.filter(function (p) { return p !== a; }), lEnds(a)[1], a.paese || "", tab)); }
+    var saved = (L.ordine || []).map(function (id) { return ps.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
+    if (saved.length > 1 || (saved.length && tap)) {
+      ord = tap ? [tap].concat(saved.filter(function (p) { return p !== tap; })) : saved;
+      ps.forEach(function (p) { if (ord.indexOf(p) < 0) ord.splice(lSlot(ord, p, from, !!tap), 0, p); });   // aggiunte dopo: nel punto piu' comodo
+    }
+    // la tappa di adesso resta la prima anche nel confronto, se ci si e' vicini o se la posizione non si conosce
+    var fix = tap && (f && f.k === "pos" ? lExpand(tap).some(function (x) { return lKm(from, x) < LNEAR_KM; }) : true);
+    if (!ps.length) opt = [];
+    else if (fix) opt = rest(tap);
+    else if (!from && ord) opt = rest(ord[0]);
+    else opt = lRouteOrder(ps, from, null, tab);
+    if (!ord) ord = tap ? rest(tap) : opt;
+    LPLAN = { ord: ord, opt: opt, from: from, f: f, tap: tap, len: lLen(ord, from) };
+    LPLAN.diff = lDiff(LPLAN.len, lLen(opt, from));
+    return LPLAN;
+  }
+  function fmtMin(m) { m = Math.round(m); return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : ""); }
+  function fmtDiff(d) {   // "+38 km · +35 min"
+    function sg(v, t) { return (v < 0 ? "\u2212" : "+") + t; }
+    if (Math.abs(d.km) < 0.5) return "stessi km";
+    return (d.ok ? "" : "circa ") + sg(d.km, fmtKm(Math.abs(d.km))) + (d.ok && Math.abs(d.min) >= 1 ? " · " + sg(d.min, fmtMin(Math.abs(d.min))) : "");
   }
   function lRouteUrl(origin, ps) {
     var ll = function (p) { return p.lat + "," + p.lng; }, q = ["api=1"];
@@ -2203,43 +2287,46 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   // ---- Prossimi (21/12/2026, richiesta di Marco): un solo riquadro "Il viaggio". Per ogni luogo, in ordine di
   // vicinanza, l'intestazione (foto, nome, stellina) e subito sotto le sue tappe numerate come in Google Maps;
   // tra un luogo e l'altro la distanza. In fondo il pulsante per aprire tutto in Google Maps.
-  function lRoute(ps) {
-    var pts = ps.filter(function (p) { return p.lat != null && p.lng != null; }), miss = ps.filter(function (p) { return p.lat == null || p.lng == null; });
-    var sll = lStartLL(), sb = lStartBlock();
-    // la tappa di adesso, una volta partiti, resta la prima anche se ci si sposta; le altre si ordinano da li'
-    var pin = pts.filter(function (p) { return p.id === L.tappa; })[0], ord;
-    if (pin) { var pe = lExpand(pin); ord = [pin].concat(lRouteOrder(pts.filter(function (p) { return p !== pin; }), pe[pe.length - 1], pin.paese || "")); }
-    else ord = lRouteOrder(pts, sll);
+  function lRoute(ps, skip) {
+    var pts = ps.filter(lHasLL), miss = ps.filter(function (p) { return !lHasLL(p); }), done = lDoneList();
+    var plan = lPlan(pts, skip.filter(lHasLL)), ord = plan.ord, f = plan.f, sll = plan.from, sb = lStartBlock(), pin = plan.tap;
+    sb.da = !f ? "" : f.k === "done" ? " da " + f.n : f.k === "casa" ? " da casa" : " da qui";
+    if (f && f.k === "done" && sb.start === "casa") sb.origin = f.ll.lat + "," + f.ll.lng;   // partiti: si riparte dall'ultima tappa fatta
     var groups = ord.map(function (p) { return { p: p, stops: lExpand(p) }; });
     var all = [].concat.apply([], groups.map(function (g) { return g.stops; }));
-    var chain = (sll ? [sll] : []).concat(all), road = lRoad(chain), tot = 0;
-    for (var ci = 1; ci < chain.length; ci++) { var rk = lRoadKm(chain[ci - 1], chain[ci]); tot += rk != null ? rk : lKm(chain[ci - 1], chain[ci]); }
-    var h = ord.length ? lNowCard(ord[0], ord[1], sll, sb) : "";
+    var chain = (sll ? [sll] : []).concat(all), road = lRoad(chain), tot = 0, mins = 0;
+    for (var ci = 1; ci < chain.length; ci++) { var rk = lRoadKm(chain[ci - 1], chain[ci]), rm = LROADM[rKey(chain[ci - 1], chain[ci])]; tot += rk != null ? rk : lKm(chain[ci - 1], chain[ci]); if (rm == null) mins = NaN; else mins += rm; }
+    var h = ord.length ? lNowCard(ord[0], ord[1], sll, sb, skip.length + miss.length) : "";
     h += '<div class="card l-jour">' + head("route", "Il viaggio", null) +
-      '<div class="l-jsum">' + ps.length + (ps.length === 1 ? " luogo" : " luoghi") +
-        (chain.length > 1 ?  ' · <b class="num">' + fmtKm(tot) + "</b> " + (road ? "su strada" : "in linea d'aria") : "") + "</div>" +
+      '<div class="l-jsum">' + ps.length + " da fare" + (skip.length ? " · " + skip.length + (skip.length === 1 ? " saltata" : " saltate") : "") + (done.length ? " · " + done.length + (done.length === 1 ? " fatta" : " fatte") : "") +
+        (chain.length > 1 ? ' · <b class="num">' + fmtKm(tot) + "</b>" + (road ? mins ? ' · <b class="num">' + fmtMin(mins) + "</b> di guida" : " su strada" : " in linea d'aria") : "") + "</div>" + lDiffRow(plan) +
       '<div class="l-jstart">' + sb.h + "</div>";
     var prev = sll;   // anche il primo luogo mostra la distanza dalla partenza, se nota
     if (!sll && !sb.editHome && !pin) h += '<div class="sub l-jnote">' + (sb.start === "casa" ? (LHOME_BUSY || LHOME_TRIED !== L.casa ? "Cerco la posizione di casa…" : "Posizione di casa non trovata: ordine dal primo luogo aggiunto.")
       : LPOS_BUSY ? "Cerco la tua posizione…" : "Senza la tua posizione l'ordine parte dal primo luogo aggiunto.") + "</div>";
-    h += '<div class="l-jlist"><div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(sb.start === "casa" ? "home" : "pin") + "</span>" +
-      '<span class="l-sbody"><span class="t">' + (sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">' + lStartMeta(sb) + "</span></span></div>";
+    var fd = f && f.k === "done";
+    if (ord.length) h += '<div class="l-jlist"><div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(fd ? "check" : sb.start === "casa" ? "home" : "pin") + "</span>" +
+      '<span class="l-sbody"><span class="t">' + (fd ? esc(f.n) : sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">' + (fd ? "ultima tappa fatta" + (sb.start === "casa" ? "" : " · " + lStartMeta(sb)) : lStartMeta(sb)) + "</span></span></div>";
     var curC = null;
     groups.forEach(function (g, i) {   // una riga per luogo (22/12/2026): le tappe si vedono nella tappa di adesso e nella scheda
       var p = g.p, ts = tStops(p), np = tCount(ts, "park"), nk = tCount(ts, "camp"), ns = ts.filter(function (t) { return t.k === "see"; }).map(function (t) { return t.n; });
       if ((p.paese || "") !== curC) {   // intestazione del paese con la bandiera
-        curC = p.paese || ""; var nc = groups.filter(function (x) { return (x.p.paese || "") === curC; }).length;
+        curC = p.paese || ""; var nc = 0; while (groups[i + nc] && (groups[i + nc].p.paese || "") === curC) nc++;
         var cc = (p.cc || lCC(curC)).toLowerCase();
         h += '<div class="l-jcountry">' + (/^[a-z]{2}$/.test(cc) ? '<img src="https://flagcdn.com/w40/' + cc + '.png" srcset="https://flagcdn.com/w80/' + cc + '.png 2x" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") + '<span class="t">' + esc(curC || "Senza paese") + '</span><span class="m">' + nc + (nc === 1 ? " luogo" : " luoghi") + "</span></div>";
       }
       h += '<div class="l-jrow' + (i ? "" : " cur") + '"><button type="button" class="l-jn" data-lpin="' + esc(p.id) + '" title="Vai qui adesso" aria-label="Fai di ' + esc(p.nome) + ' la tappa di adesso"' + (i ? "" : " disabled") + '><span class="l-tn num">' + (i + 1) + "</span></button>" +
         '<button type="button" class="l-jopen" data-lplace="' + esc(p.id) + '"><span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' +
-        [prev ? '<b class="l-jfrom num" title="Distanza dalla tappa precedente">' + tKm(prev, g.stops[0]) + "</b>" : "", np ? np + (np === 1 ? " parcheggio" : " parcheggi") : "",
+        [prev ? '<b class="l-jfrom num" title="Distanza dalla tappa precedente">' + tKm(prev, g.stops[0]) + (LROADM[rKey(prev, g.stops[0])] >= 1 ? ", " + fmtMin(LROADM[rKey(prev, g.stops[0])]) : "") + "</b>" : "", np ? np + (np === 1 ? " parcheggio" : " parcheggi") : "",
           nk ? "campeggio" : "", np && nk ? "" : "scegli " + [np ? "" : "parcheggio", nk ? "" : "campeggio"].filter(Boolean).join(" e ")].filter(Boolean).join(" · ") + "</span>" +
-        (ns.length ? '<span class="m l-jsee">' + ico("landmark") + esc(ns.join(", ")) + "</span>" : "") + '</span><span class="l-chev">' + ico("chev") + "</span></button></div>";
+        (ns.length ? '<span class="m l-jsee">' + ico("landmark") + esc(ns.join(", ")) + "</span>" : "") + '</span></button><button type="button" class="l-jmove" data-lmove="' + esc(p.id) + '" title="Sposta o salta" aria-label="Sposta o salta ' + esc(p.nome) + '">' + ico("dots") + "</button></div>";
       prev = g.stops[g.stops.length - 1];
     });
-    h += "</div>";
+    if (ord.length) h += "</div>";
+    if (skip.length) h += '<div class="l-jmiss"><div class="l-lbl">Saltate</div>' + skip.map(function (p) {
+      var o = ord.slice(); if (lHasLL(p)) o.splice(lSlot(ord, p, sll, !!pin), 0, p);
+      return lSideRow(p, "k-skip", "clock", lHasLL(p) && ord.length ? "recuperarla ora: " + fmtDiff(lDiff(lLen(o, sll), plan.len)) : [p.citta, p.regione].filter(Boolean).join(" · "), "data-lback", "Recupera");
+    }).join("") + "</div>";
     if (miss.length) h += '<div class="l-jmiss"><div class="l-lbl">Senza posizione</div>' + miss.map(lNextRow).join("") +
       '<div class="sub">Aggiungi il link di Google Maps nella scheda per inserirli nel percorso.</div></div>';
     if (all.length && !sb.editHome) {
@@ -2252,11 +2339,23 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
           (parts.length === 1 ? "Tutto il viaggio in Google Maps" : "Viaggio, parte " + (k + 1) + " · tappe " + a + "–" + b) + "</a>";
       }).join("") + "</div>";
     }
+    if (done.length) h += '<div class="l-jmiss"><button type="button" class="l-jfold" data-lfold aria-expanded="' + !!state.lfatte + '">' + ico(state.lfatte ? "up" : "down") + "Fatte (" + done.length + ")</button>" +
+      (state.lfatte ? done.map(function (p) { return lSideRow(p, "k-done", "check", [p.citta, p.regione].filter(Boolean).join(" · "), "data-lredo", "Rimetti"); }).join("") : "") + "</div>";
     return h + "</div>";
+  }
+  function lDiffRow(plan) {   // quanto costa l'ordine scelto rispetto al piu' corto, e il pulsante per tornarci
+    var d = plan.diff; if (plan.ord.length < 2) return "";
+    if (d.km >= 0.5) return '<div class="l-jdiff" role="status"><span><b class="num">' + fmtDiff(d) + "</b> rispetto al percorso pi\u00f9 corto</span>" +
+      '<button type="button" class="l-go o" data-lreopt>' + ico("route") + "Riottimizza le tappe rimanenti</button></div>";
+    return '<div class="l-jdiff ok">' + ico("check") + "<span>" + (d.km <= -0.5 ? "<b class=\"num\">" + fmtDiff(d) + "</b> rispetto alla proposta, che finisce un paese alla volta" : "\u00c8 il percorso pi\u00f9 corto" + (d.ok ? "" : " (km stimati)")) + "</span></div>";
+  }
+  function lSideRow(p, cls, ic, meta, attr, label) {   // riga di una tappa saltata o fatta
+    return '<div class="l-jrow"><span class="l-tdot ' + cls + '" aria-hidden="true">' + ico(ic) + '</span><button type="button" class="l-jopen" data-lplace="' + esc(p.id) + '"><span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' + esc(meta) + "</span></span></button>" +
+      '<button type="button" class="l-go o" ' + attr + '="' + esc(p.id) + '" aria-label="' + label + " " + esc(p.nome) + '">' + label + "</button></div>";
   }
   // ---- la tappa di adesso (22/12/2026): il luogo in cui si va o si e', con i suoi parcheggi e il campeggio. L.tappa (id,
   // nell'elenco cifrato) la tiene ferma da quando si tocca "Vai" finche' non si tocca "Completa e continua"; prima e' la piu' comoda.
-  function lNowCard(p, next, from, sb) {
+  function lNowCard(p, next, from, sb, more) {
     var ts = tStops(p), parks = ts.filter(function (t) { return t.k === "park"; }), camp = ts.filter(function (t) { return t.k === "camp"; })[0], sees = ts.filter(function (t) { return t.k === "see"; });
     function row(k, t, m, x) {
       return '<div class="l-tstop"><span class="l-tdot k-' + k + '" aria-hidden="true">' + ico(TRIP_K[k][1]) + '</span><span class="l-sbody"><span class="t">' + esc(t) + '</span><span class="m">' + esc(m) + "</span></span>" + x + "</div>";
@@ -2265,7 +2364,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       return '<a class="l-go o" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + t.lat + "%2C" + t.lng + '&amp;travelmode=driving" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>';
     }
     function scegli(k, t) { return '<button type="button" class="l-go o" data-ltrip="' + esc(p.id) + '" data-lttab2="' + k + '" aria-label="Scegli ' + t + '">Scegli</button>'; }
-    var meta = [from ? tKm(from, lExpand(p)[0]) + (lRoadKm(from, lExpand(p)[0]) != null ? " su strada" : "") + (sb.start === "casa" ? " da casa" : " da qui") : p.citta || p.regione || ""].filter(Boolean).join(" · ");
+    var meta = [from ? tKm(from, lExpand(p)[0]) + (lRoadKm(from, lExpand(p)[0]) != null ? " su strada" : "") + sb.da : p.citta || p.regione || ""].filter(Boolean).join(" · ");
     return '<div class="card l-now"><div class="l-nowh"><button type="button" class="l-nowo" data-lplace="' + esc(p.id) + '" title="Apri la scheda"><span class="l-sbody"><span class="k">Tappa di adesso</span><span class="t">' + esc(p.nome) + "</span>" +
       (meta ? '<span class="m">' + esc(meta) + "</span>" : "") + '</span><span class="l-chev">' + ico("chev") + "</span></button>" +
       // il tragitto dalla partenza alla tappa: al primo parcheggio scelto, altrimenti al luogo; senza partenza nota, dalla posizione del telefono
@@ -2274,7 +2373,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       (parks.length ? parks.map(function (t) { return row("park", t.n, t.d || "sosta", vai(t)); }).join("") : row("park", "Parcheggio", "da scegliere", scegli("park", "il parcheggio"))) +
       sees.map(function (t) { return row("see", t.n, t.d || "da vedere", vai(t)); }).join("") +   // i luoghi scelti, tra il parcheggio e la notte
       (camp ? row("camp", camp.n, camp.d || "notte", vai(camp)) : row("camp", "Campeggio", "da scegliere", scegli("camp", "il campeggio"))) +
-      '<button type="button" class="l-btn ghost l-nowdone" data-ldone="' + esc(p.id) + '" data-lnextid="' + esc(next ? next.id : "") + '" title="Segna ' + esc(p.nome) + " come visitato" + (next ? " e passa a " + esc(next.nome) : "") + '">' + ico("check") + "<span>" + (next ? "Completa e continua" : "Completa il viaggio") + "</span></button></div></div>";
+      '<div class="l-nowact"><button type="button" class="l-btn ghost" data-lskip="' + esc(p.id) + '" title="Salta per ora: resta tra le saltate">Salta</button><button type="button" class="l-btn ghost l-nowdone" data-ldone="' + esc(p.id) + '" data-lnextid="' + esc(next ? next.id : "") + '" title="Segna ' + esc(p.nome) + " come visitato" + (next ? " e passa a " + esc(next.nome) : "") + '">' + ico("check") + "<span>" + (next ? "Completa e continua" : more ? "Completa la tappa" : "Completa il viaggio") + "</span></button></div></div></div>";
   }
   var LQ = Promise.resolve();   // salvataggi della tappa uno dopo l'altro: "Annulla" non supera il salvataggio che corregge
   function lNowWrite(change) {
@@ -2282,24 +2381,67 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     LQ = LQ.then(function () { return lWriteIndex(change); }).then(function () { return true; }, function (e) { toast(e.message || String(e), true); return false; });
     return LQ;
   }
-  function lPin(id, say) {
-    if (!L.luoghi[id] || L.tappa === id) return;
-    lNowWrite(function (cur) { if (cur.luoghi[id]) cur.tappa = id; });
-    if (say) { toast("Tappa di adesso: " + L.luoghi[id].nome); window.scrollTo(0, 0); }
+  // ogni scelta ferma l'ordine mostrato e si puo' annullare; i valori si calcolano prima, cosi' la modifica si puo' riapplicare
+  function lTripAct(ids, change, text) {
+    var F = ["stato", "prossimo", "salta", "fatto"], was = { tappa: L.tappa, ordine: L.ordine && L.ordine.slice(), p: {} };
+    ids.forEach(function (id) { was.p[id] = {}; F.forEach(function (k) { was.p[id][k] = (L.luoghi[id] || {})[k]; }); });
+    function put(o, k, v) { if (v === undefined) delete o[k]; else o[k] = v; }
+    var back = function (cur) {
+      ids.forEach(function (id) { if (cur.luoghi[id]) F.forEach(function (k) { put(cur.luoghi[id], k, was.p[id][k]); }); });
+      put(cur, "tappa", was.tappa); put(cur, "ordine", was.ordine && was.ordine.slice());
+    };
+    lNowWrite(change).then(function (ok) { if (!ok) { back(L); render(); } });   // non salvato: si torna a com'era
+    if (text) undoToast(text, function () { lNowWrite(back); });
+  }
+  function lIds(without) { return (LPLAN ? LPLAN.ord : []).map(function (p) { return p.id; }).filter(function (x) { return x !== without; }); }
+  function lSetOrd(cur, ids, tappa) {
+    if (ids.length) cur.ordine = ids.slice(); else delete cur.ordine;
+    if (tappa) cur.tappa = tappa; else delete cur.tappa;
+  }
+  function lMoveTo(id, k, say) {   // k = 0: la tappa di adesso
+    var ids = lIds(id), t = L.tappa; ids.splice(k, 0, id);
+    if (k === 0) t = id; else if (t === id) t = ids[0];
+    lTripAct([], function (cur) { lSetOrd(cur, ids, t); }, say && (k ? L.luoghi[id].nome + ": ora \u00e8 la tappa " + (k + 1) : "Tappa di adesso: " + L.luoghi[id].nome));
+    if (say && !k) window.scrollTo(0, 0);
+  }
+  function lPin(id, say) { if (L.luoghi[id] && L.tappa !== id) lMoveTo(id, 0, say); }
+  function lSkip(id) {
+    var ids = lIds(id), now = new Date().toISOString(), t = L.tappa === id ? ids[0] : L.tappa;
+    lTripAct([id], function (cur) { if (cur.luoghi[id]) cur.luoghi[id].salta = now; lSetOrd(cur, ids, t); }, L.luoghi[id].nome + ": saltata, la ritrovi tra le saltate");
+  }
+  function lBack(id) {   // una saltata, o una fatta, torna da fare nel punto piu' comodo
+    var p = L.luoghi[id], ids = lIds(id), now = new Date().toISOString(), st = p.fatto ? p.fatto.s || "todo" : p.stato; p.id = id;
+    if (lHasLL(p)) ids.splice(lSlot(LPLAN.ord, p, LPLAN.from, !!LPLAN.tap), 0, id);
+    lTripAct([id], function (cur) { var q = cur.luoghi[id]; if (q) { delete q.salta; delete q.fatto; q.stato = st; q.prossimo = q.prossimo || now; } lSetOrd(cur, ids, L.tappa); },
+      p.nome + ": di nuovo da fare" + (lHasLL(p) ? ", tappa " + (ids.indexOf(id) + 1) : ""));
+  }
+  function lReopt() {
+    var ids = LPLAN.opt.map(function (p) { return p.id; }), d = LPLAN.diff, t = L.tappa ? ids[0] : null;
+    lTripAct([], function (cur) { lSetOrd(cur, ids, t); }, "Tappe riordinate: " + fmtDiff({ km: -d.km, min: -d.min, ok: d.ok }));
+  }
+  async function lMoveSheet(id) {   // tutte le posizioni possibili con la differenza dall'ordine di adesso, prima di scegliere
+    var p = L.luoghi[id], ord = LPLAN.ord, at = lIds().indexOf(id), rest = ord.filter(function (x) { return x.id !== id; }), me = ord[at]; if (!me) return;
+    var opts = rest.concat([null]).map(function (x, k) { var o = rest.slice(); o.splice(k, 0, me); return lDiff(lLen(o, LPLAN.from), LPLAN.len); });
+    var low = 0; opts.forEach(function (d, k) { if (d.km < opts[low].km - 0.5) low = k; });
+    function row(pick, t, d, on, tag) {
+      return '<button type="button" class="l-pick' + (on ? " on" : "") + '" data-pick="' + pick + '"' + (on ? " disabled" : "") + '><span class="t">' + esc(t) + (tag ? ' <span class="badge">' + tag + "</span>" : "") + '</span><span class="v num">' + d + "</span></button>";
+    }
+    var v = await lConfirm({ title: p.nome, sub: "Tappa " + (at + 1) + " di " + ord.length + " · dove la metto?", no: "Chiudi", body: '<div class="l-picks">' +
+      opts.map(function (d, k) { return row(k, k ? "Dopo " + rest[k - 1].nome : "Adesso, per prima", k === at ? "\u00e8 qui" : fmtDiff(d), k === at, k === low && opts[low].km < -0.5 ? "pi\u00f9 corta" : ""); }).join("") +
+      row("skip", "Salta per ora", rest.length ? fmtDiff(lDiff(lLen(rest, LPLAN.from), LPLAN.len)) : "", false, "") + "</div>" });
+    if (v === false) return;
+    if (v === "skip") lSkip(id); else lMoveTo(id, +v, true);
   }
   function lDone(id, next) {   // luogo visitato, avanti con il prossimo; "Annulla" rimette tutto com'era
     var p = L.luoghi[id]; if (!p) return;
-    var was = { stato: p.stato, prossimo: p.prossimo, tappa: L.tappa };
-    var back = function (cur) {
-      var q = cur.luoghi[id]; if (!q) return; q.stato = was.stato; if (was.prossimo) q.prossimo = was.prossimo;
-      if (was.tappa) cur.tappa = was.tappa; else delete cur.tappa;
-    };
-    lNowWrite(function (cur) {
-      var q = cur.luoghi[id]; if (q) { q.stato = "ok"; delete q.prossimo; q.aggiornato = new Date().toISOString(); }
-      if (next && cur.luoghi[next]) cur.tappa = next; else delete cur.tappa;
-    }).then(function (ok) { if (!ok) { back(L); render(); } });   // non salvato: si torna a com'era
+    var ids = lIds(id), f = { t: new Date().toISOString(), s: p.stato || "todo" };
+    var end = !lAll().some(function (x) { return x.prossimo && x.id !== id; }), old = end ? lAll().filter(function (x) { return x.fatto && x.id !== id; }).map(function (x) { return x.id; }) : [];
+    lTripAct([id].concat(old), function (cur) {
+      var q = cur.luoghi[id]; if (q) { q.stato = "ok"; delete q.prossimo; delete q.salta; q.fatto = f; q.aggiornato = f.t; }
+      lSetOrd(cur, ids, next && cur.luoghi[next] ? next : null);
+      if (end) old.concat([id]).forEach(function (x) { if (cur.luoghi[x]) delete cur.luoghi[x].fatto; });   // viaggio finito: niente resta in sospeso
+    }, p.nome + (end ? ": viaggio completato" : ": tappa completata"));
     window.scrollTo(0, 0);
-    undoToast(p.nome + ": tappa completata", function () { lNowWrite(back); });
   }
   // coordinate della partenza, per ordinare i Prossimi: casa (indirizzo convertito una volta con OpenStreetMap e salvato
   // cifrato nell'archivio) oppure la posizione del telefono (chiesta una volta, tenuta 10 minuti)
@@ -2377,11 +2519,11 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   }
   function lNext() {
     var st = lState(); if (st) return st;
-    var ps = lAll().filter(function (p) { return p.prossimo; }).sort(function (a, b) { return String(a.prossimo).localeCompare(String(b.prossimo)) || a.nome.localeCompare(b.nome); });
-    if (!ps.length) return '<div class="card meet">' + head("van", "Nessun luogo nel viaggio") +
+    var tutti = lAll().filter(function (p) { return p.prossimo; }).sort(function (a, b) { return String(a.prossimo).localeCompare(String(b.prossimo)) || a.nome.localeCompare(b.nome); });
+    if (!tutti.length) return '<div class="card meet">' + head("van", "Nessun luogo nel viaggio") +
       '<div class="sub">Apri la scheda di un luogo e tocca il camper accanto al nome: il posto entra nel viaggio. Toccalo di nuovo per toglierlo.</div>' +
       '<button type="button" class="l-btn ghost" data-goto="l-list">' + ico("list") + "Vai all'elenco</button></div>";
-    return lRoute(ps);
+    return lRoute(tutti.filter(function (p) { return !p.salta; }), tutti.filter(function (p) { return p.salta; }));
   }
   function lList() {
     var st = lState(); if (st) return st;
@@ -2493,18 +2635,21 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     } catch (e) { LSIGHT[id] = { err: e.message || String(e) }; }
     lRefresh(id);
   }
+  function lSameSight(x, t) { return t.k === "see" && (tKey(tFromSight(x)) === tKey(t) || x.t.toLowerCase() === String(t.n).toLowerCase()); }   // anche dal nome: le coordinate su Wikipedia possono cambiare
   function lSightCard(id, p) {
     var c = LSIGHT[id];
     if (!c) setTimeout(function () { lSights(id); }, 0);   // si cerca da solo all'apertura della scheda
-    var h = '<div class="card l-sights">' + head("landmark", "Da vedere nei dintorni", c && c.list && c.list.length ? c.list.length : null);
+    var free = c && c.list ? c.list.filter(function (x) { return !tStops(p).some(function (t) { return lSameSight(x, t); }); }) : [];   // quelli scelti stanno in "Il mio viaggio qui"
+    var h = '<div class="card l-sights">' + head("landmark", "Da vedere nei dintorni", free.length || null);
     if (!c || c.busy) return h + '<div class="l-load" role="status"><div class="l-bar"><span></span></div><div class="l-busy">Cerco cosa vedere entro 10 km…</div></div></div>';
     if (c.err) return h + '<div class="msg err">' + esc(c.err) + ' <button type="button" class="l-link" data-lsightretry>Riprova</button></div></div>';
     if (!c.list.length) return h + '<div class="sub">Nessun luogo d\'interesse su Wikipedia entro 10 km.</div></div>';
-    var n = c.list.length, shown = Math.min(c.shown, n), rest = n - shown;
-    h += '<div class="l-slist">' + c.list.slice(0, shown).map(function (x) {
+    if (!free.length) return h + '<div class="sub">Sono tutti nel tuo viaggio.</div></div>';
+    var n = free.length, shown = Math.min(c.shown, n), rest = n - shown;
+    h += '<div class="l-slist">' + free.slice(0, shown).map(function (x) {
       var go = "https://www.google.com/maps/search/" + encodeURIComponent(x.t.replace(/\s*\([^)]*\)$/, "")) + "/@" + x.lat + "," + x.lng + ",16z";
-      var on = tHas(p, tFromSight(x)), qi = c.list.indexOf(x);
-      var add = '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-lqsee="' + qi + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button>";
+      var qi = c.list.indexOf(x);
+      var add = '<button type="button" class="l-tadd sm" data-lqsee="' + qi + '" title="Aggiungi al viaggio" aria-label="Aggiungi ' + esc(x.t) + ' al viaggio">' + ico("plus") + "</button>";
       return '<div class="l-sight"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext>' +
         (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
         '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m"><b class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</b>" + (x.d ? " · " + esc(x.d) : "") + "</span></span></a>" +
@@ -2529,7 +2674,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   function tCount(list, k) { return list.filter(function (t) { return t.k === k; }).length; }
   // distanze su strada (21/12/2026): chieste a OSRM (OpenStreetMap, servizio pubblico senza chiave) per i tratti del
   // percorso, una volta per sequenza e solo in memoria; finche' non arrivano, o se non c'e' strada, resta la linea d'aria
-  var LROAD = {}, LROAD_Q = {}, OSRM = "https://router.project-osrm.org/route/v1/driving/";
+  var LROAD = {}, LROADM = {}, LROAD_Q = {}, OSRM = "https://router.project-osrm.org/route/v1/driving/";
   function rKey(a, b) { return (+a.lat).toFixed(5) + "," + (+a.lng).toFixed(5) + ">" + (+b.lat).toFixed(5) + "," + (+b.lng).toFixed(5); }
   function lRoadKm(a, b) { var v = LROAD[rKey(a, b)]; return typeof v === "number" ? v : null; }
   function lRoad(chain) {   // ritorna true se tutti i tratti hanno gia' la distanza su strada
@@ -2542,7 +2687,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       if (LROAD_Q[q]) return; LROAD_Q[q] = 1;
       fetch(OSRM + q + "?overview=false").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var legs = j && j.code === "Ok" && j.routes && j.routes[0] ? j.routes[0].legs : null;
-        for (var k = 1; k < part.length; k++) LROAD[rKey(part[k - 1], part[k])] = legs && legs[k - 1] ? legs[k - 1].distance / 1000 : false;
+        for (var k = 1; k < part.length; k++) LROAD[rKey(part[k - 1], part[k])] = legs && legs[k - 1] ? legs[k - 1].distance / 1000 : false, LROADM[rKey(part[k - 1], part[k])] = legs && legs[k - 1] ? legs[k - 1].duration / 60 : null;
         if (/^l-(next|troute)$/.test(state.view)) render();
       }).catch(function () { delete LROAD_Q[q]; });
     })(chain.slice(c, c + 41));
@@ -2568,10 +2713,10 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (!ts.length) return [p];
     return tOrder(p, ts, p).map(function (t) { return t === p ? p : { nome: t.n, lat: t.lat, lng: t.lng, k: t.k }; });
   }
-  function tRow(t, p, extra, nr) {
+  function tRow(t, p, extra, nr, url) {
     var d = TRIP_K[t.k];
     return '<div class="l-tstop">' + (nr ? '<span class="l-tn num">' + nr + "</span>" : "") + '<span class="l-tdot k-' + t.k + '" aria-hidden="true">' + ico(d[1]) + "</span>" +
-      '<a class="l-sa" href="' + esc(tGo(t)) + '" target="_blank" rel="noopener" data-ext><span class="l-sbody"><span class="t">' + esc(t.n) + "</span>" +
+      '<a class="l-sa" href="' + esc(url || tGo(t)) + '" target="_blank" rel="noopener" data-ext><span class="l-sbody"><span class="t">' + esc(t.n) + "</span>" +
       '<span class="m">' + esc([t.d, p ? tKm(p, t) : ""].filter(Boolean).join(" · ")) + "</span></span></a>" +
       (extra || (t.k === "camp" ? '<span class="badge l-bnight">' + ico("moon") + "notte</span>" : t.k === "park" ? '<span class="badge l-bpark">sosta</span>' : "")) + "</div>";
   }
@@ -2582,9 +2727,9 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       '<button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '" data-lttab2="park">' + ico("park") + "Parcheggio per il camper</button></div>";
     h += '<div class="l-tkpi">' + [["see", "da vedere"], ["park", "parcheggi"], ["camp", "notte"]].map(function (x) {
       return '<span class="k-' + x[0] + '"><b class="num">' + tCount(ts, x[0]) + "</b>" + x[1] + "</span>"; }).join("") + "</div>";
-    h += '<div class="l-tlist">' + ts.map(function (t, i) {   // la "x" toglie la tappa subito (21/12/2026)
-      var badge = t.k === "camp" ? '<span class="badge l-bnight">' + ico("moon") + "notte</span>" : t.k === "park" ? '<span class="badge l-bpark">sosta</span>' : "";
-      return tRow(t, p, badge + '<button type="button" class="l-tdel" data-lqdel="' + i + '" title="Togli dal viaggio" aria-label="Togli ' + esc(t.n) + ' dal viaggio">' + ico("x") + "</button>");
+    h += '<div class="l-tlist">' + ts.map(function (t, i) {   // posizione e "-" come i pulsanti della lista sotto (22/12/2026): "-" toglie dal viaggio
+      return tRow(t, p, '<span class="l-sr"><a class="l-sgo" href="' + esc(tGo(t)) + '" target="_blank" rel="noopener" data-ext title="Vedi sulla mappa" aria-label="Vedi ' + esc(t.n) + ' in Google Maps">' + ico("pin") + "</a>" +
+        '<button type="button" class="l-tadd sm" data-lqdel="' + i + '" title="Togli dal viaggio" aria-label="Togli ' + esc(t.n) + ' dal viaggio">' + ico("minus") + "</button></span>", 0, t.u);
     }).join("") + "</div>";
     // le cose da vedere e i campeggi si aggiungono con "+" qui sotto; i parcheggi per il camper hanno la loro lista
     return h + '<div class="l-tbtns"><button type="button" class="l-btn" data-ltroute="' + esc(id) + '">' + ico("route") + "Percorso</button>" +
@@ -2616,7 +2761,8 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     var save = function (ms) { clearTimeout(tSaveT); tSaveT = setTimeout(function () { var q = L.luoghi[id]; if (q) lTripPersist(id, tStops(q).slice(), true); }, ms); };
     apply(list);
     if (added) { toast(t.k === "camp" ? "Notte al viaggio: " + t.n : "Aggiunto al viaggio: " + t.n); save(700); return; }   // piu' tocchi di fila, un solo salvataggio
-    undoToast("Tolto dal viaggio: " + t.n, function () { apply(before); save(700); });   // "Annulla" rimette la tappa al suo posto
+    var sg = LSIGHT[id], torna = sg && sg.list && sg.list.some(function (x) { return lSameSight(x, t); });
+    undoToast(torna ? t.n + ": di nuovo tra le cose da vedere" : "Tolto dal viaggio: " + t.n, function () { apply(before); save(700); });   // "Annulla" rimette la tappa al suo posto
     save(UNDO_MS + 200);   // il salvataggio parte quando il tempo per annullare e' finito
   }
   function tFromSight(x) { return { k: "see", n: x.t, lat: x.lat, lng: x.lng, d: (x.d || "").slice(0, 80), u: x.url }; }
@@ -3035,7 +3181,8 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
           regione: f.regione.trim(), citta: f.citta.trim(), stato: f.stato, periodo: f.periodo.trim(), note: f.note.trim(), foto: fotos,
           descrizione: f.descr.trim(), wiki: f.wiki, foto_info: info, creato: old.creato || now, aggiornato: now };
         if (old.tappe && old.tappe.length) cur.luoghi[id].tappe = old.tappe;   // le tappe del viaggio restano
-        if (f.prossimo && f.stato !== "ok") cur.luoghi[id].prossimo = old.prossimo || now;   // un posto visitato esce dai prossimi
+        if (f.prossimo && f.stato !== "ok") { cur.luoghi[id].prossimo = old.prossimo || now; if (old.prossimo && old.salta) cur.luoghi[id].salta = old.salta; }   // un posto visitato esce dal viaggio
+        else { lOut(cur, id); if (old.fatto && f.stato === "ok") cur.luoghi[id].fatto = old.fatto; }
       });
       f.orig.filter(function (x) { return fotos.indexOf(x) < 0 && x.indexOf("demo:") !== 0; }).forEach(function (x) {   // foto tolte: si cancellano
         lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
@@ -3081,7 +3228,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   async function lSetState(id, s) {
     var was = !!(L.luoghi[id] || {}).prossimo;
     try {
-      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (p) { p.stato = s; p.aggiornato = new Date().toISOString(); if (s === "ok") { delete p.prossimo; if (cur.tappa === id) delete cur.tappa; } } });
+      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (p) { p.stato = s; p.aggiornato = new Date().toISOString(); delete p.fatto; if (s === "ok") { if (was) p.fatto = { t: p.aggiornato, s: "todo" }; lOut(cur, id); } } });
       toast("Stato aggiornato: " + STATI[s][0].toLowerCase() + (s === "ok" && was ? " (tolto dal viaggio)" : ""));
     }
     catch (e) { toast(e.message || String(e), true); }
@@ -3090,7 +3237,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   async function lToggleNext(id) {
     var on = !(L.luoghi[id] || {}).prossimo;
     try {
-      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; if (on) p.prossimo = new Date().toISOString(); else { delete p.prossimo; if (cur.tappa === id) delete cur.tappa; } });
+      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; delete p.fatto; if (on) { p.prossimo = new Date().toISOString(); delete p.salta; } else lOut(cur, id); });
       toast(on ? "Aggiunto al viaggio" : "Tolto dal viaggio");
     } catch (e) { toast(e.message || String(e), true); }
     render();
@@ -3103,7 +3250,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       img: (p.foto || [])[0], warn: (lose.length ? "Si cancellano anche " + lose.join(", ").replace(/, ([^,]*)$/, " e $1") + ". " : "") + "Non si pu\u00f2 annullare.", ok: "Elimina" });
     if (!ok) return;
     try {
-      await lWriteIndex(function (cur) { delete cur.luoghi[id]; if (cur.tappa === id) delete cur.tappa; });
+      await lWriteIndex(function (cur) { lOut(cur, id); delete cur.luoghi[id]; });
       (p.foto || []).filter(function (x) { return x.indexOf("demo:") !== 0; }).forEach(function (x) {
         lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
       });
@@ -3117,16 +3264,16 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       w.innerHTML = '<div class="l-dim" data-no></div><div class="l-sheet" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="l-grab"></div>' +
         '<div class="l-shead">' + (o.img !== undefined ? lImg(o.img, true, "l-shth") : "") + '<div class="l-sbody"><div class="t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="m">' + esc(o.sub) + "</div>" : "") + "</div></div>" +
         (o.warn ? '<div class="l-swarn">' + ico("alert") + "<span>" + esc(o.warn) + "</span></div>" : "") +
-        '<div class="l-sbtns"><button type="button" class="l-btn ghost" data-no>' + esc(o.no || "Annulla") + '</button><button type="button" class="l-btn danger" data-yes>' + ico(o.icon || "trash") + esc(o.ok || "Conferma") + "</button></div></div>";
+        (o.body || "") + '<div class="l-sbtns' + (o.body ? " one" : "") + '"><button type="button" class="l-btn ghost" data-no>' + esc(o.no || "Annulla") + "</button>" + (o.body ? "" : '<button type="button" class="l-btn danger" data-yes>' + ico(o.icon || "trash") + esc(o.ok || "Conferma") + "</button>") + "</div></div>";
       var opener = document.activeElement;   // chiuso il riquadro, la tastiera torna dov'era
       function close(v) { document.removeEventListener("keydown", key); if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur(); w.classList.add("out"); setTimeout(function () { w.remove(); }, 200); done(v); }
       function key(e) {
         if (e.key === "Escape") { close(false); return; }
         if (e.key !== "Tab") return;   // Tab gira solo tra i pulsanti del riquadro
-        var bs = w.querySelectorAll("button"), i = [].indexOf.call(bs, document.activeElement);
+        var bs = w.querySelectorAll("button:not(:disabled)"), i = [].indexOf.call(bs, document.activeElement);
         e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus();
       }
-      w.addEventListener("click", function (e) { if (e.target.closest("[data-yes]")) close(true); else if (e.target.closest("[data-no]")) close(false); });
+      w.addEventListener("click", function (e) { var pk = e.target.closest("[data-pick]"); if (pk) close(pk.getAttribute("data-pick")); else if (e.target.closest("[data-yes]")) close(true); else if (e.target.closest("[data-no]")) close(false); });
       document.addEventListener("keydown", key);
       document.body.appendChild(w); lFillPhotos();
       setTimeout(function () { w.classList.add("in"); var b = w.querySelector("[data-no].l-btn"); if (b) b.focus(); }, 10);
@@ -3181,6 +3328,11 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     var ls = e.target.closest("[data-lstato]"); if (ls) { lSetState(state.conid, ls.getAttribute("data-lstato")); return; }
     var gp = e.target.closest("[data-lgo]"); if (gp) { var gid = gp.getAttribute("data-lgo"); setTimeout(function () { lPin(gid); }, 0); return; }   // il link si apre da solo
     var pn = e.target.closest("[data-lpin]"); if (pn) { lPin(pn.getAttribute("data-lpin"), true); return; }
+    var mv = e.target.closest("[data-lmove]"); if (mv) { lMoveSheet(mv.getAttribute("data-lmove")); return; }
+    var sk = e.target.closest("[data-lskip]"); if (sk) { lSkip(sk.getAttribute("data-lskip")); return; }
+    var bk = e.target.closest("[data-lback],[data-lredo]"); if (bk) { lBack(bk.getAttribute("data-lback") || bk.getAttribute("data-lredo")); return; }
+    if (e.target.closest("[data-lreopt]")) { lReopt(); return; }
+    if (e.target.closest("[data-lfold]")) { state.lfatte = !state.lfatte; render(); return; }
     var dn = e.target.closest("[data-ldone]"); if (dn) { lDone(dn.getAttribute("data-ldone"), dn.getAttribute("data-lnextid")); return; }
     var nx = e.target.closest("[data-lnext]"); if (nx) { lToggleNext(nx.getAttribute("data-lnext")); return; }
     var cp = e.target.closest("[data-lcamp]"); if (cp) { if (cp.disabled) return; lCamps(state.conid, +cp.getAttribute("data-lcamp")); return; }
