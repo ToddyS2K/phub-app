@@ -663,10 +663,10 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 
 /* ---------------------------------------------------------------- menu di sezione (22/12/2026)
    Una barra sola, come i riquadri della pagina, sempre fissata in alto (a schermo intero sotto la barra di Telegram:
-   ::before copre lo spazio sopra, ::after e' il fondo della barra). Voce attiva: fondo pieno, icona azzurra, nome in grassetto. */
+   ::before copre lo spazio sopra, ma solo a titolo scorso via: prima coprirebbe la riga con Hub; ::after e' il fondo della barra). Voce attiva: fondo pieno, icona azzurra, nome in grassetto. */
 nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
   position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 2px; padding: 8px 4px; margin: -4px 0; background: var(--bg); }
-nav.tabs::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--navtop); background: var(--bg); pointer-events: none; }
+nav.tabs.stuck::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: calc(100% - 2px); height: calc(var(--navtop) + 3px); background: var(--bg); pointer-events: none; }
 nav.tabs::after { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); pointer-events: none; }
 nav.tabs.stuck::after { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35); }
 nav.tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 4px 18px;
@@ -1053,6 +1053,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (t.classList.contains("stuck") !== on) { t.classList.toggle("stuck", on); fitHead(); }
   }
   window.addEventListener("scroll", stick, { passive: true });
+  if (inTg && tg.onEvent) ["safeAreaChanged", "contentSafeAreaChanged"].forEach(function (n) { try { tg.onEvent(n, stick); } catch (e) {} });   // a schermo intero i margini arrivano dopo
   // titolo e schede sempre interi su una riga: si riduce il carattere quanto basta (mai a capo, mai tagliati)
   function cut(el) { return el && el.offsetParent && el.scrollWidth > el.clientWidth; }
   function fitHead() {
