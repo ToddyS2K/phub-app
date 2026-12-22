@@ -182,7 +182,8 @@ button.tile:hover { border-color: var(--accent); }
 .hright { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 .hright .sub { font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
 .ts { display: none; }
-.chip.icon { padding: 6px 9px; display: inline-flex; align-items: center; color: var(--fg); }
+.chip.icon { position: relative; padding: 5px 9px; display: inline-flex; align-items: center; color: var(--fg); }
+.chip.icon::after { content: ""; position: absolute; inset: -8px -5px; }   /* area di tocco piu' grande del disegno */
 .chip.icon svg { width: 16px; height: 16px; display: block; }
 .masked { letter-spacing: 2px; color: var(--muted); }
 .masked-l { color: var(--muted); font-size: 14px; }
@@ -294,31 +295,19 @@ details.rules > summary .chev { margin-left: auto; transition: transform .15s; }
 details.rules[open] > summary .chev { transform: rotate(90deg); }
 details.rules ul { margin: 8px 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.5; }
 
-h1#title { display: flex; align-items: center; gap: 10px; }
-h1#title .logo { width: 34px; height: 34px; flex: none; display: block; border-radius: 9px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+/* riga del titolo (22/12/2026), compatta: [simbolo] Hub | [icona] Sezione, icone e caratteri della stessa misura ovunque.
+   L'area di tocco resta di 44px: i margini negativi la fanno uscire dalla riga senza alzarla */
+h1#title { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; min-width: 0; white-space: nowrap; font-size: var(--tf, 16px); font-weight: 600; letter-spacing: -.01em; line-height: 28px; }
+h1#title .logo, h1#title .tsec .ic { width: 26px; height: 26px; flex: none; border-radius: 7px; box-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+h1#title .logo { display: block; overflow: hidden; }
 h1#title .logo img { width: 100%; height: 100%; display: block; }
-h1#title { flex-wrap: nowrap; column-gap: 12px; min-width: 0; white-space: nowrap; }   /* mai a capo */
-/* sezioni: [logo] Personal HUB | [icona] Sezione, stessa misura e peso; Personal HUB riporta al menu iniziale */
-h1#title .brand { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: var(--tf, 19px); font-weight: 700; letter-spacing: -.01em;
-  color: var(--fg); background: none; border: 0; padding: 3px 8px 3px 3px; min-height: 44px; margin: -5px 0 -5px -3px; border-radius: 10px; cursor: pointer; }
-h1#title .brand:hover, h1#title .brand:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
-h1#title .tdiv { width: 1px; height: 26px; background: var(--line); flex: none; }
-h1#title .tsec { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font: inherit; color: var(--fg); background: none; border: 0;
-  padding: 3px 8px 3px 3px; min-height: 44px; margin: -5px 0; border-radius: 10px; cursor: pointer; }
-h1#title .tsec:hover, h1#title .tsec:focus-visible { background: var(--surface); outline: none; box-shadow: 0 0 0 1px var(--line); }
-h1#title .tsec .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 3px rgba(0, 0, 0, .25); }
-h1#title .tsec .ic svg { width: 17px; height: 17px; }
-h1#title .tname { font-size: var(--tf, 19px); font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-/* telefono: titolo piu' compatto, senza l'icona della sezione (il nome basta), sempre su una riga */
-@media (max-width: 519px) {
-  h1#title { column-gap: 9px; }
-  h1#title .brand, h1#title .tname { font-size: var(--tf, 18px); }
-  h1#title .brand { gap: 8px; }
-  h1#title .brand .logo { width: 30px; height: 30px; }
-  h1#title .tsec .ic { display: none; }
-  h1#title .tdiv { height: 22px; }
-}
+h1#title .tsec .ic { display: grid; place-items: center; color: #fff; }
+h1#title .tsec .ic svg { width: 16px; height: 16px; }
+h1#title .brand, h1#title .tsec { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; margin: -8px 0; padding: 0 4px 0 0; font: inherit; letter-spacing: inherit; color: var(--fg); border-radius: 9px; cursor: pointer; }
+h1#title .brand { flex: none; }
+@media (hover: hover) { h1#title .brand:hover, h1#title .tsec:hover { color: var(--accent); } }
+h1#title .tdiv { width: 1px; height: 18px; background: var(--line); flex: none; margin-right: 2px; }
+h1#title .tname { font-size: var(--tf, 16px); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* ---------------------------------------------------------------- Luoghi */
 .l-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -643,7 +632,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 @media (min-width: 900px) {
   .app { max-width: 1280px; gap: 14px; }
   h1 { font-size: 22px; }
-  h1#title .logo { width: 40px; height: 40px; }
+  h1#title { font-size: var(--tf, 17px); } h1#title .tname { font-size: var(--tf, 17px); }
 
   .home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
   .home .kpis { grid-column: 1 / -1; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
