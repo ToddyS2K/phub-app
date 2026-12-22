@@ -61,12 +61,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; bo
 [hidden] { display: none !important; }
 
 main:focus { outline: none; }
-/* menu di sezione: sempre fissato in alto, sotto la barra di Telegram a schermo intero (::before copre lo spazio sopra) */
-nav.tabs::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--navtop); background: var(--bg); pointer-events: none; }
-nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
-  position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 4px;
-  background: var(--bg); padding: 4px 0 8px; }
-nav.tabs button { flex: 1 0 auto; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; color: var(--muted); border: 1px solid transparent; white-space: nowrap; }
+
 .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .badge.todo { color: var(--c3); border-color: var(--c3); }
 .badge.late { color: var(--down); border-color: var(--down); }
@@ -78,9 +73,6 @@ nav.tabs button { flex: 1 0 auto; padding: 8px 10px; border-radius: 8px; font-si
 .com .r { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .prose { font-size: 14.5px; line-height: 1.55; white-space: pre-line; }
 a.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 500; }
-nav.tabs button.on { background: var(--surface); color: var(--fg); font-weight: 600; border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-nav.tabs button.on .i { color: var(--accent); opacity: 1; }
-nav.tabs button:focus-visible { outline-offset: -3px; }
 
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .kpi .lbl { font-size: 12px; color: var(--muted); }
@@ -200,22 +192,11 @@ button.tile:hover { border-color: var(--accent); }
 
 /* ---------------------------------------------------------------- icone e Condominio */
 .i { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; }
-nav.tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-nav.tabs .i { width: 15px; height: 15px; opacity: .85; }
-.tabn { display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 2px; border-radius: 999px; background: #E0A100; color: #1a1300; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
+
 /* telefono: tutte le sezioni visibili, a griglia (icona sopra, nome sotto), senza scorrere di lato */
 @media (max-width: 899px) {
   /* una sola fila, tante colonne quante le schede; nomi corti dove servono */
-  nav.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; overflow: visible; padding: 4px 0; margin: -4px 0; }
-  nav.tabs button { flex-direction: column; gap: 2px; padding: 4px 1px; min-height: 48px; font-size: var(--tbf, 12px); line-height: 1.2;
-    border-color: var(--line); background: transparent; min-width: 0; }
-  nav.tabs .tl { display: none; } nav.tabs .ts { display: inline; }
-  .tabn { min-width: 15px; line-height: 15px; font-size: 10px; padding: 0 4px; }
-  nav.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  nav.tabs .i { width: 17px; height: 17px; }
-  nav.tabs.many { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  nav.tabs.many button { flex-direction: row; justify-content: center; gap: 7px; padding: 4px 6px; min-height: 44px; font-size: var(--tbf, 14px); }
-  nav.tabs.many .i { width: 18px; height: 18px; flex: none; }
+
   .app { gap: 10px; }
 }
 .cic { --k: var(--c8); width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none;
@@ -663,8 +644,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
   .app { max-width: 1280px; gap: 14px; }
   h1 { font-size: 22px; }
   h1#title .logo { width: 40px; height: 40px; }
-  nav.tabs { display: flex; gap: 6px; padding-top: 6px; }
-  nav.tabs button { flex: 0 0 auto; padding: 8px 18px; min-height: 44px; font-size: 14.5px; }
+
   .home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
   .home .kpis { grid-column: 1 / -1; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
   .home .kpi.big { grid-column: auto; }
@@ -690,6 +670,43 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 @media (min-width: 1400px) {
   .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- menu di sezione (22/12/2026)
+   Una barra sola, come i riquadri della pagina, sempre fissata in alto (a schermo intero sotto la barra di Telegram:
+   ::before copre lo spazio sopra, ::after e' il fondo della barra). Voce attiva: fondo pieno, icona azzurra, nome in grassetto. */
+nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 2px; padding: 8px 4px; margin: -4px 0; background: var(--bg); }
+nav.tabs::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--navtop); background: var(--bg); pointer-events: none; }
+nav.tabs::after { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); pointer-events: none; }
+nav.tabs.stuck::after { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35); }
+nav.tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 4px 18px;
+  border-radius: 9px; color: var(--muted); font-size: var(--tbf, 14.5px); font-weight: 500; line-height: 1.2; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+nav.tabs .i { width: 18px; height: 18px; flex: none; vertical-align: 0; }
+nav.tabs button.on { background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--fg); font-weight: 650; }
+nav.tabs button.on .i { color: var(--accent); }
+nav.tabs button:active { background: var(--track); }
+@media (hover: hover) { nav.tabs button:not(.on):hover { background: var(--track); color: var(--fg); } }
+nav.tabs button:focus-visible { outline-offset: -2px; border-radius: 9px; }
+nav.tabs .ts { display: none; }
+.tabn { display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: #E0A100; color: #1a1300; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
+nav.tabs button.thome { display: none; }
+nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 0 7px; margin-right: 6px; color: var(--fg); font-weight: 650; }
+.thome img { width: 30px; height: 30px; border-radius: 8px; display: block; }
+@media (max-width: 899px) {
+  nav.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  nav.tabs button { flex-direction: column; gap: 3px; padding: 3px 1px; font-size: var(--tbf, 12.5px); }
+  nav.tabs button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  nav.tabs .i { width: 19px; height: 19px; }
+  nav.tabs .tl { display: none; } nav.tabs .ts { display: inline; }
+  nav.tabs .tabn { position: absolute; top: 3px; left: calc(50% + 12px); margin: 0; min-width: 16px; padding: 0 4px; font-size: 10.5px; line-height: 16px; }   /* il numero sta sull'icona: il nome resta intero */
+  nav.tabs.stuck button.thome { padding: 0; margin: 0; } nav.tabs .thome span { display: none; }   /* sul telefono solo il simbolo */
+  nav.tabs.stuck:not(.many) { grid-template-columns: 46px; }
+  nav.tabs.many { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  nav.tabs.many button { flex-direction: row; gap: 7px; min-height: 44px; font-size: var(--tbf, 14px); }
+  nav.tabs.many .i { width: 18px; height: 18px; }
+  nav.tabs.many.stuck { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); }
+  nav.tabs.many.stuck .thome { grid-row: span 2; }
 }
 </style>
 </head>
@@ -966,6 +983,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (D) { render(); viewFocus(); }
   });
   $("tabs").addEventListener("click", function (e) {
+    if (e.target.closest("[data-home]")) { leave(function () { go("hub"); }); return; }
     var b = e.target.closest("button[data-view]"); if (!b) return;
     var v = b.getAttribute("data-view");
     if (v === state.view) { window.scrollTo(0, 0); return; }   // gia' qui: si torna in cima, senza ridisegnare
@@ -1015,7 +1033,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     state.tab = tabOf(v);
     var act = document.activeElement, had = act && $("tabs").contains(act) ? act.getAttribute("data-view") : null;
     if (sv) $("tabs").setAttribute("aria-label", "Sezioni di " + sv.name);
-    if (sv) $("tabs").innerHTML = sv.tabs.map(function (t) { return '<button type="button" data-view="' + t[0] + '"' + (t[0] === state.tab ? ' class="on" aria-current="' + (t[0] === v ? "page" : "true") + '"' : "") + ">" + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
+    if (sv) $("tabs").innerHTML = '<button type="button" class="thome" data-home title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' + logoImg() + "<span>Hub</span></button>" + sv.tabs.map(function (t) { return '<button type="button" data-view="' + t[0] + '"' + (t[0] === state.tab ? ' class="on" aria-current="' + (t[0] === v ? "page" : "true") + '"' : "") + ">" + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
     if (had) { var bh = $("tabs").querySelector('[data-view="' + had + '"]'); if (bh) bh.focus({ preventScroll: true }); }   // ridisegnando non si perde il punto della tastiera
     $("tabs").classList.toggle("many", !!sv && sv.tabs.length > 4);   // sul telefono: 3 per riga, piu' grandi (21/12/2026)
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
@@ -1038,7 +1056,14 @@ textarea.l-in { resize: vertical; min-height: 70px; }
     if (/^l-/.test(v)) lFillPhotos();
     if (v === "k-hist") drawSeries("kchart", "ktip", Object.keys(K().snapshots || {}).sort().map(function (d) { return { d: d, v: K().snapshots[d].total, c: K().snapshots[d].cash }; }));
     fitHead();
+    stick();
   }
+  // quando il titolo (con "Hub") e' scorso via, nel menu fissato compare il simbolo del PHub per tornare al menu iniziale
+  function stick() {
+    var t = $("tabs"), on = !t.hidden && document.querySelector("header").getBoundingClientRect().bottom <= (parseFloat(getComputedStyle(t).top) || 0) + 4;
+    if (t.classList.contains("stuck") !== on) { t.classList.toggle("stuck", on); fitHead(); }
+  }
+  window.addEventListener("scroll", stick, { passive: true });
   // titolo e schede sempre interi su una riga: si riduce il carattere quanto basta (mai a capo, mai tagliati)
   function cut(el) { return el && el.offsetParent && el.scrollWidth > el.clientWidth; }
   function fitHead() {
@@ -1096,11 +1121,11 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       foot: function () { return "Aggiornato il " + updated((D.meta || {}).updated_portfolio || (D.meta || {}).updated); },
       tile: function () {
         var s = D.summary;
-        if (!SHOW_AMT) return maskTile(s.day_change != null, true, "Interactive Brokers · dati al " + dmy(s.date));
+        if (!SHOW_AMT) return maskTile(s.day_change != null, true, pfLate() ? "Dati fermi al " + dmy(s.date) : "Interactive Brokers · dati al " + dmy(s.date));
         return '<div class="big num">' + amt(money(s.total)) + "</div>" +
           (s.day_change != null ? '<div class="num ' + cls(s.day_change) + '">' + amt(smoney(s.day_change)) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") +
           '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + amt(smoney(s.pnl)) + " (" + pct(s.pnl_pct) + ")</div>" +
-          '<div class="sub">Interactive Brokers · dati al ' + dmy(s.date) + "</div>";
+          '<div class="sub">' + (pfLate() ? '<span style="color:var(--c3)">' + ico("alert") + " Dati fermi al " + dmy(s.date) + "</span>" : "Interactive Brokers · dati al " + dmy(s.date)) + "</div>";
       } },
     { id: "condominio", name: "Condominio", view: "c-todo",
       tabs: [["c-todo", "In evidenza", "star"], ["c-meet", "Assemblee", "users"], ["c-coms", "Comunicazioni", "mail"], ["c-cases", "Pratiche", "folder"],
@@ -1664,8 +1689,19 @@ textarea.l-in { resize: vertical; min-height: 70px; }
       '<text x="75" y="89" text-anchor="middle" style="font: 500 13px var(--font-num); fill: var(--fg)">' + esc(money(D.summary.invested, CUR, 0)) + "</text></svg>";
   }
 
+  // giorni di borsa (lun-ven) passati dopo la data dei dati, oggi escluso: di norma 0 o 1. Oltre STALE_PF l'aggiornamento
+  // da IBKR e' fermo (un festivo da solo non basta a far scattare il segnale)
+  var STALE_PF = 2;
+  function pfLate() {
+    var d = D.summary.date; if (!d) return 0;
+    var x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), t = new Date(), n = 0;
+    t.setHours(0, 0, 0, 0);
+    for (x.setDate(x.getDate() + 1); x < t && n < 99; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++;
+    return n > STALE_PF ? n : 0;
+  }
   function viewHome() {
-    var s = D.summary, cats = s.categories, h = "";
+    var s = D.summary, cats = s.categories, h = "", late = pfLate();
+    if (late) h += '<div class="callout" role="status" style="grid-column:1/-1">' + ico("alert") + '<div><span class="h">Dati fermi al ' + dmy(s.date) + "</span>Mancano " + late + " giorni di borsa: l'aggiornamento da Interactive Brokers non riesce. Il motivo più comune è il token scaduto.</div></div>";
     h += '<div class="kpis">';
     h += '<div class="card kpi big"><div class="lbl">Totale conto</div><div class="val num">' + money(s.total) + "</div>" +
       (s.day_change != null ? '<div class="det num ' + cls(s.day_change) + '">' + smoney(s.day_change) + " (" + pct(s.day_change_pct) + ') ultimo giorno</div>' : "") + "</div>";
