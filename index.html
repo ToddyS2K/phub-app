@@ -2301,6 +2301,14 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (Math.abs(d.km) < 0.5) return "stessi km";
     return (d.ok ? "" : "circa ") + sg(d.km, fmtKm(Math.abs(d.km))) + (d.ok && Math.abs(d.min) >= 1 ? " · " + sg(d.min, fmtMin(Math.abs(d.min))) : "");
   }
+  // "Vai" a un posto (22/12/2026): con le sole coordinate Google Maps sceglie l'indirizzo piu' vicino, a volte un alloggio
+  // accanto; con nome e paese trova il posto vero. Coordinate per parcheggi, corsi d'acqua (lunghi) e posti senza un nome proprio.
+  var NAV_LONG = /\b(fiume|torrente|corso d.acqua|canale|river|stream|creek|canal)\b/i, NAV_NONAME = /^(campeggio|area sosta camper|parcheggio.*)$/i;
+  function lNavUrl(t, p) {
+    var n = String(t.n || "").replace(/\s*\([^)]*\)\s*$/, "").trim(), byName = n && t.k !== "park" && !NAV_NONAME.test(n) && !NAV_LONG.test(t.d || "");
+    var to = byName ? [n, p && (p.citta || p.regione), p && p.paese].filter(Boolean).join(", ") : t.lat + "," + t.lng;
+    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(to) + "&travelmode=driving";
+  }
   function lRouteUrl(origin, ps) {
     var ll = function (p) { return p.lat + "," + p.lng; }, q = ["api=1"];
     if (origin) q.push("origin=" + encodeURIComponent(origin));
@@ -2389,7 +2397,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       return '<div class="l-tstop"><span class="l-tdot k-' + k + '" aria-hidden="true">' + ico(TRIP_K[k][1]) + '</span><span class="l-sbody"><span class="t">' + esc(t) + '</span><span class="m">' + esc(m) + "</span></span>" + x + "</div>";
     }
     function vai(t) {
-      return '<a class="l-go o" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + t.lat + "%2C" + t.lng + '&amp;travelmode=driving" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>' +   // "-" toglie il posto senza entrare nella scheda, come in "Il mio viaggio qui"
+      return '<a class="l-go o" href="' + esc(lNavUrl(t, p)) + '" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>' +   // "-" toglie il posto senza entrare nella scheda, come in "Il mio viaggio qui"
         '<button type="button" class="l-tadd sm" data-lnowdel="' + ts.indexOf(t) + '" data-lid="' + esc(p.id) + '" title="Togli dal viaggio" aria-label="Togli ' + esc(t.n) + ' dal viaggio">' + ico("minus") + "</button>";
     }
     function scegli(k, t) { return '<button type="button" class="l-go o" data-ltrip="' + esc(p.id) + '" data-lttab2="' + k + '" aria-label="Scegli ' + t + '">Scegli</button>'; }
@@ -3082,7 +3090,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       ["internet_access", "Wi-Fi"], ["dog", "Cani"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; }).map(function (k) { return k[1]; });
     if (t.fee === "no") srv.unshift("Gratis");
     var web = lSafeUrl(t.website || t["contact:website"] || t.url), tel = String(t.phone || t["contact:phone"] || "").split(";")[0].trim();
-    var nav = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng) + "&travelmode=driving";
+    var nav = lNavUrl(tFromCamp(x), L.luoghi[state.conid]);
     // scheda del campeggio in Google Maps (21/12/2026): il nome cercato nel punto esatto apre la sua scheda
     var card = "https://www.google.com/maps/search/" + encodeURIComponent(t.name || (area ? "area sosta camper" : "campeggio")) + "/@" + x.lat + "," + x.lng + ",17z";
     var meta = [area ? "Area camper" : "Campeggio", t.stars ? esc(t.stars) + "★" : "", esc(t["addr:city"] || "")].filter(Boolean).join(" · ");
