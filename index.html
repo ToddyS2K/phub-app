@@ -298,15 +298,15 @@ details.rules ul { margin: 8px 0 6px; padding-left: 20px; font-size: 14px; line-
 /* riga del titolo (22/12/2026), compatta: [simbolo] Hub | [icona] Sezione, icone e caratteri della stessa misura ovunque.
    L'area di tocco resta di 44px: i margini negativi la fanno uscire dalla riga senza alzarla */
 h1#title { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; min-width: 0; white-space: nowrap; font-size: var(--tf, 16px); font-weight: 600; letter-spacing: -.01em; line-height: 28px; }
-h1#title .logo, h1#title .tsec .ic { width: 26px; height: 26px; flex: none; border-radius: 7px; box-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+h1#title .logo, h1#title .tsec .ic { width: 18px; height: 18px; flex: none; border-radius: 5px; }   /* quasi l'altezza del testo (22/12/2026) */
 h1#title .logo { display: block; overflow: hidden; }
 h1#title .logo img { width: 100%; height: 100%; display: block; }
 h1#title .tsec .ic { display: grid; place-items: center; color: #fff; }
-h1#title .tsec .ic svg { width: 16px; height: 16px; }
-h1#title .brand, h1#title .tsec { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; margin: -8px 0; padding: 0 4px 0 0; font: inherit; letter-spacing: inherit; color: var(--fg); border-radius: 9px; cursor: pointer; }
+h1#title .tsec .ic svg { width: 12px; height: 12px; }
+h1#title .brand, h1#title .tsec { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; margin: -8px 0; padding: 0 4px 0 0; font: inherit; letter-spacing: inherit; color: var(--fg); border-radius: 9px; cursor: pointer; }
 h1#title .brand { flex: none; }
 @media (hover: hover) { h1#title .brand:hover, h1#title .tsec:hover { color: var(--accent); } }
-h1#title .tdiv { width: 1px; height: 18px; background: var(--line); flex: none; margin-right: 2px; }
+h1#title .tdiv { width: 1px; height: 16px; background: var(--line); flex: none; margin-right: 2px; }
 h1#title .tname { font-size: var(--tf, 16px); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* ---------------------------------------------------------------- Luoghi */
@@ -392,7 +392,6 @@ img.l-broken { opacity: .35; }
 .l-jopen .m { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-jopen .l-chev { margin-left: auto; color: var(--muted); }
 .l-jfrom { font-weight: 600; color: var(--fg); white-space: nowrap; }
-@media (min-width: 900px) { .l-jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; } .l-jlist .l-tfrom, .l-jlist .l-jcountry { grid-column: 1 / -1; } .l-jcountry + .l-jrow + .l-jrow { border-top: 0; } }
 .l-jcountry { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .l-jcountry .m { margin-left: auto; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .l-jcountry img { width: 24px; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
@@ -414,7 +413,19 @@ img.l-broken { opacity: .35; }
 .l-nowdone { width: 100%; min-height: 42px; margin-top: 6px; } .l-nowdone span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-jmiss { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
 .l-jmiss .l-nrow:first-of-type { border-top: 0; }
-.l-jmove { flex: none; width: 44px; min-height: 48px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.l-jgrip { flex: none; width: 44px; min-height: 48px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; border-radius: 9px; color: var(--muted); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.l-jgrip .i { width: 20px; height: 20px; vertical-align: 0; } .l-jgrip:hover { color: var(--accent); }
+.l-jlist.dragging { -webkit-user-select: none; user-select: none; } .l-jlist.dragging > * { transition: transform .16s ease-out; }
+.l-jlist > .l-jrow.drag { position: relative; z-index: 5; transition: none; background: var(--surface); border-radius: 10px; border-top-color: transparent; box-shadow: 0 0 0 1.5px var(--accent), 0 10px 26px rgba(0, 0, 0, .35); }
+.l-jlist.dragging .l-jrow:not(.drag) .m { opacity: .35; }   /* i km delle altre si ricalcolano quando si lascia */
+.l-jrow.drag .l-jgrip { cursor: grabbing; color: var(--accent); } .l-jrow.drag .l-tn { background: var(--accent); color: #fff; }
+.l-jopen .m.l-jlive { font-weight: 700; color: var(--fg); } .l-jopen .m.l-jlive.more { color: #B98900; } .l-jopen .m.l-jlive.less { color: var(--up); }
+.l-jhint { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); } .l-jhint .i { flex: none; width: 16px; height: 16px; }
+.l-jact { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 2px 0 10px; }
+.l-jact button { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 6px; min-height: 48px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--accent); cursor: pointer; }
+.l-jact .i { width: 15px; height: 15px; vertical-align: 0; } .l-jact .t { font-size: 13px; font-weight: 600; white-space: nowrap; } .l-jact .m { grid-column: 1 / -1; text-align: center; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 359px) { .l-jact .i { display: none; } .l-jact button { grid-template-columns: auto; } }
+@media (prefers-reduced-motion: reduce) { .l-jlist.dragging > * { transition: none; } }
 .l-jdiff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 10px; border-radius: 9px; font-size: 13px; background: color-mix(in srgb, #E0A100 14%, transparent); }
 .l-jdiff > span { flex: 1 1 auto; } .l-jdiff .l-go { gap: 6px; background: var(--surface); }
 .l-jdiff.ok { padding: 0; background: none; color: var(--muted); font-size: 12.5px; gap: 6px; } .l-jdiff.ok .i { width: 14px; height: 14px; color: var(--up); }
@@ -423,10 +434,6 @@ img.l-broken { opacity: .35; }
 .l-jfold { display: flex; align-items: center; gap: 6px; min-height: 36px; background: none; border: 0; padding: 0; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; } .l-jfold .i { width: 16px; height: 16px; }
 .l-nowact { display: flex; gap: 8px; margin-top: 6px; } .l-nowact .l-btn { min-height: 42px; margin-top: 0; justify-content: center; } .l-nowact .l-nowdone { flex: 1; width: auto; min-width: 0; }
 @media (max-width: 359px) { .l-nowact .l-btn { padding-left: 10px; padding-right: 10px; } .l-nowdone .i { display: none; } }
-.l-picks { display: flex; flex-direction: column; margin: 10px 0; max-height: 52vh; overflow-y: auto; }
-.l-pick { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 4px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--fg); text-align: left; font-size: 14px; cursor: pointer; }
-.l-pick:first-child { border-top: 0; } .l-pick .t { flex: 1; min-width: 0; } .l-pick .v { flex: none; font-size: 12.5px; color: var(--muted); } .l-pick.on { opacity: 1; cursor: default; } .l-pick.on .t { color: var(--accent); font-weight: 700; }
-.l-sbtns.one { grid-template-columns: 1fr; }
 .l-lbl { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
 .l-seg.l-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .l-seg button .i { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
@@ -1031,7 +1038,8 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   function byId(id) { return SERVICES.filter(function (s) { return s.id === id; })[0]; }
 
   function render() {
-    var v = state.view, hub = v === "hub", sv = serviceOf(v);
+    if (LDRAG) { LDRAG.again = true; return; }   // durante un trascinamento la pagina non si ridisegna
+    var v = state.view, hub = v === "hub", sv = serviceOf(v), grip = document.activeElement && document.activeElement.getAttribute("data-lgrip");
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
     $("tabs").hidden = hub;   // il menu resta anche nelle pagine di dettaglio (22/12/2026, richiesta di Marco)
     state.tab = tabOf(v);
@@ -1061,6 +1069,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (v === "k-hist") drawSeries("kchart", "ktip", Object.keys(K().snapshots || {}).sort().map(function (d) { return { d: d, v: K().snapshots[d].total, c: K().snapshots[d].cash }; }));
     fitHead();
     stick();
+    if (grip) lGripFocus(grip);
   }
   // quando il titolo (con "Hub") e' scorso via, nel menu fissato compare il simbolo del PHub per tornare al menu iniziale
   function stick() {
@@ -1190,7 +1199,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   // logo del Personal HUB, "La persona connessa" (assets/branding/phub_icon.svg, da tools/make_icon.py): lo stesso disegno dell'icona della pagina
   function logoImg() { var l = document.querySelector('link[rel="icon"]'); return '<img src="' + (l ? l.href : "") + '" alt="">'; }
   var IC = {
-    dots: '<path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/>',
+    grip: '<path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01" stroke-width="2.8"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -2305,6 +2314,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (!sll && !sb.editHome && !pin) h += '<div class="sub l-jnote">' + (sb.start === "casa" ? (LHOME_BUSY || LHOME_TRIED !== L.casa ? "Cerco la posizione di casa…" : "Posizione di casa non trovata: ordine dal primo luogo aggiunto.")
       : LPOS_BUSY ? "Cerco la tua posizione…" : "Senza la tua posizione l'ordine parte dal primo luogo aggiunto.") + "</div>";
     var fd = f && f.k === "done";
+    if (ord.length > 1 && !lHinted()) h += '<div class="l-jhint">' + ico("grip") + "<span>Trascina per spostare, tocca per le azioni</span></div>";
     if (ord.length) h += '<div class="l-jlist"><div class="l-tstop l-tfrom"><span class="l-tdot k-home" aria-hidden="true">' + ico(fd ? "check" : sb.start === "casa" ? "home" : "pin") + "</span>" +
       '<span class="l-sbody"><span class="t">' + (fd ? esc(f.n) : sb.start === "casa" ? "Casa" : "La mia posizione") + '</span><span class="m">' + (fd ? "ultima tappa fatta" + (sb.start === "casa" ? "" : " · " + lStartMeta(sb)) : lStartMeta(sb)) + "</span></span></div>";
     var curC = null;
@@ -2315,11 +2325,12 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
         var cc = (p.cc || lCC(curC)).toLowerCase();
         h += '<div class="l-jcountry">' + (/^[a-z]{2}$/.test(cc) ? '<img src="https://flagcdn.com/w40/' + cc + '.png" srcset="https://flagcdn.com/w80/' + cc + '.png 2x" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") + '<span class="t">' + esc(curC || "Senza paese") + '</span><span class="m">' + nc + (nc === 1 ? " luogo" : " luoghi") + "</span></div>";
       }
-      h += '<div class="l-jrow' + (i ? "" : " cur") + '"><button type="button" class="l-jn" data-lpin="' + esc(p.id) + '" title="Vai qui adesso" aria-label="Fai di ' + esc(p.nome) + ' la tappa di adesso"' + (i ? "" : " disabled") + '><span class="l-tn num">' + (i + 1) + "</span></button>" +
-        '<button type="button" class="l-jopen" data-lplace="' + esc(p.id) + '"><span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' +
+      var open = state.lopen === p.id;
+      h += '<div class="l-jrow' + (i ? "" : " cur") + (open ? " open" : "") + '" data-lid="' + esc(p.id) + '"><span class="l-jn" aria-hidden="true"><span class="l-tn num">' + (i + 1) + "</span></span>" +
+        '<button type="button" class="l-jopen" data-lopen="' + esc(p.id) + '" aria-expanded="' + open + '"><span class="l-sbody"><span class="t">' + esc(p.nome) + '</span><span class="m">' +
         [prev ? '<b class="l-jfrom num" title="Distanza dalla tappa precedente">' + tKm(prev, g.stops[0]) + (LROADM[rKey(prev, g.stops[0])] >= 1 ? ", " + fmtMin(LROADM[rKey(prev, g.stops[0])]) : "") + "</b>" : "", np ? np + (np === 1 ? " parcheggio" : " parcheggi") : "",
           nk ? "campeggio" : "", np && nk ? "" : "scegli " + [np ? "" : "parcheggio", nk ? "" : "campeggio"].filter(Boolean).join(" e ")].filter(Boolean).join(" · ") + "</span>" +
-        (ns.length ? '<span class="m l-jsee">' + ico("landmark") + esc(ns.join(", ")) + "</span>" : "") + '</span></button><button type="button" class="l-jmove" data-lmove="' + esc(p.id) + '" title="Sposta o salta" aria-label="Sposta o salta ' + esc(p.nome) + '">' + ico("dots") + "</button></div>";
+        (ns.length ? '<span class="m l-jsee">' + ico("landmark") + esc(ns.join(", ")) + "</span>" : "") + '</span></button>' + (ord.length > 1 ? '<button type="button" class="l-jgrip" data-lgrip="' + esc(p.id) + '" title="Trascina per spostare" aria-label="Sposta ' + esc(p.nome) + ', tappa ' + (i + 1) + ' di ' + ord.length + ': trascina, oppure usa le frecce su e gi\u00f9">' + ico("grip") + "</button>" : "") + "</div>" + (open ? lRowActs(p, i, plan) : "");
       prev = g.stops[g.stops.length - 1];
     });
     if (ord.length) h += "</div>";
@@ -2398,11 +2409,11 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (ids.length) cur.ordine = ids.slice(); else delete cur.ordine;
     if (tappa) cur.tappa = tappa; else delete cur.tappa;
   }
-  function lMoveTo(id, k, say) {   // k = 0: la tappa di adesso
+  function lMoveTo(id, k, say, still) {   // k = 0: la tappa di adesso
     var ids = lIds(id), t = L.tappa; ids.splice(k, 0, id);
     if (k === 0) t = id; else if (t === id) t = ids[0];
     lTripAct([], function (cur) { lSetOrd(cur, ids, t); }, say && (k ? L.luoghi[id].nome + ": ora \u00e8 la tappa " + (k + 1) : "Tappa di adesso: " + L.luoghi[id].nome));
-    if (say && !k) window.scrollTo(0, 0);
+    if (say && !k && !still) window.scrollTo(0, 0);
   }
   function lPin(id, say) { if (L.luoghi[id] && L.tappa !== id) lMoveTo(id, 0, say); }
   function lSkip(id) {
@@ -2419,19 +2430,80 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     var ids = LPLAN.opt.map(function (p) { return p.id; }), d = LPLAN.diff, t = L.tappa ? ids[0] : null;
     lTripAct([], function (cur) { lSetOrd(cur, ids, t); }, "Tappe riordinate: " + fmtDiff({ km: -d.km, min: -d.min, ok: d.ok }));
   }
-  async function lMoveSheet(id) {   // tutte le posizioni possibili con la differenza dall'ordine di adesso, prima di scegliere
-    var p = L.luoghi[id], ord = LPLAN.ord, at = lIds().indexOf(id), rest = ord.filter(function (x) { return x.id !== id; }), me = ord[at]; if (!me) return;
-    var opts = rest.concat([null]).map(function (x, k) { var o = rest.slice(); o.splice(k, 0, me); return lDiff(lLen(o, LPLAN.from), LPLAN.len); });
-    var low = 0; opts.forEach(function (d, k) { if (d.km < opts[low].km - 0.5) low = k; });
-    function row(pick, t, d, on, tag) {
-      return '<button type="button" class="l-pick' + (on ? " on" : "") + '" data-pick="' + pick + '"' + (on ? " disabled" : "") + '><span class="t">' + esc(t) + (tag ? ' <span class="badge">' + tag + "</span>" : "") + '</span><span class="v num">' + d + "</span></button>";
-    }
-    var v = await lConfirm({ title: p.nome, sub: "Tappa " + (at + 1) + " di " + ord.length + " · dove la metto?", no: "Chiudi", body: '<div class="l-picks">' +
-      opts.map(function (d, k) { return row(k, k ? "Dopo " + rest[k - 1].nome : "Adesso, per prima", k === at ? "\u00e8 qui" : fmtDiff(d), k === at, k === low && opts[low].km < -0.5 ? "pi\u00f9 corta" : ""); }).join("") +
-      row("skip", "Salta per ora", rest.length ? fmtDiff(lDiff(lLen(rest, LPLAN.from), LPLAN.len)) : "", false, "") + "</div>" });
-    if (v === false) return;
-    if (v === "skip") lSkip(id); else lMoveTo(id, +v, true);
+  // spostare una tappa (22/12/2026): si trascina dalla maniglia, e la riga dice dal vivo quanto cambia il percorso
+  var LHINT_KEY = "phub_luoghi_trascina", LDRAG = null;
+  function lHinted() { try { return !!localStorage.getItem(LHINT_KEY); } catch (e) { return true; } }
+  function lRowActs(p, i, plan) {   // azioni con il nome scritto, sotto la tappa toccata
+    var rest = plan.ord.filter(function (x) { return x !== p; });
+    function b(attr, ic, t, m) { return '<button type="button" ' + attr + '="' + esc(p.id) + '">' + ico(ic) + '<span class="t">' + t + '</span><span class="m num">' + m + "</span></button>"; }
+    function d(o) { return fmtDiff(lDiff(lLen(o, plan.from), plan.len)).split(" · ")[0]; }
+    return '<div class="l-jact" role="group" aria-label="Azioni per ' + esc(p.nome) + '">' + b("data-lplace", "doc", "Apri scheda", "dettagli") +
+      (i ? b("data-lpin", "van", "Vai adesso", d([p].concat(rest))) : "") + b("data-lskip", "clock", "Salta", rest.length ? d(rest) : "per ora") + "</div>";
   }
+  function lGripFocus(id) { var g = document.querySelector('[data-lgrip="' + id + '"]'); if (g) g.focus({ preventScroll: true }); }
+  function lBuzz() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
+  function lSwipes(on) { try { if (on) tg.enableVerticalSwipes(); else tg.disableVerticalSwipes(); } catch (e) {} }   // trascinando in giu' Telegram chiuderebbe l'app
+  function lDragStart(e, grip) {
+    if (LDRAG || (e.button != null && e.button > 0) || !LPLAN) return;
+    var row = grip.closest(".l-jrow"), id = grip.getAttribute("data-lgrip");
+    LDRAG = { id: id, row: row, grip: grip, pid: e.pointerId, y0: e.clientY + window.scrollY, y: e.clientY, on: false, again: false };
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    lSwipes(false);
+  }
+  function lDragBegin() {   // dal primo movimento: misure e differenze di ogni posizione, una volta sola
+    var g = LDRAG, list = g.row.parentNode, act = list.querySelector(".l-jact"); if (act) act.remove();
+    state.lopen = null; g.on = true;
+    var ord = LPLAN.ord, me, rest, mid = function (x) { var b = x.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; };
+    g.els = [].slice.call(list.children, 1); g.rows = [].slice.call(list.querySelectorAll(".l-jrow")); g.at = g.k = g.rows.indexOf(g.row);
+    g.others = g.rows.filter(function (x) { return x !== g.row; }); g.mids = g.others.map(mid); g.c0 = mid(g.row); g.h = g.row.offsetHeight;
+    me = ord[g.at]; rest = ord.filter(function (x) { return x !== me; });
+    g.diff = ord.map(function (x, k) { var o = rest.slice(); o.splice(k, 0, me); return lDiff(lLen(o, LPLAN.from), LPLAN.len); });
+    g.m = g.row.querySelector(".m"); g.row.classList.add("drag"); list.classList.add("dragging");
+    lBuzz(); lDragScroll();
+  }
+  function lDragMove() {
+    var g = LDRAG, y = Math.max(g.mids[0] - g.h, Math.min(g.mids[g.mids.length - 1] + g.h, g.c0 + g.y + window.scrollY - g.y0)), k = 0;
+    g.mids.forEach(function (c, j) { if (j < g.at ? y - g.h / 2 >= c : y + g.h / 2 > c) k++; });
+    g.row.style.transform = "translateY(" + (y - g.c0) + "px)";
+    if (k === g.k && g.said) return;
+    if (g.said) lBuzz(); g.said = true; g.k = k;
+    var si = g.els.indexOf(g.row), a = k < g.at ? g.els.indexOf(g.others[k]) : si + 1, b = k > g.at ? g.els.indexOf(g.others[k - 1]) : si - 1;
+    g.els.forEach(function (x, j) { if (x !== g.row) x.style.transform = k !== g.at && j >= a && j <= b ? "translateY(" + (k < g.at ? g.h : -g.h) + "px)" : ""; });
+    g.others.forEach(function (x, j) { x.querySelector(".l-tn").textContent = j < k ? j + 1 : j + 2; });
+    g.row.querySelector(".l-tn").textContent = k + 1;
+    var d = g.diff[k]; g.m.className = "m l-jlive num" + (k === g.at || Math.abs(d.km) < 0.5 ? "" : d.km > 0 ? " more" : " less");
+    g.m.textContent = k === g.at ? "Posizione di adesso" : fmtDiff(d);
+  }
+  function lDragScroll() {   // vicino ai bordi la pagina scorre da sola
+    if (!LDRAG || !LDRAG.on) return;
+    var g = LDRAG, top = $("tabs").getBoundingClientRect().bottom + 50, low = window.innerHeight - 70, v = g.y < top ? (g.y - top) / 6 : g.y > low ? (g.y - low) / 6 : 0;
+    if (v) window.scrollBy(0, Math.max(-14, Math.min(14, v)));
+    lDragMove(); requestAnimationFrame(lDragScroll);
+  }
+  function lDragEnd(drop) {
+    var g = LDRAG; if (!g) return; LDRAG = null; lSwipes(true);
+    if (!g.on) { if (g.again) render(); return; }
+    g.ended = Date.now(); LDRAGGED = g.ended;
+    try { localStorage.setItem(LHINT_KEY, "1"); } catch (e) {}
+    if (drop && g.k !== g.at) lMoveTo(g.id, g.k, true, true); else render();
+    lGripFocus(g.id);
+  }
+  var LDRAGGED = 0;   // il clic che segue un trascinamento non deve aprire le azioni
+  document.addEventListener("pointerdown", function (e) { var g = e.target.closest && e.target.closest("[data-lgrip]"); if (g) lDragStart(e, g); });
+  document.addEventListener("pointermove", function (e) {
+    if (!LDRAG || e.pointerId !== LDRAG.pid) return;
+    LDRAG.y = e.clientY; if (!LDRAG.on && Math.abs(e.clientY + window.scrollY - LDRAG.y0) > 4) lDragBegin();
+  });
+  document.addEventListener("pointerup", function (e) { if (LDRAG && e.pointerId === LDRAG.pid) { if (LDRAG.on) lDragMove(); lDragEnd(true); } });
+  document.addEventListener("pointercancel", function (e) { if (LDRAG && e.pointerId === LDRAG.pid) lDragEnd(false); });
+  document.addEventListener("keydown", function (e) {
+    if (LDRAG && e.key === "Escape") { lDragEnd(false); return; }
+    var g = e.target.closest && e.target.closest("[data-lgrip]"); if (!g || LDRAG || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    var id = g.getAttribute("data-lgrip"), at = lIds().indexOf(id), k = at + (e.key === "ArrowUp" ? -1 : 1);
+    if (at < 0 || k < 0 || k >= lIds().length) return;
+    state.lopen = null; lMoveTo(id, k, true, true); lGripFocus(id);
+  });
   function lDone(id, next) {   // luogo visitato, avanti con il prossimo; "Annulla" rimette tutto com'era
     var p = L.luoghi[id]; if (!p) return;
     var ids = lIds(id), f = { t: new Date().toISOString(), s: p.stato || "todo" };
@@ -3264,7 +3336,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       w.innerHTML = '<div class="l-dim" data-no></div><div class="l-sheet" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="l-grab"></div>' +
         '<div class="l-shead">' + (o.img !== undefined ? lImg(o.img, true, "l-shth") : "") + '<div class="l-sbody"><div class="t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="m">' + esc(o.sub) + "</div>" : "") + "</div></div>" +
         (o.warn ? '<div class="l-swarn">' + ico("alert") + "<span>" + esc(o.warn) + "</span></div>" : "") +
-        (o.body || "") + '<div class="l-sbtns' + (o.body ? " one" : "") + '"><button type="button" class="l-btn ghost" data-no>' + esc(o.no || "Annulla") + "</button>" + (o.body ? "" : '<button type="button" class="l-btn danger" data-yes>' + ico(o.icon || "trash") + esc(o.ok || "Conferma") + "</button>") + "</div></div>";
+        '<div class="l-sbtns"><button type="button" class="l-btn ghost" data-no>' + esc(o.no || "Annulla") + '</button><button type="button" class="l-btn danger" data-yes>' + ico(o.icon || "trash") + esc(o.ok || "Conferma") + "</button></div></div>";
       var opener = document.activeElement;   // chiuso il riquadro, la tastiera torna dov'era
       function close(v) { document.removeEventListener("keydown", key); if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur(); w.classList.add("out"); setTimeout(function () { w.remove(); }, 200); done(v); }
       function key(e) {
@@ -3273,7 +3345,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
         var bs = w.querySelectorAll("button:not(:disabled)"), i = [].indexOf.call(bs, document.activeElement);
         e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus();
       }
-      w.addEventListener("click", function (e) { var pk = e.target.closest("[data-pick]"); if (pk) close(pk.getAttribute("data-pick")); else if (e.target.closest("[data-yes]")) close(true); else if (e.target.closest("[data-no]")) close(false); });
+      w.addEventListener("click", function (e) { if (e.target.closest("[data-yes]")) close(true); else if (e.target.closest("[data-no]")) close(false); });
       document.addEventListener("keydown", key);
       document.body.appendChild(w); lFillPhotos();
       setTimeout(function () { w.classList.add("in"); var b = w.querySelector("[data-no].l-btn"); if (b) b.focus(); }, 10);
@@ -3327,9 +3399,13 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     var dl = e.target.closest("[data-ldel]"); if (dl) { lDelete(dl.getAttribute("data-ldel")); return; }
     var ls = e.target.closest("[data-lstato]"); if (ls) { lSetState(state.conid, ls.getAttribute("data-lstato")); return; }
     var gp = e.target.closest("[data-lgo]"); if (gp) { var gid = gp.getAttribute("data-lgo"); setTimeout(function () { lPin(gid); }, 0); return; }   // il link si apre da solo
-    var pn = e.target.closest("[data-lpin]"); if (pn) { lPin(pn.getAttribute("data-lpin"), true); return; }
-    var mv = e.target.closest("[data-lmove]"); if (mv) { lMoveSheet(mv.getAttribute("data-lmove")); return; }
-    var sk = e.target.closest("[data-lskip]"); if (sk) { lSkip(sk.getAttribute("data-lskip")); return; }
+    var pn = e.target.closest("[data-lpin]"); if (pn) { state.lopen = null; lPin(pn.getAttribute("data-lpin"), true); return; }
+    var op = e.target.closest("[data-lopen],[data-lgrip]"); if (op) {
+      if (Date.now() - LDRAGGED < 400) return;
+      var oid = op.getAttribute("data-lopen") || op.getAttribute("data-lgrip"), grip = op.hasAttribute("data-lgrip"); state.lopen = state.lopen === oid ? null : oid; render();
+      var of = document.querySelector((grip ? '[data-lgrip="' : '[data-lopen="') + oid + '"]'); if (of) of.focus({ preventScroll: true }); return;
+    }
+    var sk = e.target.closest("[data-lskip]"); if (sk) { state.lopen = null; lSkip(sk.getAttribute("data-lskip")); return; }
     var bk = e.target.closest("[data-lback],[data-lredo]"); if (bk) { lBack(bk.getAttribute("data-lback") || bk.getAttribute("data-lredo")); return; }
     if (e.target.closest("[data-lreopt]")) { lReopt(); return; }
     if (e.target.closest("[data-lfold]")) { state.lfatte = !state.lfatte; render(); return; }
