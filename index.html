@@ -2268,8 +2268,8 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
       ord = tap ? [tap].concat(saved.filter(function (p) { return p !== tap; })) : saved;
       ps.forEach(function (p) { if (ord.indexOf(p) < 0) ord.splice(lSlot(ord, p, from, !!tap), 0, p); });   // aggiunte dopo: nel punto piu' comodo
     }
-    // la tappa di adesso resta la prima anche nel confronto, se ci si e' vicini o se la posizione non si conosce
-    var fix = tap && (f && f.k === "pos" ? lExpand(tap).some(function (x) { return lKm(from, x) < LNEAR_KM; }) : true);
+    // nel confronto la tappa di adesso resta la prima solo se ci si e' gia' vicini, o se non si sa da dove si parte
+    var fix = tap && (f && f.k === "pos" ? lExpand(tap).some(function (x) { return lKm(from, x) < LNEAR_KM; }) : !f);
     if (!ps.length) opt = [];
     else if (fix) opt = rest(tap);
     else if (!from && ord) opt = rest(ord[0]);
