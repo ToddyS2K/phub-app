@@ -1051,6 +1051,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
     $("tabs").hidden = hub;   // il menu resta anche nelle pagine di dettaglio (22/12/2026, richiesta di Marco)
     state.tab = tabOf(v);
+    if (sv) lastUsed(sv.id);
     var act = document.activeElement, had = act && $("tabs").contains(act) ? act.getAttribute("data-view") : null;
     if (sv) $("tabs").setAttribute("aria-label", "Sezioni di " + sv.name);
     if (sv) $("tabs").innerHTML = '<button type="button" class="thome" data-home title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' + logoImg() + "<span>Hub</span></button>" + sv.tabs.map(function (t) { return '<button type="button" data-view="' + t[0] + '"' + (t[0] === state.tab ? ' class="on" aria-current="' + (t[0] === v ? "page" : "true") + '"' : "") + ">" + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
@@ -1191,9 +1192,16 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
           (s.last ? '<div class="sub">Ultimo aggiunto: ' + esc(s.last.nome) + "</div>" : "");
       } }
   ];
+  // l'ultima sezione usata su questo dispositivo viene per prima; le altre restano nel loro ordine (22/12/2026)
+  var LAST_KEY = "phub_ultima_sezione", LAST_SV = null;
+  function lastUsed(id) {   // con id la ricorda, senza la legge
+    if (LAST_SV === null) try { LAST_SV = localStorage.getItem(LAST_KEY) || ""; } catch (e) { LAST_SV = ""; }
+    if (id && id !== LAST_SV) { LAST_SV = id; try { localStorage.setItem(LAST_KEY, id); } catch (e) {} }
+    return LAST_SV;
+  }
   function viewHub() {
-    var h = '<div class="hub">';
-    SERVICES.forEach(function (sv) {
+    var h = '<div class="hub">', last = lastUsed();
+    SERVICES.slice().sort(function (a, b) { return (b.id === last) - (a.id === last); }).forEach(function (sv) {
       var art = ART[sv.id] ? '<span class="art art-' + sv.id + '" aria-hidden="true" style="--art:url(&quot;data:image/svg+xml,' + encodeURIComponent(ART[sv.id]) + '&quot;)"></span>' : "";
       h += '<button type="button" class="card tile" data-goto="' + sv.view + '">' + art + '<span class="top"><span class="ic ic-' + sv.id + '">' + ICONS[sv.id] + '</span><span class="nm">' + esc(sv.name) + "</span></span>" + sv.tile() + "</button>";
     });
