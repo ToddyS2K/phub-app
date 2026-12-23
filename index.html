@@ -2831,7 +2831,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h += '<div class="l-ctl"><div class="l-seg" role="group" aria-label="Stato">' + Object.keys(STATI).map(function (s) {
         return '<button type="button" data-lstato="' + s + '" aria-pressed="' + (p.stato === s) + '" class="' + STATI[s][2] + '">' + ico(STATI[s][1]) + "<span>" + STATI[s][0] + "</span></button>";
       }).join("") + "</div>" +
-      (lMapsLink(p) ? '<a class="l-ib" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri in Google Maps">' + ico("map") + "</a>" : "") +
+      (lMapsLink(p) ? '<a class="l-ib" href="' + esc(lMapsLink(p)) + '" target="_blank" rel="noopener" data-ext title="Apri in Google Maps" aria-label="Apri in Google Maps">' + ico("pin") + "</a>" : "") +
       '<button type="button" class="l-ib" data-ledit="' + esc(id) + '" title="Modifica il luogo" aria-label="Modifica il luogo">' + ico("edit") + "</button>" +
       '<button type="button" class="l-ib l-ibdel" data-ldel="' + esc(id) + '" title="Elimina il luogo" aria-label="Elimina il luogo">' + ico("trash") + "</button></div>";
     // descrizione di Wikipedia e, sotto, le mie note nello stesso riquadro
