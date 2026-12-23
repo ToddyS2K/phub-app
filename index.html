@@ -871,6 +871,19 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   .kr { grid-template-columns: minmax(0, 1fr) 104px 104px 104px 14px; gap: 1px 12px; } .kr .pl, .kr.h .pl { display: block; grid-column: 4; } .kr > .go { grid-column: 5; }
   .kr:not(.h) .pl span { display: block; } .kr .pl span:first-child { font-size: 14.5px; font-weight: 600; } .kr .pl span + span::before { content: none; }
 }
+#view .cfoot { margin: 12px -12px 0; padding: 9px 12px 0; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.4; color: var(--muted); }
+/* movimenti crypto (23/12/2026): filtri in una riga, gruppi richiudibili con il totale */
+.km { display: flex; flex-direction: column; gap: 8px; } @media (min-width: 900px) { .km { max-width: 760px; } }
+.km-f { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.km-s { position: relative; min-width: 0; } .km-s select { appearance: none; -webkit-appearance: none; width: 100%; height: 38px; padding: 0 24px 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-overflow: ellipsis; cursor: pointer; }
+.km-s select.on { border-color: var(--accent); color: var(--accent); font-weight: 600; } .km-s select option { color: var(--fg); background: var(--surface); font-weight: 400; } .km-s .i { position: absolute; right: 8px; top: 12px; width: 13px; height: 13px; transform: rotate(90deg); color: var(--muted); pointer-events: none; }
+.km-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; font-size: 13px; color: var(--muted); } .km-t b { color: var(--fg); font-weight: 600; } .km-t button { flex: none; color: var(--accent); font-size: 13px; padding: 4px 0; }
+#view .kmg { display: block; padding: 0; overflow: hidden; } .kmg summary { list-style: none; cursor: pointer; } .kmg summary::-webkit-details-marker { display: none; } .kmg > details + details { border-top: 1px solid var(--line); }
+.kmg > details > summary { display: grid; grid-template-columns: 14px minmax(104px, 1fr) minmax(0, auto); gap: 10px; align-items: center; padding: 9px 12px; background: var(--band); } .kmg > details[open] > summary { border-bottom: 1px solid var(--line); }
+.kmg summary .go { transition: transform .15s; } .kmg details[open] > summary > .go { transform: rotate(90deg); } .kmg > details > summary .t { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.3; } .kmg > details > summary .t::first-letter { text-transform: uppercase; }
+.kmg .m { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; font-weight: 400; } .kmg > details > summary .v { text-align: right; font-size: 14.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; } .kmg > details > summary .v .m { white-space: normal; } .kmg .kb { padding: 0 12px; }
+.kmg .kb > details { border-top: 1px solid var(--line); } .kmg .kb > details:first-child { border-top: 0; } .kmg .kb > details .opr { border-top: 0; } .kmg .kb .n { color: var(--accent); font-weight: 500; } .kmg .kb summary .n .i { width: 11px; height: 11px; margin-left: 2px; vertical-align: -1px; transition: transform .15s; } .kmg .kb details[open] > summary .n .i { transform: rotate(90deg); }
+.kmo { margin: 0 0 9px 40px; padding: 5px 0 5px 10px; border-left: 2px solid var(--line); } .kmo div { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; line-height: 1.6; color: var(--muted); } .kmo div span:last-child { color: var(--fg); white-space: nowrap; }
 /* ---- Portafoglio, Condominio e Crypto come Luoghi (23/12/2026): Luoghi e' il riferimento ---- */
 #view.ln { --font-num: var(--font-ui); --band: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
 #view.ln .card > .shead:first-child, #view.ln .card > .chead:first-child, #view.ln .card.meet > .mhead:first-child { margin: -12px -12px 10px; padding: 9px 12px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line); background: var(--band); }
@@ -892,7 +905,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 #view.ln .go { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
 #view.ln button.com.wi { grid-template-columns: auto minmax(0, 1fr) 14px; padding: 9px 0; } #view.ln button.com.wi > .go { align-self: center; } #view.ln .com .m { font-size: 12px; } #view.ln .com .t { font-size: 14.5px; line-height: 1.3; } #view.ln .com.wi { gap: 2px 10px; }
 #view.ln .month { padding: 8px 0 3px; } #view.ln .month:first-child { padding-top: 0; }
-#view.ln .opr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); } #view.ln .opr:first-child { border-top: 0; padding-top: 2px; }
+#view.ln .opr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); } #view.ln .opr:first-child { border-top: 0; padding-top: 2px; } #view.ln .kmg > details .opr { padding-top: 7px; }
 #view.ln .opr .cic { width: 30px; height: 30px; } #view.ln .opr .cic .i { width: 16px; height: 16px; } #view.ln .opr .t { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.3; } #view.ln .opr .t i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 2px; }
 #view.ln .opr .m { display: block; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.4; } #view.ln .opr .v { text-align: right; font-weight: 600; font-size: 14.5px; line-height: 1.3; white-space: nowrap; }
 /* Titoli: categorie una sotto l'altra nello stesso riquadro */
@@ -1954,7 +1967,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // ---------------------------------------------------------------- Crypto (sezione "crypto" dell'archivio, da Kraken)
   function K() { var k = D.crypto || {}; k.snapshots = k.snapshots || {}; return k; }
   function kColor(i) { return tok(COLORS[i % COLORS.length]); }
-  function kq(x) { return Number(x).toLocaleString("it-IT", { maximumFractionDigits: Math.abs(x) >= 1 ? 4 : 8 }); }
+  function kq(x) { return Number(x).toLocaleString("it-IT", { maximumFractionDigits: Math.abs(x) >= 1 ? 4 : 8, useGrouping: "always" }); }
   function kHome() {
     var s = K().summary;
     if (!s) return empty("Nessun dato: il primo aggiornamento da Kraken non è ancora avvenuto.");
@@ -1976,43 +1989,94 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       a0 = a1;
     });
     h += '<div class="card">' + head("target", "Allocazione") + '<div class="alloc"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Allocazione per crypto">' + seg + "</svg><div class=\"legend\">" +
-      ps.map(function (p, i) { return '<div class="lg"><i class="sw" style="background:' + kColor(i) + '"></i><span class="nm">' + esc(p.asset) + '</span><span class="num">' + num(p.weight, 1) + "%</span></div>"; }).join("") + "</div></div></div>";
+      ps.map(function (p, i) { return '<div class="lg"><i class="sw" style="background:' + kColor(i) + '"></i><span class="nm">' + esc(p.asset) + '</span><span class="num">' + num(p.weight, 1) + "%</span></div>"; }).join("") + "</div></div>" +
+      (s.window_start ? '<div class="cfoot">Movimenti dal ' + dmy(s.window_start) + ": per le crypto già possedute allora, il costo di carico è il prezzo di quel giorno.</div>" : "") + "</div>";
     var dust = s.positions.filter(function (p) { return p.dust; });
     function kPl(v, p) { return '<span class="pl num ' + cls(v) + '"><span>' + smoney(v) + "</span><span>" + pct(p) + "</span></span>"; }
     function kCell(a, b) { return '<span class="num"><span class="a">' + a + '</span><span class="b">' + b + "</span></span>"; }
     function kSum(l, k) { return l.reduce(function (a, p) { return a + (p[k] || 0); }, 0); }
     h += '<div class="card">' + head("list", "Crypto") + '<div class="kt"><div class="kr h"><span>Crypto<br>quantità</span><span><b>Investito</b><br>prezzo medio</span><span><b>Valore</b><br>prezzo ora</span><span class="pl"><b>P&amp;L</b><br>rendimento</span></div>' +
       s.positions.filter(function (p) { return !p.dust; }).map(function (p) {
-        return '<button type="button" class="kr" data-kasset="' + esc(p.asset) + '">' + kCell(esc(p.asset), Number(p.qty).toLocaleString("it-IT", { maximumFractionDigits: p.qty >= 1 ? 4 : 6 })) +
+        return '<button type="button" class="kr" data-kasset="' + esc(p.asset) + '">' + kCell(esc(p.asset), Number(p.qty).toLocaleString("it-IT", { maximumFractionDigits: p.qty >= 1 ? 4 : 6, useGrouping: "always" })) +
           (p.unknown_cost ? kCell("–", "sconosciuto") : kCell(money(p.cost), money(p.avg_price))) + kCell(money(p.value), money(p.price)) +
           (p.unknown_cost || p.value == null ? '<span class="pl b">costo sconosciuto</span>' : kPl(p.pnl, p.pnl_pct)) + ico("chev", "go") + "</button>";
       }).join("") +
       (dust.length ? '<div class="kr">' + kCell(dust.length > 1 ? "Altre " + dust.length : "Altra", esc(dust.map(function (p) { return p.asset; }).join(", "))) + kCell(money(kSum(dust, "cost")), "&nbsp;") + kCell(money(kSum(dust, "value")), "&nbsp;") +
         kPl(kSum(dust, "value") - kSum(dust, "cost"), kSum(dust, "cost") > 0 ? (kSum(dust, "value") / kSum(dust, "cost") - 1) * 100 : null) + "</div>" : "") +
       '<div class="kr tot">' + kCell("Totale", "") + kCell(money(s.cost), "") + kCell(money(s.invested), "") + kPl(s.pnl, s.pnl_pct) + "</div></div></div>";
-    if (s.window_start) h += '<div class="sub">Movimenti dal ' + dmy(s.window_start) + ": per le crypto già possedute allora, il costo di carico è il prezzo di quel giorno.</div>";
     if (s.unknown_cost && s.unknown_cost.length) h += '<div class="msg">Costo di carico sconosciuto per ' + esc(s.unknown_cost.join(", ")) + ": sono arrivate su Kraken da fuori. Indica il prezzo medio in config/crypto.toml.</div>";
     return h + "</div>";
   }
-  function kMoveRow(m, full) {
-    var neg = m.kind === "Vendita" || m.kind === "Prelievo" || m.kind === "Prelievo EUR";
-    var from = m.from ? " da " + Object.keys(m.from).map(function (a) { return kq(Math.abs(m.from[a])) + " " + esc(a); }).join(" + ") : "";
-    return opRow(!neg, esc(m.asset || m.kind), m.asset ? esc(m.kind.toLowerCase()) : "",
-      (m.month ? MONTHS[+m.month.slice(5, 7) - 1] + " " + m.month.slice(0, 4) : full ? dmy(m.date) : dm(m.date)) + (m.asset ? " · " + kq(Math.abs(m.qty || 0)) + from : from) + (m.price ? " × " + money(m.price) : ""),
-      m.eur ? money(Math.abs(m.eur)) : "", "", m.realized ? 'realizzato <span class="' + cls(m.realized) + '">' + smoney(m.realized) + "</span>" : "");
+  // Movimenti (23/12/2026): gruppi per mese o per crypto, richiudibili; gli ordini dello stesso giorno sulla stessa
+  // crypto stanno in una riga sola e gli importi sotto 1 euro in fondo al gruppo
+  var KM_KIND = { "Acquisto": ["plus", "--up", "up"], "Vendita": ["minus", "--down", "down"], "Scambio": ["swap", "--accent", ""], "Saldo iniziale": ["history", "--muted", ""], "Deposito": ["plus", "--up", ""], "Prelievo": ["minus", "--down", ""], "Versamento EUR": ["plus", "--up", ""], "Prelievo EUR": ["minus", "--down", ""] };
+  function kMoveRow(m, full) {   // full: la crypto e' gia' nel titolo, quindi la riga parte dalla data
+    var k = KM_KIND[m.kind] || ["swap", "--muted", ""], from = m.from ? "da " + Object.keys(m.from).map(function (a) { return kq(Math.abs(m.from[a])) + " " + esc(a); }).join(" + ") : "";
+    var what = '<i class="' + k[2] + '">' + esc(m.asset ? m.kind.toLowerCase() : "") + "</i>", d = full ? dmy(m.date) : dm(m.date);
+    var det = [full ? "" : d, m.asset ? kq(Math.abs(m.qty || 0)) + (m.price ? " × " + money(m.price) : "") : "", from].filter(Boolean).join(" · ");
+    return '<div class="opr">' + cic(k[0], k[1]) + '<span class="b"><span class="t">' + (full ? d : esc(m.asset || m.kind)) + " " + (full && !m.asset ? "<i>" + esc(m.kind) + "</i>" : what) + '</span>' + (det ? '<span class="m num">' + det + "</span>" : "") +
+      (m.realized ? '<span class="m num">realizzato <span class="' + cls(m.realized) + '">' + smoney(m.realized) + "</span></span>" : "") + '</span><span class="v num">' + (m.eur ? money(Math.abs(m.eur)) : "–") +
+      (m.n > 1 ? '<span class="m n">' + m.n + " ordini" + ico("chev") + "</span>" : "") + "</span></div>";
   }
+  function kmMerge(ms) {   // ordini uguali per giorno, crypto e tipo -> una riga con il prezzo medio
+    var out = [], by = {};
+    ms.forEach(function (m) {
+      var k = m.kind === "Acquisto" || m.kind === "Vendita" ? m.date + "|" + m.asset + "|" + m.kind : m.id, o = by[k];
+      if (!o) { out.push(by[k] = Object.assign({}, m, { n: 1, all: [m] })); return; }
+      o.n++; o.all.push(m); o.qty += m.qty || 0; o.eur = (o.eur || 0) + (m.eur || 0); if (m.realized) o.realized = (o.realized || 0) + m.realized;
+      o.price = o.qty ? Math.abs(o.eur / o.qty) : null;
+    });
+    return out;
+  }
+  function kmHtml(ms, full) {
+    function tiny(m) { return (m.kind === "Acquisto" || m.kind === "Saldo iniziale") && Math.abs(m.eur || 0) < 1; }
+    var rows = kmMerge(ms.filter(function (m) { return !tiny(m); })), small = ms.filter(tiny);
+    return rows.map(function (m) {
+      return m.n < 2 ? kMoveRow(m, full) : "<details><summary>" + kMoveRow(m, full) + '</summary><div class="kmo num">' + m.all.map(function (x) { return "<div><span>" + kq(Math.abs(x.qty)) + " × " + money(x.price) + "</span><span>" + money(Math.abs(x.eur)) + "</span></div>"; }).join("") + "</div></details>";
+    }).join("") + (small.length ? '<details><summary><div class="opr">' + cic("list", "--muted") + '<span class="b"><span class="t">Sotto 1 €</span><span class="m">' + esc(small.map(function (m) { return m.asset; }).filter(function (a, i, l) { return l.indexOf(a) === i; }).join(", ")) + '</span></span><span class="v num">' +
+      money(ksum(small)) + '<span class="m n">' + small.length + (small.length === 1 ? " movimento" : " movimenti") + ico("chev") + '</span></span></div></summary><div class="kmo num">' + small.map(function (x) { return "<div><span>" + dm(x.date) + " · " + esc(x.asset) + " " + kq(Math.abs(x.qty)) + "</span><span>" + money(Math.abs(x.eur || 0)) + "</span></div>"; }).join("") + "</div></details>" : "");
+  }
+  function ksum(l, kind) { return l.reduce(function (a, m) { return a + (!kind || m.kind === kind ? Math.abs(m.eur || 0) : 0); }, 0); }
+  function ktot(l) {   // il totale piu' significativo del gruppo e la sua etichetta
+    var ks = [["Acquisto", "acquistati"], ["Vendita", "venduti"], ["Scambio", "scambiati"], ["Saldo iniziale", "saldo iniziale"], ["Versamento EUR", "versati"], ["Prelievo EUR", "prelevati"]].map(function (k) { return [ksum(l, k[0]), k[1]]; }).filter(function (k) { return k[0] >= .005; });
+    return ks.length ? money(ks[0][0]) + '<span class="m">' + ks[0][1] + (ks[1] ? " · " + ks[1][1] + " " + money(ks[1][0]) : "") + "</span>" : "–";
+  }
+  var KM_PER = [["", "Sempre"], ["30", "30 giorni"], ["90", "3 mesi"], ["anno", "Quest\u2019anno"]];
   function kMoves() {
     var s = K().summary; if (!s) return empty("Nessun movimento.");
     // le ricompense di staking non compaiono nell'elenco: restano nel totale ("Staking ricevuto" e KPI Realizzato)
-    var ms = s.moves.filter(function (m) { return m.kind !== "Staking"; }).reverse(), h = '<div class="card"><div class="trs">', month = "";
-    if (!ms.length) h += '<div class="sub">Nessun movimento negli ultimi 6 mesi.</div>';
-    ms.forEach(function (m) {
-      var mo = m.date.slice(0, 7);
-      if (mo !== month) { month = mo; h += '<div class="month">' + MONTHS_L[+mo.slice(5, 7) - 1] + " " + mo.slice(0, 4) + "</div>"; }
-      h += kMoveRow(m);
-    });
-    return h + '</div></div><div class="sub">Euro versati ' + money(s.eur_deposited) + " · prelevati " + money(s.eur_withdrawn) + ". Le ricompense di staking non sono elencate: sono comprese nelle quantità e nel valore di ogni crypto.</div>";
+    var all = s.moves.filter(function (m) { return m.kind !== "Staking"; }).reverse(), f = state.km = state.km || { by: "mese", a: "", k: "", p: "", open: {} };
+    if (!all.length) return empty("Nessun movimento.");
+    function has(m, a) { return a === "EUR" ? !m.asset : m.asset === a || !!(m.from && m.from[a]) || (m.asset || "").split("+").indexOf(a) >= 0; }
+    var val = {}; all.forEach(function (m) { var a = m.asset || "EUR"; val[a] = (val[a] || 0) + Math.abs(m.eur || 0); });
+    var assets = Object.keys(val).sort(function (a, b) { return val[b] - val[a]; }), kinds = all.map(function (m) { return m.kind; }).filter(function (k, i, l) { return l.indexOf(k) === i; });
+    var d0 = f.p === "anno" ? new Date().getFullYear() + "-01-01" : f.p ? new Date(Date.now() - f.p * 864e5).toISOString().slice(0, 10) : "";
+    var ms = all.filter(function (m) { return (!f.a || has(m, f.a)) && (!f.k || m.kind === f.k) && m.date >= d0; });
+    function sel(k, lab, opts) { return '<label class="km-s"><select data-km="' + k + '" aria-label="' + lab + '"' + (f[k] ? ' class="on"' : "") + ">" + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (f[k] === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>" + ico("chev") + "</label>"; }
+    var h = '<div class="km"><div class="l-seg l-seg2" role="group" aria-label="Raggruppa">' + [["mese", "Per mese", "calendar"], ["crypto", "Per crypto", "grid"]].map(function (o) { return '<button type="button" data-kmby="' + o[0] + '" class="acc" aria-pressed="' + (f.by === o[0]) + '">' + ico(o[2]) + o[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="km-f">' + sel("a", "Crypto", [["", "Tutte"]].concat(assets.map(function (a) { return [a, a === "EUR" ? "Euro" : a]; }))) +
+      (kinds.length > 1 ? sel("k", "Tipo di movimento", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))) : "") + sel("p", "Periodo", KM_PER) + "</div>";
+    var buy = ksum(ms, "Acquisto"), sold = ksum(ms, "Vendita");
+    h += '<div class="km-t"><span class="num"><b>' + ms.length + "</b>" + (ms.length === 1 ? " movimento" : " movimenti") + (buy ? " · acquisti <b>" + money(buy) + "</b>" : "") + (sold ? " · vendite <b>" + money(sold) + "</b>" : "") + "</span>" + (f.a || f.k || f.p ? '<button type="button" data-kmreset>Azzera</button>' : "") + "</div>";
+    var keys = [], g = {}, few = {};   // few: crypto con meno di 1 euro in tutto, in un gruppo solo
+    all.forEach(function (m) { var a = m.asset || "EUR"; few[a] = few[a] !== false && val[a] < 1 && (m.kind === "Acquisto" || m.kind === "Saldo iniziale"); });
+    var nf = Object.keys(few).filter(function (a) { return few[a]; }), join = !f.a && nf.length > 1;
+    ms.forEach(function (m) { var k = f.by === "crypto" ? (join && few[m.asset] ? "*" : m.asset || "EUR") : m.date.slice(0, 7); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(m); });
+    if (f.by === "crypto") keys.sort(function (a, b) { return (a === "EUR") - (b === "EUR") || (a === "*") - (b === "*") || ksum(g[b]) - ksum(g[a]); });
+    h += !ms.length ? empty("Nessun movimento con questi filtri.") : '<div class="card kmg">' + keys.map(function (k, i) {
+      var l = g[k], b = l.filter(function (m) { return m.kind === "Acquisto"; }), q = b.reduce(function (a, m) { return a + (m.qty || 0); }, 0), id = f.by + ":" + k;
+      var op = id in f.open ? f.open[id] : keys.length === 1 || ms.length <= 8 || (f.by === "mese" && !i);
+      return '<details data-kmg="' + esc(id) + '"' + (op ? " open" : "") + "><summary>" + ico("chev", "go") + '<span><span class="t">' + (f.by === "crypto" ? (k === "EUR" ? "Euro" : k === "*" ? "Altre, sotto 1 €" : esc(k)) : MONTHS_L[+k.slice(5) - 1] + " " + k.slice(0, 4)) + '</span><span class="m num">' + l.length + (l.length === 1 ? " movimento" : " movimenti") +
+        (f.by === "crypto" && k !== "*" && q && ksum(b) >= 1 ? " · medio " + money(ksum(b) / q) : "") + '</span></span><span class="v num">' + ktot(l) + '</span></summary><div class="kb">' + (k === "*" ? l.map(function (m) { return kMoveRow(m); }).join("") : kmHtml(l, f.by === "crypto")) + "</div></details>";
+    }).join("") + "</div>";
+    return h + '<div class="sub">Euro versati ' + money(s.eur_deposited) + " · prelevati " + money(s.eur_withdrawn) + ". Le ricompense di staking non sono elencate: sono comprese nelle quantità e nel valore di ogni crypto.</div></div>";
   }
+  document.addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-kmg"); if (k && state.km) state.km.open[k] = e.target.open; }, true);
+  document.addEventListener("change", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-km"); if (!k) return; state.km[k] = e.target.value; state.km.open = {}; render(); var n = document.querySelector('[data-km="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
+  $("view").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-kmby]"); if (b) { state.km.by = b.getAttribute("data-kmby"); state.km.open = {}; render(); return; }
+    if (e.target.closest("[data-kmreset]")) { state.km = { by: state.km.by, a: "", k: "", p: "", open: {} }; render(); }
+  });
   function kAsset(a) {
     var s = K().summary, p = (s.positions || []).filter(function (x) { return x.asset === a; })[0];
     var h = backBtn() + '<div class="dhead"><h1>' + esc(a) + "</h1></div>";
@@ -2021,7 +2085,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       cell("Valore", money(p.value)) + cell("Costo", money(p.cost)) + cell("P&amp;L", '<span class="' + cls(p.pnl) + '">' + smoney(p.pnl) + "</span>") +
       cell("Staking ricevuto", kq(p.rewards)) + "</div></div>";
     var ms = s.moves.filter(function (m) { return m.kind !== "Staking" && (m.asset === a || (m.from && m.from[a])); }).reverse();
-    return h + '<div class="card">' + head("swap", "Movimenti", ms.length) + '<div class="trs">' + ms.map(function (m) { return kMoveRow(m, true); }).join("") + "</div></div>";
+    return h + '<div class="card">' + head("swap", "Movimenti", ms.length) + '<div class="kmg"><div class="kb" style="padding:0">' + kmHtml(ms, true) + "</div></div></div>";
   }
   function kHist() {
     return '<div class="card">' + head("history", "Valore del conto Kraken") + '<div class="tip" id="ktip"></div><svg class="chart" id="kchart" height="230"></svg></div>' +
