@@ -862,6 +862,15 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .po-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); } .po-t b { font-size: 17px; color: var(--fg); }
 .po-w { display: flex; gap: 7px; font-size: 13px; line-height: 1.4; color: var(--c3); padding-bottom: 9px; } .po-w .i { margin-top: 1px; } .po-b { display: flex; gap: 8px; } .po-b .l-btn { min-height: 42px; margin: 0; justify-content: center; } .po-b .l-btn:first-child { flex: 1; }
 .po-go { margin-top: 8px; min-height: 36px; padding: 5px 13px; font-size: 13.5px; } .po-d { display: flex; flex-direction: column; gap: 12px; } @media (min-width: 900px) { .po-d { max-width: 640px; } } .po-c { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; } .po-c .chip { padding-left: 2px; padding-right: 2px; justify-content: center; text-align: center; } @media (max-width: 359px) { .po-c .chip { font-size: 12px; } } .po-c .chip::first-letter { text-transform: uppercase; }
+/* tabella delle crypto (23/12/2026): investito e valore in colonna, P&L sotto (telefono) o in una colonna sua */
+.kt { container-type: inline-size; } .kr { display: grid; grid-template-columns: minmax(0, 1fr) 92px 92px 14px; gap: 1px 8px; align-items: center; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: right; }
+.kr > :first-child { text-align: left; min-width: 0; } button.kr { cursor: pointer; } .kr.h { padding: 0 0 6px; border-top: 0; align-items: end; font-size: 12px; line-height: 1.35; color: var(--muted); } .kr.h b { color: var(--fg); font-weight: 600; }
+.kr .a { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; } .kr .b { display: block; font-size: 12px; line-height: 1.4; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kr .pl { grid-column: 1 / 4; font-size: 12.5px; line-height: 1.4; } .kr .pl span + span::before { content: " \00b7  "; } .kr.h .pl { display: none; font-size: 12px; line-height: 1.35; } .kr > .go { grid-column: 4; grid-row: 1; } .kr.tot { padding-bottom: 0; border-top: 2px solid var(--line); }
+@container (min-width: 470px) {
+  .kr { grid-template-columns: minmax(0, 1fr) 104px 104px 104px 14px; gap: 1px 12px; } .kr .pl, .kr.h .pl { display: block; grid-column: 4; } .kr > .go { grid-column: 5; }
+  .kr:not(.h) .pl span { display: block; } .kr .pl span:first-child { font-size: 14.5px; font-weight: 600; } .kr .pl span + span::before { content: none; }
+}
 /* ---- Portafoglio, Condominio e Crypto come Luoghi (23/12/2026): Luoghi e' il riferimento ---- */
 #view.ln { --font-num: var(--font-ui); --band: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
 #view.ln .card > .shead:first-child, #view.ln .card > .chead:first-child, #view.ln .card.meet > .mhead:first-child { margin: -12px -12px 10px; padding: 9px 12px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line); background: var(--band); }
@@ -879,7 +888,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 #view.ln .badge { border: 0; padding: 0; font-size: 12px; line-height: 1.4; } #view.ln .mbadges, #view.ln .com .bl { gap: 2px 12px; } #view.ln .mbadges { margin-top: 4px; } #view.ln .com .bl { margin-top: 0; }
 /* righe */
 #view.ln .item { grid-template-columns: minmax(0, 1fr) auto 14px; padding: 8px 0; align-items: center; } #view.ln .item .ds { margin-top: 0; }
-#view.ln .item .r .num { font-weight: 600; } #view.ln .item .r .pct { font-weight: 400; font-size: 12px; } #view.ln .item .nm { font-size: 12px; line-height: 1.4; }
+#view.ln .item .r .num { font-weight: 600; } #view.ln .item .r .pct { font-weight: 400; font-size: 12px; } #view.ln .item .nm { font-size: 12px; line-height: 1.4; } #view.ln .item .nm.num { white-space: normal; }
 #view.ln .go { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
 #view.ln button.com.wi { grid-template-columns: auto minmax(0, 1fr) 14px; padding: 9px 0; } #view.ln button.com.wi > .go { align-self: center; } #view.ln .com .m { font-size: 12px; } #view.ln .com .t { font-size: 14.5px; line-height: 1.3; } #view.ln .com.wi { gap: 2px 10px; }
 #view.ln .month { padding: 8px 0 3px; } #view.ln .month:first-child { padding-top: 0; }
@@ -948,7 +957,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var CUR = "EUR";
   function money(x, cur, dec) {
     if (x == null || isNaN(x)) return "–";
-    try { return Number(x).toLocaleString("it-IT", { style: "currency", currency: cur || CUR, minimumFractionDigits: dec == null ? 2 : dec, maximumFractionDigits: dec == null ? 2 : dec }); }
+    try { return Number(x).toLocaleString("it-IT", { style: "currency", currency: cur || CUR, useGrouping: "always", minimumFractionDigits: dec == null ? 2 : dec, maximumFractionDigits: dec == null ? 2 : dec }); }
     catch (e) { return num(x, 2) + " " + (cur || CUR); }
   }
   function smoney(x, cur) { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + money(Math.abs(x), cur); }
@@ -1952,8 +1961,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var h = '<div class="home"><div class="kpis">';
     h += '<div class="card kpi big"><div class="lbl">Totale' + updChip((K().meta || {}).updated) + "</div>" + '<div class="val num">' + money(s.total) + "</div>" +
       (s.day_change != null ? '<div class="det num ' + cls(s.day_change) + '">' + smoney(s.day_change) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") + "</div>";
+    h += '<div class="card kpi"><div class="lbl">Investito</div><div class="val num">' + money(s.cost) + '</div><div class="det num" style="color:var(--muted)">ora vale ' + money(s.invested) + "</div></div>";
     h += '<div class="card kpi"><div class="lbl">P&amp;L non realizzato</div><div class="val num ' + cls(s.pnl) + '">' + smoney(s.pnl) + '</div><div class="det num ' + cls(s.pnl) + '">' + (s.pnl_pct != null ? pct(s.pnl_pct) : "–") + "</div></div>";
-    h += '<div class="card kpi"><div class="lbl">In crypto</div><div class="val num">' + money(s.invested) + '</div><div class="det num" style="color:var(--muted)">costo ' + money(s.cost) + "</div></div>";
     h += '<div class="card kpi"><div class="lbl">Liquidità</div><div class="val num">' + money(s.cash) + '</div><div class="det" style="color:var(--muted)">su Kraken</div></div>';
     h += '<div class="card kpi"><div class="lbl">Realizzato</div><div class="val num ' + cls(s.realized) + '">' + smoney(s.realized) + '</div><div class="det num" style="color:var(--muted)">staking ' + money(s.rewards_value) + "</div></div>";
     h += "</div>";
@@ -1969,12 +1978,18 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h += '<div class="card">' + head("target", "Allocazione") + '<div class="alloc"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Allocazione per crypto">' + seg + "</svg><div class=\"legend\">" +
       ps.map(function (p, i) { return '<div class="lg"><i class="sw" style="background:' + kColor(i) + '"></i><span class="nm">' + esc(p.asset) + '</span><span class="num">' + num(p.weight, 1) + "%</span></div>"; }).join("") + "</div></div></div>";
     var dust = s.positions.filter(function (p) { return p.dust; });
-    h += '<div class="card">' + head("list", "Crypto") + '<div class="list">' + s.positions.filter(function (p) { return !p.dust; }).map(function (p) {
-      return '<button type="button" class="item" data-kasset="' + esc(p.asset) + '"><span><span class="sym">' + esc(p.asset) + '</span><div class="nm num">' + kq(p.qty) + (p.price != null ? " × " + money(p.price) : "") + "</div>" +
-        '<div class="nm num">medio ' + (p.unknown_cost ? "sconosciuto" : money(p.avg_price)) + (p.rewards ? " · staking " + kq(p.rewards) : "") + "</div></span>" +
-        '<span class="r"><div class="num">' + money(p.value) + '</div><div class="pct num ' + cls(p.pnl) + '">' + (p.unknown_cost ? "costo sconosciuto" : smoney(p.pnl) + " · " + pct(p.pnl_pct)) + "</div></span>" + ico("chev", "go") + "</button>";
-    }).join("") + "</div>" + (dust.length ? '<div class="sub" style="margin-top:8px">Più ' + dust.length + " briciole sotto 1 € (" + esc(dust.map(function (p) { return p.asset; }).join(", ")) + "): " +
-      money(dust.reduce(function (a, p) { return a + (p.value || 0); }, 0)) + " in tutto.</div>" : "") + "</div>";
+    function kPl(v, p) { return '<span class="pl num ' + cls(v) + '"><span>' + smoney(v) + "</span><span>" + pct(p) + "</span></span>"; }
+    function kCell(a, b) { return '<span class="num"><span class="a">' + a + '</span><span class="b">' + b + "</span></span>"; }
+    function kSum(l, k) { return l.reduce(function (a, p) { return a + (p[k] || 0); }, 0); }
+    h += '<div class="card">' + head("list", "Crypto") + '<div class="kt"><div class="kr h"><span>Crypto<br>quantità</span><span><b>Investito</b><br>prezzo medio</span><span><b>Valore</b><br>prezzo ora</span><span class="pl"><b>P&amp;L</b><br>rendimento</span></div>' +
+      s.positions.filter(function (p) { return !p.dust; }).map(function (p) {
+        return '<button type="button" class="kr" data-kasset="' + esc(p.asset) + '">' + kCell(esc(p.asset), Number(p.qty).toLocaleString("it-IT", { maximumFractionDigits: p.qty >= 1 ? 4 : 6 })) +
+          (p.unknown_cost ? kCell("–", "sconosciuto") : kCell(money(p.cost), money(p.avg_price))) + kCell(money(p.value), money(p.price)) +
+          (p.unknown_cost || p.value == null ? '<span class="pl b">costo sconosciuto</span>' : kPl(p.pnl, p.pnl_pct)) + ico("chev", "go") + "</button>";
+      }).join("") +
+      (dust.length ? '<div class="kr">' + kCell(dust.length > 1 ? "Altre " + dust.length : "Altra", esc(dust.map(function (p) { return p.asset; }).join(", "))) + kCell(money(kSum(dust, "cost")), "&nbsp;") + kCell(money(kSum(dust, "value")), "&nbsp;") +
+        kPl(kSum(dust, "value") - kSum(dust, "cost"), kSum(dust, "cost") > 0 ? (kSum(dust, "value") / kSum(dust, "cost") - 1) * 100 : null) + "</div>" : "") +
+      '<div class="kr tot">' + kCell("Totale", "") + kCell(money(s.cost), "") + kCell(money(s.invested), "") + kPl(s.pnl, s.pnl_pct) + "</div></div></div>";
     if (s.window_start) h += '<div class="sub">Movimenti dal ' + dmy(s.window_start) + ": per le crypto già possedute allora, il costo di carico è il prezzo di quel giorno.</div>";
     if (s.unknown_cost && s.unknown_cost.length) h += '<div class="msg">Costo di carico sconosciuto per ' + esc(s.unknown_cost.join(", ")) + ": sono arrivate su Kraken da fuori. Indica il prezzo medio in config/crypto.toml.</div>";
     return h + "</div>";
