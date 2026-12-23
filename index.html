@@ -543,9 +543,10 @@ img.l-broken { opacity: .35; }
 .l-tbtns .l-btn { padding: 8px 10px; font-size: 13.5px; white-space: nowrap; }
 .l-tripw { display: flex; flex-direction: column; gap: 10px; padding-bottom: 76px; }
 .l-tripr { padding-bottom: 0; }
-.l-tripttl { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); min-width: 0; }
-.l-tripttl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .l-tripttl b { color: var(--fg); }
-.l-tripttl .i { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.l-tripttl { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px 12px 7px 7px; font: inherit; color: inherit; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; }
+.l-tripttl .l-tth { width: 42px; height: 42px; flex: none; border-radius: 9px; object-fit: cover; } .l-tripttl .l-sbody { flex: 1; min-width: 0; line-height: 1.25; } .l-tripttl .l-sbody > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-tripttl .k { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); } .l-tripttl .t { font-size: 16px; font-weight: 700; } .l-tripttl .t small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+@media (hover: hover) { .l-tripttl:hover { border-color: var(--accent); } }
 .l-ttabs button { font-size: 13px; padding: 8px 2px; white-space: nowrap; }
 .l-ttabs .count { margin-left: 5px; font-size: 10.5px; padding: 0 5px; }
 .l-tr { margin: 4px 0 6px; }
@@ -3061,6 +3062,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       '<a class="l-btn ghost" href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent(q) + "/@" + p.lat + "," + p.lng + ",12z") + '" target="_blank" rel="noopener" data-ext>' + ico("search") + "Google Maps</a></div>";
   }
   function tKmTxt(km) { return num(km, km < 10 ? 1 : 0) + " km"; }
+  function lTripHead(p, k) {   // testata di "Scegli le tappe" e "Percorso": foto e nome del luogo, si tocca per tornare alla scheda (23/12/2026)
+    var dove = [p.citta && p.citta !== p.nome ? p.citta : "", p.regione].filter(Boolean).join(" \u00b7 ");
+    return '<button type="button" class="l-tripttl" data-ltplace="' + esc(p.id) + '" title="Apri la scheda" aria-label="' + k + " per " + esc(p.nome) + ': apri la scheda">' + lImg((p.foto || [])[0], true, "l-tth") +
+      '<span class="l-sbody"><span class="k">' + k + '</span><span class="t">' + esc(p.nome) + (dove ? " <small>" + esc(dove) + "</small>" : "") + '</span></span><span class="l-chev">' + ico("chev") + "</span></button>";
+  }
   function lTrip(id) {
     var st = lState(); if (st) return st;
     var p = L.luoghi[id]; if (!p || p.lat == null) return backBtn() + empty("Luogo non trovato.");
@@ -3071,7 +3077,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (tab === "camp" && !LCAMP[id]) setTimeout(function () { lCamps(id, state.lcampkm || 25); }, 0);
     if (tab === "park" && !LPARK[id]) setTimeout(function () { lParks(id, 10); }, 0);
     var n = function (c) { return c && c.list ? '<span class="count">' + c.list.length + "</span>" : ""; };
-    var h = backBtn() + '<div class="l-tripw"><div class="l-tripttl">' + ico("van") + "<span>Tappe per <b>" + esc(p.nome) + "</b></span></div>" +
+    var h = backBtn() + '<div class="l-tripw">' + lTripHead(p, "Scegli le tappe") +
       '<div class="l-seg l-ttabs" role="group" aria-label="Tipo di tappa">' + [["see", "Da vedere", LSIGHT[id]], ["camp", "Campeggi", LCAMP[id]], ["park", "Parcheggi", LPARK[id]]].map(function (x) {
         return '<button type="button" data-lttab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '" class="acc">' + x[1] + n(x[2]) + "</button>"; }).join("") + "</div>";
     var rows = "", c;
@@ -3173,7 +3179,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var p = L.luoghi[id]; if (!p || p.lat == null) return backBtn() + empty("Luogo non trovato.");
     p.id = id;
     lStartLL(); var ts = tStops(p), sb = lStartBlock();
-    var h = backBtn() + '<div class="l-tripw l-tripr"><div class="l-tripttl">' + ico("route") + "<span>Percorso per <b>" + esc(p.nome) + "</b></span></div>" +
+    var h = backBtn() + '<div class="l-tripw l-tripr">' + lTripHead(p, "Percorso") +
       '<div class="card l-route">' + sb.h + "</div>";
     if (!ts.length) return h + '<div class="card"><div class="sub">Nessuna tappa scelta.</div><button type="button" class="l-btn ghost" data-ltrip="' + esc(id) + '">' + ico("plus") + "Aggiungi tappe</button></div></div>";
     var place = { k: "", n: p.nome, lat: p.lat, lng: p.lng, d: "il luogo" }, pts = tOrder(p, ts, place);   // il luogo dopo il parcheggio
@@ -3637,6 +3643,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (e.target.closest("[data-lsightretry]")) { delete LSIGHT[state.conid]; lSights(state.conid); return; }
     var tp = e.target.closest("[data-ltrip]"); if (tp) { state.trip = null; state.ttab = tp.getAttribute("data-lttab2") || state.ttab || "see"; go("l-trip", tp.getAttribute("data-ltrip")); return; }
     var tr = e.target.closest("[data-ltroute]"); if (tr) { go("l-troute", tr.getAttribute("data-ltroute")); return; }
+    var th = e.target.closest("[data-ltplace]"); if (th) { if (state.from === "l-place") history.back(); else { state.lphoto = 0; state.ldesc = false; go("l-place", th.getAttribute("data-ltplace")); } return; }
     var tt = e.target.closest("[data-lttab]"); if (tt) { state.ttab = tt.getAttribute("data-lttab"); render(); return; }
     var nd = e.target.closest("[data-lnowdel]"); if (nd) { var np = L.luoghi[nd.getAttribute("data-lid")], nt = np && tStops(np)[+nd.getAttribute("data-lnowdel")]; if (nt) lQuick(nd.getAttribute("data-lid"), nt); return; }
     var qd = e.target.closest("[data-lqdel]"); if (qd) { var qp = L.luoghi[state.conid], qt = qp && tStops(qp)[+qd.getAttribute("data-lqdel")]; if (qt) lQuick(state.conid, qt); return; }
