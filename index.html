@@ -802,6 +802,13 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
 .wk-c details { margin: 0 0 13px; } .wk-c summary { display: inline-flex; align-items: center; min-height: 34px; padding: 3px 13px; border-radius: 9px; background: var(--btn); color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; } .wk-c summary::-webkit-details-marker { display: none; } .wk-c details[open] summary { margin-bottom: 8px; }
 .wk-f { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); } .wk-w { padding: 34px 0; text-align: center; color: var(--muted); } .wk-w .btn { margin-top: 12px; }
 html.wk-on, html.wk-on body { overflow: hidden; }
+/* ricerca nei luoghi (23/12/2026) */
+.lf-h { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--surface); border-bottom: 1px solid var(--line); } .lf-h .l-ib { flex: none; height: 40px; }
+.lf-in { flex: 1; min-width: 0; position: relative; } .lf-in .i { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; color: var(--muted); pointer-events: none; } .lf-in input { height: 40px; padding: 0 10px 0 36px; font-size: 16px; border-radius: 10px; -webkit-appearance: none; appearance: none; }
+.lf-r { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(16px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px)); }
+.lf-n { padding: 9px 14px; font-size: 12px; color: var(--muted); } .lf-r .l-place { border-top: 1px solid var(--line); } .lf-r mark { background: color-mix(in srgb, #F5B301 32%, transparent); color: inherit; border-radius: 3px; }
+.lf-x { display: flex; gap: 6px; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .lf-x .i { flex: none; width: 14px; height: 14px; margin-top: 1.5px; } .lf-x .k-see { color: var(--see, #A78BFA); } .lf-x > span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.lf-e { padding: 26px 20px; text-align: center; font-size: 14px; color: var(--muted); } .lf-e b { display: block; margin-bottom: 4px; color: var(--fg); overflow-wrap: anywhere; } .lf-e .l-btn { margin-top: 14px; }
 /* Wikipedia in una finestra dal basso come quella dei parcheggi, alta quasi tutto lo schermo; il piano (.pl) resta a schermo intero */
 .l-sheet.wks { top: calc(34px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); max-width: 780px; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .wks .wk-h { padding: 9px 12px; }
@@ -852,7 +859,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 <div class="app">
   <header>
     <div class="hleft"><button type="button" class="back crumb" id="crumb" hidden>Tutti i servizi</button><h1 id="title">Personal HUB</h1></div>
-    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
+    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="find" title="Cerca nei luoghi" aria-label="Cerca nei luoghi" hidden></button><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
   </header>
   <div class="msg" id="msg" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Sezioni" hidden>
@@ -1110,6 +1117,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   window.addEventListener("popstate", function (e) {
     var s = e.state || { view: "hub" };
+    if (FIND) { findClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (PLAN && !s.plan && !WK) { planClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (PIN) { pinClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (WK && WK.stack.length && !s.wiki) { history.pushState(Object.assign({}, s, { wiki: WK.url }), ""); wkBack(); return; }   // tasto Indietro del telefono: prima la voce precedente
@@ -1145,7 +1153,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
   var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
-  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (PIN || PLAN) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
+  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (PIN || PLAN || FIND) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
 
@@ -1181,6 +1189,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     $("foot").hidden = hub || !sv.foot() || v === "home" || v === "k-home";   // nelle due Sintesi la data sta in alto, accanto al totale (22/12/2026)
        // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
     $("eye").hidden = !hub;
+    $("find").hidden = !(sv && sv.id === "luoghi" && L && v !== "l-edit" && v !== "l-add"); if (!$("find").hidden && !$("find").firstChild) $("find").innerHTML = ico("search");
     if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
     // nelle sezioni: "Personal HUB › <sezione>"; toccando Personal HUB si torna sempre al menu iniziale (20/12/2026)
@@ -3866,6 +3875,96 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && WK) wkBack(); });
 
+  // ---------------------------------------------------------------- ricerca nei luoghi (23/12/2026)
+  // Solo nei dati gia' aperti: nome, citta', regione, paese, periodo, note, descrizione e tappe del viaggio. Niente esce dal telefono.
+  var FIND = null, FINDQ = "";
+  function fFold(t) {   // minuscole, senza accenti ne' punteggiatura; stessa lunghezza dell'originale, cosi' si sa cosa evidenziare
+    return t.split("").map(function (c) { var x = c.normalize("NFD").charAt(0).toLowerCase(); return x.length === 1 && /[\p{L}\p{N}]/u.test(x) ? x : " "; }).join("");
+  }
+  function fHits(t, w, inside) {   // posizioni della parola: a inizio parola, o anche dentro se ha almeno 3 lettere
+    var f = " " + fFold(t), out = [], i = -1;
+    while ((i = f.indexOf(w, i + 1)) >= 0) if (i > 0 && (f.charAt(i - 1) === " " || inside && w.length > 2)) out.push(i - 1);
+    return out;
+  }
+  function fMark(t, ws, inside) {
+    var on = [], h = "", i = 0, j; ws.forEach(function (w) { fHits(t, w, inside).forEach(function (a) { for (var k = a; k < a + w.length; k++) on[k] = 1; }); });
+    while (i < t.length) { j = i; while (j < t.length && !!on[j] === !!on[i]) j++; h += on[i] ? "<mark>" + esc(t.slice(i, j)) + "</mark>" : esc(t.slice(i, j)); i = j; }
+    return h;
+  }
+  function fPiece(t, ws) {   // un pezzetto del testo attorno alla prima parola trovata
+    var a = Math.min.apply(null, ws.map(function (w) { var x = fHits(t, w); return x.length ? x[0] : 1e9; })), s = a > 34 ? t.indexOf(" ", a - 34) + 1 : 0, e = s + 120;
+    if (s > a) s = a; if (e < t.length) { var b = t.lastIndexOf(" ", e); e = b > a ? b : e; }
+    return (s ? "\u2026" : "") + fMark(t.slice(s, e), ws) + (e < t.length ? "\u2026" : "");
+  }
+  function fSearch(q) {
+    var ws = fFold(q.normalize("NFC")).split(" ").filter(Boolean); if (!ws.length) return null;
+    return { ws: ws, list: lAll().map(function (p) {
+      var S = function (x) { return String(x || "").normalize("NFC").replace(/\s+/g, " ").trim(); }, seen = {};
+      var o = { p: p, nome: S(p.nome), dove: [p.citta, p.regione, p.paese].map(S).filter(function (x) { var k = fFold(x); return x && !seen[k] && (seen[k] = 1); }).join(" \u00b7 "), note: S(p.note), descr: S(p.descrizione), per: S(p.periodo), x: [], s: 0 }, rest = [];
+      var ok = ws.every(function (w) {
+        var n = fHits(o.nome, w, true), st = tStops(p).filter(function (t) { return fHits(S(t.n), w, true).length; });
+        if (n.length) { o.s += n[0] === 0 ? 0 : 1; return true; }
+        if (fHits(o.dove, w, true).length) { o.s += 2; return true; }
+        rest.push(w);
+        if (st.length) { o.s += 3; st.forEach(function (t) { if (o.x.indexOf(t) < 0) o.x.push(t); }); return true; }
+        if (fHits(o.note, w).length) { o.s += 4; o.n = 1; return true; }
+        if (fHits(o.per, w).length) { o.s += 4; o.t = 1; return true; }
+        if (fHits(o.descr, w).length) { o.s += 6; o.d = 1; return true; }
+        return false;
+      });
+      if (!ok) return null;
+      var line = function (ic, h, c) { return '<span class="lf-x">' + ico(ic, c || "") + "<span>" + h + "</span></span>"; };
+      o.h = o.x.slice(0, 3).map(function (t) { return line(TRIP_K[t.k][1], fMark(S(t.n), rest, true)); }).concat(o.n ? [line("pin", fPiece(o.note, rest))] : [], o.t ? [line("calendar", fMark(o.per, rest))] : [], o.d ? [line("list", fPiece(o.descr, rest))] : []).join("");
+      return o;
+    }).filter(Boolean).sort(function (a, b) { return a.s - b.s || a.nome.localeCompare(b.nome); }) };
+  }
+  function findFill() {
+    var b = FIND.el.querySelector(".lf-r"), q = FIND.el.querySelector("input").value, f = fSearch(q); FINDQ = q; b.scrollTop = 0;
+    if (!f) { b.innerHTML = '<div class="lf-e">Scrivi un nome, una citt\u00e0, un paese,<br>una parola delle tue note o una tappa.</div>'; return; }
+    if (!f.list.length) { b.innerHTML = '<div class="lf-e" role="status"><b>Nessun luogo per \u201c' + esc(q.trim()) + '\u201d</b>Prova con meno lettere o con una parola sola.</div>'; return; }
+    b.innerHTML = '<div class="lf-n" role="status">' + f.list.length + (f.list.length === 1 ? " luogo" : " luoghi") + "</div>" + f.list.map(function (o) {
+      var p = o.p; return '<button type="button" class="l-place" data-lfp="' + esc(p.id) + '">' + lImg((p.foto || [])[0], true, "l-pth") + '<span><span class="t">' + lFlag(p.cc || lCC(p.paese), p.paese) + fMark(o.nome, f.ws, true) + (p.prossimo ? ico("van", "l-staric") : "") +
+        '</span><span class="m">' + fMark(o.dove, f.ws, true) + "</span>" + o.h + '</span><span class="l-chev">' + ico("chev") + "</span></button>";
+    }).join("");
+    lFillPhotos();
+  }
+  function findOpen() {
+    if (FIND || PIN || PLAN || WK || !L || $("find").hidden || document.querySelector(".l-sheetw:not(.out)")) return;
+    var w = document.createElement("div"); w.className = "l-sheetw";
+    w.innerHTML = '<div class="l-dim" data-fx></div><div class="l-sheet wks" role="dialog" aria-modal="true" aria-label="Cerca nei luoghi"><div class="lf-h"><div class="lf-in">' + ico("search") + '<input class="l-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Cerca nei luoghi" aria-label="Cerca nei luoghi"></div>' +
+      '<button type="button" class="l-ib" data-fx title="Chiudi" aria-label="Chiudi">' + ico("x") + '</button></div><div class="lf-r"></div></div>';
+    var i = w.querySelector("input"), vv = window.visualViewport; i.value = FINDQ;
+    FIND = { el: w, from: document.activeElement, rest: Array.prototype.filter.call(document.body.children, function (y) { return !/^(SCRIPT|STYLE)$/.test(y.tagName) && !y.inert; }),
+      size: function () { w.querySelector(".wks").style.bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + "px"; } };   // con la tastiera aperta i risultati restano sopra
+    FIND.rest.forEach(function (y) { y.inert = true; });
+    w.addEventListener("click", function (e) {
+      if (e.target.closest("[data-fx]")) { history.back(); return; }
+      var a = e.target.closest("[data-lfp]"); if (a) { var id = a.getAttribute("data-lfp"); FIND.then = function () { if (state.view === "l-place" && state.conid === id) return; state.lphoto = 0; state.ldesc = false; go("l-place", id); }; history.back(); }
+    });
+    i.addEventListener("input", findFill);
+    i.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); history.back(); }
+      else if (e.key === "Enter") { e.preventDefault(); if (matchMedia("(pointer: coarse)").matches) i.blur(); else { var a = w.querySelector("[data-lfp]"); if (a) a.click(); } }   // sul telefono chiude la tastiera, sul computer apre il primo
+    });
+    document.body.appendChild(w); document.documentElement.classList.add("wk-on"); backButton(true); if (inTg) lSwipes(false);
+    history.pushState(Object.assign({}, history.state || { view: state.view, conid: state.conid, from: state.from, tab: state.tab }, { find: 1 }), "");
+    if (vv) vv.addEventListener("resize", FIND.size);
+    findFill(); i.focus({ preventScroll: true }); i.select();
+    setTimeout(function () { w.classList.add("in"); }, 10);
+  }
+  function findClose() {
+    var me = FIND; if (!me) return; FIND = null; if (window.visualViewport) window.visualViewport.removeEventListener("resize", me.size);
+    me.rest.forEach(function (y) { y.inert = false; }); document.documentElement.classList.remove("wk-on"); if (inTg) lSwipes(true);
+    me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200);
+    if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
+    if (me.then) setTimeout(me.then, 0);
+  }
+  $("find").addEventListener("click", findOpen);
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" && !$("find").hidden) { e.preventDefault(); findOpen(); }
+    else if (e.key === "Escape" && FIND) history.back();
+  });
+
   // ---------------------------------------------------------------- scheda rapida di campeggi e parcheggi (23/12/2026)
   // Satellite sul punto esatto; foto libere di Wikimedia Commons scattate entro 300 m, se ce ne sono; le foto e le recensioni
   // della struttura stanno in Google Maps, che le darebbe all'app solo con un servizio a pagamento.
@@ -4021,7 +4120,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     me.rest.forEach(function (x) { x.inert = false; }); document.documentElement.classList.remove("wk-on"); if (inTg) lSwipes(true);
     me.el.classList.remove("in"); setTimeout(function () { me.el.remove(); }, 180);
     if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
-    if (me.then) me.then();
+    if (me.then) setTimeout(me.then, 0);   // dopo che popstate ha finito, altrimenti rimette la schermata di prima
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && PLAN && !WK) history.back(); });
 
