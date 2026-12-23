@@ -651,7 +651,7 @@ textarea.l-in { resize: vertical; min-height: 70px; }
 .l-sug.on .l-tick { background: var(--accent); } .l-tick .i { width: 14px; height: 14px; }
 .l-cred { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #fff; background: rgba(0, 0, 0, .55); padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .l-credit { margin-top: -8px; font-size: 11px; }
-.l-toast { position: fixed; left: 50%; bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; background: var(--surface);
+.l-toast { position: fixed; left: 50%; bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; background: var(--surface);
   color: var(--fg); border: 1px solid var(--up); border-radius: 999px; padding: 8px 16px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: opacity .4s; }
 .l-toast.err { border-color: var(--down); } .l-toast.out { opacity: 0; }
 .l-toast.undo { display: flex; align-items: center; gap: 12px; border-radius: 12px; border-color: var(--line); padding: 8px 8px 8px 14px; overflow: hidden; max-width: calc(100vw - 28px); width: max-content; }
@@ -1392,6 +1392,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+    share: '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.6" r="2.6"/><circle cx="17.5" cy="18.4" r="2.6"/><path d="M8.3 10.7l6.9-3.8M8.3 13.3l6.9 3.8"/>',
     landmark: '<path d="M3 20h18M4 10h16M12 3l8 5H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',
     park: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>',
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
@@ -3792,6 +3793,15 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return WK_C[k];
   }
   function wkOut(u) { if (inTg && tg.openLink) { try { tg.openLink(u); return; } catch (e) {} } window.open(u, "_blank", "noopener"); }
+  // Condividi: sul telefono il menu del sistema (WhatsApp, Messaggi...); se manca, la scelta della chat di Telegram; nel browser copia il link
+  function wkShare(u, name) {
+    function other() {
+      if (inTg && tg.openTelegramLink) { try { tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(u) + "&text=" + encodeURIComponent(name)); return; } catch (e) {} }
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("Link copiato"); }, function () { toast("Non riesco a copiare il link", true); });
+    }
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({ title: name, url: u }).catch(function (e) { if (!e || e.name !== "AbortError") other(); });
+    else other();
+  }
   function wkLink(e) {   // i link dei pannelli sopra l'app: Wikipedia si legge qui, il resto passa da Telegram
     var a = e.target.closest("a[data-ext]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return false;
     e.preventDefault(); var n = a.querySelector(".t"); if (wkUrl(a.href)) wkOpen(a.href, n ? n.textContent : ""); else wkOut(a.href); return true;
@@ -3800,12 +3810,13 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var w = wkUrl(u); if (!w) return;
     if (!WK) {
       var el = document.createElement("div"); el.className = "l-sheetw";
-      el.innerHTML = '<div class="l-dim" data-wkx></div><div class="l-sheet wks" role="dialog" aria-modal="true" aria-label="Wikipedia"><div class="wk-h"><span class="l-tdot k-see" aria-hidden="true">' + ico("landmark") + '</span><span class="t"></span><button type="button" class="l-ib" data-wko title="Apri su Wikipedia" aria-label="Apri su Wikipedia">' + ico("ext") + '</button><button type="button" class="l-ib" data-wkx title="Chiudi Wikipedia" aria-label="Chiudi Wikipedia">' + ico("x") + '</button></div><div class="wk-b" tabindex="-1"><div class="wk-c"></div></div></div>';
+      el.innerHTML = '<div class="l-dim" data-wkx></div><div class="l-sheet wks" role="dialog" aria-modal="true" aria-label="Wikipedia"><div class="wk-h"><span class="l-tdot k-see" aria-hidden="true">' + ico("landmark") + '</span><span class="t"></span><button type="button" class="l-ib" data-wks title="Condividi" aria-label="Condividi">' + ico("share") + '</button><button type="button" class="l-ib" data-wko title="Apri su Wikipedia" aria-label="Apri su Wikipedia">' + ico("ext") + '</button><button type="button" class="l-ib" data-wkx title="Chiudi Wikipedia" aria-label="Chiudi Wikipedia">' + ico("x") + '</button></div><div class="wk-b" tabindex="-1"><div class="wk-c"></div></div></div>';
       WK = { el: el, from: document.activeElement, rest: Array.prototype.filter.call(document.body.children, function (x) { return !/^(SCRIPT|STYLE)$/.test(x.tagName) && !x.inert; }), pos: {}, stack: [] };
       WK.rest.forEach(function (x) { x.inert = true; });
       el.addEventListener("click", function (e) {
         if (e.target.closest("[data-wkx]")) { WK.stack = []; wkBack(); return; }
         if (e.target.closest("[data-wko]")) { wkOut(WK.real || WK.url); return; }
+        if (e.target.closest("[data-wks]")) { wkShare(WK.real || WK.url, el.querySelector(".t").textContent); return; }
         if (e.target.closest("[data-wkr]")) { wkShow(WK.url); return; }
         var a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
         if (a.hasAttribute("data-wk") && wkUrl(a.href)) { e.preventDefault(); wkOpen(a.href, a.textContent); } else if (a.hasAttribute("data-ext")) { e.preventDefault(); wkOut(a.href); }
