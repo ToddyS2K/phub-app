@@ -176,6 +176,7 @@ button.tile:hover { border-color: var(--accent); }
 .ic.ic-portfolio { background: linear-gradient(150deg, #3B82F6, #1E3A8A); }
 .ic.ic-condominio { background: linear-gradient(150deg, #14B8A6, #115E59); }
 .ic.ic-crypto { background: linear-gradient(150deg, #F59E0B, #92400E); }
+.ic.ic-settings { background: linear-gradient(150deg, #64748B, #334155); }
 .ic.ic-luoghi { background: linear-gradient(150deg, #8B5CF6, #4C1D95); }
 .tile .nm { font-weight: 600; font-size: 16px; }
 .tile .big { font-size: 24px; font-weight: 500; }
@@ -461,6 +462,11 @@ img.l-broken { opacity: .35; }
 .l-warn summary > .i { width: 22px; height: 22px; flex: none; } .l-warn b { display: block; font-size: 14.5px; line-height: 1.3; } .l-warn .m { display: block; font-size: 12px; color: var(--muted); } .l-warn summary .m, .l-warn summary .l-chev { color: #3d2e00; } .l-warn[open] .l-chev { transform: rotate(180deg); }
 .l-wrow { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 12px; color: var(--fg); text-decoration: none; } .l-wrow + .l-wrow, .l-wsrc { border-top: 1px solid var(--line); } .l-wrow .t { display: block; font-weight: 600; } .l-wrow > .i { color: var(--accent); flex: none; } .l-warn .l-sbody { flex: 1; min-width: 0; } .pl-side > .l-warn, .pl-side > .l-wno { margin-top: 10px; }
 .l-wsrc { padding: 6px 12px 8px; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.op { display: grid; gap: 12px; max-width: 620px; } .op .card { display: grid; gap: 10px; }
+.op-r { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; } .op-r .l-btn { width: auto; margin: 0; padding-left: 14px; padding-right: 14px; } .op-f > span:first-child { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.op-i { position: relative; display: block; } .op-i .l-in { width: 100%; padding-right: 26px; } .op-i i { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--muted); pointer-events: none; }
+.op .l-home .l-in { min-height: 40px; }
+@media (max-width: 350px) { .op-r .l-btn .i, #sub { display: none; } }
 .l-wno { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); } .l-wno .i { width: 14px; height: 14px; flex: none; }
 .l-jdiff { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 10px; border-radius: 9px; font-size: 13px; background: color-mix(in srgb, #E0A100 14%, transparent); }
 .l-jdiff > span { flex: 1; min-width: 0; } .l-jdiff b { display: block; font-size: 15px; line-height: 1.3; white-space: nowrap; } .l-jdiff .m { font-size: 12px; color: var(--muted); } .l-jdiff.ok b { display: inline; font-size: inherit; } .l-jdiff .l-go { gap: 6px; background: var(--surface); }
@@ -865,7 +871,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 <div class="app">
   <header>
     <div class="hleft"><button type="button" class="back crumb" id="crumb" hidden>Tutti i servizi</button><h1 id="title">Personal HUB</h1></div>
-    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="find" title="Cerca nei luoghi" aria-label="Cerca nei luoghi" hidden></button><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
+    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="find" title="Cerca nei luoghi" aria-label="Cerca nei luoghi" hidden></button><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="gear" title="Impostazioni" aria-label="Impostazioni" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
   </header>
   <div class="msg" id="msg" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Sezioni" hidden>
@@ -915,7 +921,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function smoney(x, cur) { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + money(Math.abs(x), cur); }
   // importi nascosti nella pagina dei servizi finche non si tocca l'occhio (a ogni apertura ripartono nascosti)
-  var SHOW_AMT = false;
+  var SHOW_AMT = opt("importi") === "1";
+  // preferenze di questo dispositivo (23/12/2026): "importi" 1 = visibili all'avvio, "avvio" hub = si apre sempre il menu iniziale
+  function opt(k, v) { try { if (v === undefined) return localStorage.getItem("phub_opt_" + k) || ""; localStorage.setItem("phub_opt_" + k, v); } catch (e) {} return v || ""; }
   function amt(s) { return SHOW_AMT ? s : '<span class="masked" aria-label="importo nascosto">••••••</span>'; }
   // riquadro con i soli pallini: niente cifre, percentuali o colori che facciano capire l'andamento
   function maskTile(day, pnl, src) {
@@ -1083,6 +1091,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (e.target.closest("[data-brand]") && state.view !== "hub") { leave(function () { go("hub"); }); return; }
     if (e.target.closest("[data-svhome]")) { var sv = serviceOf(state.view), first = sv && sv.tabs[0][0]; if (first && state.view !== first) leave(function () { go(first); }); else window.scrollTo(0, 0); }
   });
+  $("gear").addEventListener("click", function () { go("settings"); });
   $("eye").addEventListener("click", function () { SHOW_AMT = !SHOW_AMT; render(); });
 
   function go(view, conid, push) {
@@ -1158,7 +1167,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!inTg || !tg.BackButton) return;
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
-  var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
+  var DETAIL = { settings: "hub", asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
   if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (PIN || PLAN || FIND) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
@@ -1173,18 +1182,20 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function serviceOf(v) {
     if (v === "hub") return null;
+    if (v === "settings") return SETTINGS;
     if (DETAIL[v]) return byId(DETAIL[v]);
     return SERVICES.filter(function (s) { return s.tabs.some(function (t) { return t[0] === v; }); })[0] || null;
   }
+  var SETTINGS = { id: "settings", name: "Impostazioni", view: "settings", tabs: [["settings", "Impostazioni", "gear"]], foot: function () { return ""; } };   // non e' un servizio: niente riquadro e niente menu
   function byId(id) { return SERVICES.filter(function (s) { return s.id === id; })[0]; }
 
   function render() {
     if (LDRAG) { LDRAG.again = true; return; }   // durante un trascinamento la pagina non si ridisegna
     var v = state.view, hub = v === "hub", sv = serviceOf(v), grip = document.activeElement && document.activeElement.getAttribute("data-lgrip");
     if (!hub && !sv) { state.view = v = "hub"; hub = true; }
-    $("tabs").hidden = hub;   // il menu resta anche nelle pagine di dettaglio (22/12/2026, richiesta di Marco)
+    $("tabs").hidden = hub || v === "settings";   // il menu resta anche nelle pagine di dettaglio (22/12/2026, richiesta di Marco)
     state.tab = tabOf(v);
-    if (sv) lastUsed(sv.id);
+    if (sv && sv !== SETTINGS) lastUsed(sv.id);
     var act = document.activeElement, had = act && $("tabs").contains(act) ? act.getAttribute("data-view") : null;
     if (sv) $("tabs").setAttribute("aria-label", "Sezioni di " + sv.name);
     if (sv) $("tabs").innerHTML = '<button type="button" class="thome" data-home title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' + logoImg() + "<span>Hub</span></button>" + sv.tabs.map(function (t) { return '<button type="button" data-view="' + t[0] + '"' + (t[0] === state.tab ? ' class="on" aria-current="' + (t[0] === v ? "page" : "true") + '"' : "") + ">" + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
@@ -1194,7 +1205,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub || !sv.foot() || v === "home" || v === "k-home";   // nelle due Sintesi la data sta in alto, accanto al totale (22/12/2026)
        // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
-    $("eye").hidden = !hub;
+    $("eye").hidden = $("gear").hidden = !hub; if (hub && !$("gear").firstChild) $("gear").innerHTML = ico("gear");
     $("find").hidden = !(sv && sv.id === "luoghi" && L && v !== "l-edit" && v !== "l-add"); if (!$("find").hidden && !$("find").firstChild) $("find").innerHTML = ico("search");
     if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
@@ -1240,6 +1251,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var TAB_SHORT = { home: "Sintesi", trades: "Operaz.", "k-home": "Sintesi", "k-moves": "Movim.", "c-todo": "Evidenza", "c-meet": "Riunioni",
     "c-coms": "Avvisi", "c-cases": "Pratiche", "c-spese": "Spese", "c-norme": "Regole" };
   var VIEWS = {
+    settings: function () { return viewSettings(); },
     home: function () { return viewHome(); }, assets: function () { return viewAssets(); },
     trades: function () { return viewTrades(); }, history: function () { return viewHistory(); }, pac: function () { return viewPac(); },
     asset: function () { return viewAsset(state.conid); },
@@ -1271,6 +1283,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="14" width="3" height="3.5" rx=".5"/><rect x="10.5" y="12" width="3" height="5.5" rx=".5"/><rect x="16" y="10.5" width="3" height="7" rx=".5"/><path d="M4.5 9l4.5-3.5 4 2.5 6.5-5"/><path d="M16.5 3H19.5v3"/></svg>',
     condominio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M15 9.5h3a1 1 0 0 1 1 1V21"/><path d="M8 8h.5M11.5 8h.5M8 11.5h.5M11.5 11.5h.5M8 15h.5M11.5 15h.5"/><path d="M9 21v-2.5h3V21"/></svg>',
     crypto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 7.6v8.8M9.8 7.6h3.1a2.1 2.1 0 0 1 0 4.2H9.8M9.8 11.8h3.5a2.3 2.3 0 0 1 0 4.6H9.8"/><path d="M11.2 6.2v1.4M11.2 16.4v1.4"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',
     soon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v10M7 12h10"/></svg>'
   };
   // disegni di sfondo dei riquadri (maschere: il colore e la trasparenza li da il CSS)
@@ -1342,6 +1355,45 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (id && id !== LAST_SV) { LAST_SV = id; try { localStorage.setItem(LAST_KEY, id); } catch (e) {} }
     return LAST_SV;
   }
+  // ---- Impostazioni (23/12/2026, richiesta di Marco). Misure del camper e casa stanno nell'archivio dei Luoghi, valgono su
+  // tutti i dispositivi; partenza e avvio sono preferenze di questo dispositivo.
+  function viewSettings() {
+    function sw(k, on, ic, t, m) { return '<button type="button" class="l-toggle" role="switch" data-optsw="' + k + '" aria-checked="' + on + '">' + ico(ic) + '<span class="l-sbody"><span class="t">' + t + '</span><span class="m">' + m + '</span></span><span class="l-sw" aria-hidden="true"></span></button>'; }
+    var c = lCamper(), d = state.optc || {}, hub1 = opt("avvio") === "hub";
+    function inp(k, t) { return '<label class="op-f"><span>' + t + '</span><span class="op-i"><input class="l-in num" type="text" inputmode="decimal" autocomplete="off" data-optc="' + k + '" value="' + esc(d[k] != null ? d[k] : num(c[k], 2)) + '"><i>m</i></span></label>'; }
+    return backBtn() + '<div class="op"><div class="card">' + head("van", "Il mio camper") + (!L ? '<div class="sub">' + (LERR ? "Luoghi non raggiungibili: " + esc(LERR) : "Carico i dati\u2026") + "</div>" :
+      '<div class="op-r">' + inp("h", "Altezza") + inp("w", "Larghezza") + '<button type="button" class="l-btn" data-optcsave' + (LCAMP_BUSY ? " disabled" : "") + ">" + ico("check") + "Salva</button></div>" +
+      '<div class="sub">Altezza con antenna e condizionatore, larghezza con gli specchietti.</div>' +
+      sw("avvisi", !c.off, "alert", "Avvisi sulla strada", c.off ? "spenti" : "passaggi sotto " + num(c.h + MARG.h, 2) + " m e strade strette")) + "</div>" +
+      '<div class="card">' + head("route", "Partenza del viaggio") + (L ? lStartBlock().h : '<div class="sub">Carico i dati\u2026</div>') + "</div>" +
+      '<div class="card">' + head("home", "Avvio dell\u2019app") + '<div><label class="l-lbl">Apri</label><div class="l-seg l-seg2" role="group" aria-label="All\'avvio apri">' +
+        [["", "Ultima sezione", "history"], ["hub", "Menu iniziale", "grid"]].map(function (o) { return '<button type="button" data-optstart="' + o[0] + '" aria-pressed="' + ((o[0] === "hub") === hub1) + '" class="soon">' + ico(o[2]) + o[1] + "</button>"; }).join("") + "</div></div>" +
+      sw("importi", opt("importi") === "1", "eye", "Importi visibili", opt("importi") === "1" ? "si vedono appena apri l\u2019app" : "nascosti finch\u00e9 non tocchi l\u2019occhio") + "</div></div>";
+  }
+  var LCAMP_BUSY = false;
+  function optM(v) { v = parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, "")); return v > 100 ? v / 100 : v; }   // "3,05", "3.05 m" o "305"
+  async function optCamper(change, ok) {
+    if (LCAMP_BUSY) return; LCAMP_BUSY = true; render();
+    try { await lWriteIndex(function (cur) { cur.camper = Object.assign({ h: CAMPER.h, w: CAMPER.w }, cur.camper || {}, change); }); if (change.h) state.optc = null; toast(ok); }
+    catch (e) { toast(e.message || String(e), true); }
+    LCAMP_BUSY = false; render();
+  }
+  function optSave() {
+    var a = document.querySelector('[data-optc="h"]'), b = document.querySelector('[data-optc="w"]'), h = optM(a.value), w = optM(b.value);
+    if (!(h >= 1.5 && h <= 4.5)) { toast("Altezza: scrivi un valore tra 1,5 e 4,5 m", true); a.focus(); return; }
+    if (!(w >= 1.5 && w <= 3)) { toast("Larghezza: scrivi un valore tra 1,5 e 3 m", true); b.focus(); return; }
+    optCamper({ h: Math.round(h * 100) / 100, w: Math.round(w * 100) / 100 }, "Misure del camper salvate");
+  }
+  document.addEventListener("input", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-optc"); if (k) (state.optc = state.optc || {})[k] = e.target.value; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.getAttribute && e.target.getAttribute("data-optc")) { e.preventDefault(); optSave(); } });
+  $("view").addEventListener("click", function (e) {
+    if (e.target.closest("[data-optcsave]")) { optSave(); return; }
+    var st = e.target.closest("[data-optstart]"); if (st) { opt("avvio", st.getAttribute("data-optstart")); render(); return; }
+    var w = e.target.closest("[data-optsw]"); if (!w) return;
+    var on = w.getAttribute("aria-checked") !== "true";
+    if (w.getAttribute("data-optsw") === "importi") { opt("importi", on ? "1" : ""); SHOW_AMT = on; render(); }
+    else optCamper({ off: on ? 0 : 1 }, on ? "Avvisi attivi" : "Avvisi spenti");
+  });
   function viewHub() {
     var h = '<div class="hub">', last = lastUsed();
     SERVICES.slice().sort(function (a, b) { return (b.id === last) - (a.id === last); }).forEach(function (sv) {
@@ -1369,6 +1421,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>',
+    gear: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',
+    ruler: '<path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     arrowl: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
@@ -2227,7 +2281,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
         LERR = "";
       } catch (e) { LERR = e && e.message ? e.message : String(e); }
     }
-    if (state.view === "hub" || /^l-/.test(state.view)) render();
+    if (state.view === "hub" || state.view === "settings" || /^l-/.test(state.view)) render();
   }
 
   // ---- foto: miniatura (<id>_t) nelle liste, foto intera nella scheda; nella demo, paesaggi disegnati
@@ -2954,25 +3008,31 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return false;
   }
   // ---- avvisi per il camper (23/12/2026, richiesta di Marco): passaggi bassi o stretti segnati in OpenStreetMap, sul percorso
-  // e intorno al luogo. Solo avvisi, nessuna misura da compilare: il camper e' alto fino a 3 m, con 20 cm di margine.
+  // e intorno al luogo. Le misure del camper stanno nelle Impostazioni (L.camper, in metri): cambiarle non richiede un nuovo controllo.
   // Dove la mappa non ha il dato non c'e' avviso: per questo il testo dice "segnalato".
-  var CAMPER = { h: 3.2, w: 2.3, road: 2.5 }, LWARN = {}, WARN_KM = 3, WARN_MAX = 8;
+  var CAMPER = { h: 3, w: 2.2 }, MARG = { h: 0.2, w: 0.1, road: 0.3 }, LWARN = {}, WARN_KM = 3, WARN_MAX = 8;
   var WARN_R = '["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"]', WARN_N = '~"^ *[0-9]([.,][0-9]+)? *m?$|\'"]';
   function wM(v) {   // "2,9", "3 m", 9'10" -> metri
     var f = /^(\d+)'\s*(\d+)?/.exec(v || ""), n = /^\s*(\d+(?:[.,]\d+)?)\s*m?\s*$/.exec(v || "");
     return f ? (+f[1] * 12 + (+f[2] || 0)) * 0.0254 : n ? parseFloat(n[1].replace(",", ".")) : null;
   }
-  function wOf(e) {   // il problema di un tratto, o null
+  function lCamper() { var c = (L && L.camper) || {}; return { h: +c.h || CAMPER.h, w: +c.w || CAMPER.w, off: !!c.off }; }
+  function wOf(e) {   // i limiti di un tratto, o null se largo e alto abbastanza per qualunque camper
     var t = e.tags || {}, h = [wM(t.maxheight), wM(t["maxheight:physical"])].filter(function (x) { return x > 0; }), w = wM(t.maxwidth), r = wM(t.width);
-    h = h.length ? Math.min.apply(0, h) : null;
-    var o = h && h < CAMPER.h ? { k: "h", v: h, s: "Altezza massima " + num(h, h * 10 % 1 > 0.01 && h * 10 % 1 < 0.99 ? 2 : 1) + " m" }
-      : w && w <= CAMPER.w ? { k: "w", v: w, s: "Larghezza massima " + num(w, 1) + " m" }
-      : r && r <= CAMPER.road ? { k: "w", v: r, s: "Strada larga " + num(r, 1) + " m" } : t.narrow === "yes" ? { k: "w", v: 9, s: "Strada stretta" } : null;
-    if (!o || !e.geometry || !e.geometry.length) return null;
+    var o = { h: h.length ? Math.min.apply(0, h) : 0, w: w || 0, r: r || 0, nr: t.narrow === "yes" ? 1 : 0 };
+    if (o.h > 4.8) o.h = 0; if (o.w > 3.5) o.w = 0; if (o.r > 3.5) o.r = 0;
+    if (!(o.h || o.w || o.r || o.nr) || !e.geometry || !e.geometry.length) return null;
     var c = e.geometry[Math.floor(e.geometry.length / 2)]; o.lat = c.lat; o.lng = c.lon; o.n = t.name || t.ref || ""; return o;
   }
-  function wUniq(list) {   // la stessa strada e' spesso divisa in piu' pezzi
-    var out = []; list.forEach(function (x) { if (!out.some(function (y) { return y.k === x.k && y.v === x.v && lKm(x, y) < (x.n && x.n === y.n ? 0.5 : 0.1); })) out.push(x); }); return out;
+  function wPick(list) {   // solo i passaggi troppo bassi o stretti per il camper; la stessa strada e' spesso divisa in piu' pezzi
+    var c = lCamper(), out = [], E = 1e-6; function m(v) { return num(v, Math.abs(v * 10 - Math.round(v * 10)) > 0.01 ? 2 : 1) + " m"; }
+    list.forEach(function (o) {
+      var x = o.h && o.h < c.h + MARG.h - E ? { k: "h", v: o.h, s: "Altezza massima " + m(o.h) } : o.w && o.w < c.w + MARG.w + E ? { k: "w", v: o.w, s: "Larghezza massima " + m(o.w) }
+        : o.r && o.r < c.w + MARG.road + E ? { k: "w", v: o.r, s: "Strada larga " + m(o.r) } : o.nr ? { k: "w", v: 9, s: "Strada stretta" } : null;
+      if (!x) return; x = Object.assign({}, o, x);
+      if (!out.some(function (y) { return y.k === x.k && y.v === x.v && lKm(x, y) < (x.n && x.n === y.n ? 0.5 : 0.1); })) out.push(x);
+    });
+    return out;
   }
   async function wAsk(q) {
     var j = await lOverpass("[out:json][timeout:25];(" + q + ");out tags geom;", 28000);
@@ -3013,14 +3073,14 @@ html.wk-on, html.wk-on body { overflow: hidden; }
         o.to = part[l + 1].nome || part[l + 1].n || ""; out.push(o); return;
       }
     });
-    return wUniq(out.sort(function (a, b) { return a.at - b.at; }));
+    return out.sort(function (a, b) { return a.at - b.at; });
   }
   // i server pubblici sono spesso occupati: i controlli riusciti restano sul telefono, gli ultimi 60, per 60 giorni
   var WARN_DAYS = 60;
   function wHash(s) { var a = 5381, b = 52711; for (var i = 0; i < s.length; i++) { a = (a * 33) ^ s.charCodeAt(i); b = (b * 31) ^ s.charCodeAt(i); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
-  function wSaved() { try { return JSON.parse(localStorage.getItem("phub_avvisi")) || {}; } catch (e) { return {}; } }
+  function wSaved() { try { return JSON.parse(localStorage.getItem("phub_avvisi2")) || {}; } catch (e) { return {}; } }
   function wSave(key, l) {
-    try { var all = wSaved(); all[wHash(key)] = { t: Date.now(), l: l }; Object.keys(all).sort(function (a, b) { return all[b].t - all[a].t; }).slice(60).forEach(function (k) { delete all[k]; }); localStorage.setItem("phub_avvisi", JSON.stringify(all)); } catch (e) {}
+    try { var all = wSaved(); all[wHash(key)] = { t: Date.now(), l: l }; Object.keys(all).sort(function (a, b) { return all[b].t - all[a].t; }).slice(60).forEach(function (k) { delete all[k]; }); localStorage.setItem("phub_avvisi2", JSON.stringify(all)); } catch (e) {}
   }
   function wRun(key, job, done) {
     var w = LWARN[key], old;
@@ -3031,33 +3091,35 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return LWARN[key];
   }
   function lWarnRoute(chain) {
-    chain = chain.filter(function (x) { return x && x.lat != null && x.lng != null; }); if (chain.length < 2) return null;
+    chain = chain.filter(function (x) { return x && x.lat != null && x.lng != null; }); if (chain.length < 2 || lCamper().off) return null;
     return wRun(chain.map(function (x) { return (+x.lat).toFixed(4) + "," + (+x.lng).toFixed(4); }).join(";"), async function () {
       var out = []; for (var c = 0; c < chain.length - 1; c += 40) out = out.concat(await wChunk(chain.slice(c, c + 41))); return out;
     }, function () { if (/^l-(next|troute)$/.test(state.view)) render(); planFill(); });
   }
   function lWarnPlace(id, p) {
+    if (lCamper().off) return null;
     return wRun("@" + (+p.lat).toFixed(4) + "," + (+p.lng).toFixed(4), async function () {
       var a = "(around:" + WARN_KM * 1000 + "," + p.lat + "," + p.lng + ");", w = "way" + WARN_R;
-      return wUniq((await wAsk(w + '["maxheight"' + WARN_N + a + w + '["maxheight:physical"' + WARN_N + a + w + '["maxwidth"' + WARN_N + a)).map(function (e) { var o = wOf(e); if (o) o.km = lKm(p, o); return o; })
-        .filter(Boolean).sort(function (x, y) { return x.km - y.km; }));
+      return (await wAsk(w + '["maxheight"' + WARN_N + a + w + '["maxheight:physical"' + WARN_N + a + w + '["maxwidth"' + WARN_N + a)).map(function (e) { var o = wOf(e); if (o) o.km = lKm(p, o); return o; })
+        .filter(Boolean).sort(function (x, y) { return x.km - y.km; });
     }, function () { lRefresh(id); });
   }
   function lWarnBox(w, place) {   // una riga sola, si apre toccandola
     if (!w || w.busy) return "";
     if (w.err) return '<div class="l-wno">' + ico("alert") + '<span>Passaggi bassi: controllo non riuscito</span><button type="button" class="l-link" data-lwretry="' + esc(w.key) + '">Riprova</button></div>';
-    if (!w.list.length) return "";   // niente da segnalare: non si scrive niente (23/12/2026)
-    var n = w.list.length, hs = w.list.filter(function (x) { return x.k === "h"; }), lo = hs.length ? Math.min.apply(0, hs.map(function (x) { return x.v; })) : 0;
+    var list = wPick(w.list); if (!list.length) return "";   // niente da segnalare: non si scrive niente (23/12/2026)
+    var n = list.length, hs = list.filter(function (x) { return x.k === "h"; }), lo = hs.length ? Math.min.apply(0, hs.map(function (x) { return x.v; })) : 0;
     var kind = !hs.length ? (n === 1 ? "passaggio stretto" : "passaggi stretti") : hs.length === n ? (n === 1 ? "passaggio basso" : "passaggi bassi") : "passaggi bassi o stretti";
     return '<details class="l-warn"' + (((state.lwopen || {})[w.key] != null ? state.lwopen[w.key] : !place && n <= 3) ? " open" : "") + ' data-lwarn="' + esc(w.key) + '"><summary>' + ico("alert") + '<span class="l-sbody"><b>Attenzione: ' + n + " " + kind + '</b><span class="m">' +
       (place ? "entro " + WARN_KM + " km" : "sul percorso") + (lo ? " \u00b7 il pi\u00f9 basso " + num(lo, 1) + " m" : "") + '</span></span><span class="l-chev">' + ico("down") + "</span></summary>" +
-      w.list.slice(0, place ? WARN_MAX : 40).map(function (x) {
+      list.slice(0, place ? WARN_MAX : 40).map(function (x) {
         return '<a class="l-wrow" href="https://www.google.com/maps/search/?api=1&amp;query=' + x.lat + "," + x.lng + '" target="_blank" rel="noopener" data-ext><span class="l-sbody"><span class="t">' + esc(x.s) + '</span><span class="m">' +
           esc([x.n, place ? fmtKm(x.km) : x.to ? "verso " + x.to : ""].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + ico("pin") + "</a>"; }).join("") +
-      '<div class="l-wsrc">' + (place && n > WARN_MAX ? "I " + WARN_MAX + " pi\u00f9 vicini. " : "") + "Dati OpenStreetMap: qualche passaggio pu\u00f2 mancare" + (place ? "" : " e Google Maps pu\u00f2 scegliere un\u2019altra strada") + ".</div></details>";
+      '<div class="l-wsrc">' + (place && n > WARN_MAX ? "I " + WARN_MAX + " pi\u00f9 vicini. " : "") + "Dati OpenStreetMap: qualche passaggio pu\u00f2 mancare" + (place ? "" : " e Google Maps pu\u00f2 scegliere un\u2019altra strada") + '. <button type="button" class="l-link" data-goset>Misure del camper</button></div></details>';
   }
   document.addEventListener("toggle", function (e) { var d = e.target; if (d.matches && d.matches("details[data-lwarn]") && d.isConnected) (state.lwopen = state.lwopen || {})[d.getAttribute("data-lwarn")] = d.open; }, true);
-  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-lwretry]"); if (b) { delete LWARN[b.getAttribute("data-lwretry")]; render(); planFill(); } });
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-lwretry]"); if (b) { delete LWARN[b.getAttribute("data-lwretry")]; render(); planFill(); }
+    if (e.target.closest && e.target.closest("[data-goset]")) { if (PLAN) { PLAN.then = function () { go("settings"); }; history.back(); } else go("settings"); } });
   function tKm(a, b) { var r = lRoadKm(a, b); return fmtKm(r != null ? r : lKm(a, b)); }
   function fmtKm(k) { return (k >= 1000 ? String(Math.round(k)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : num(k, k < 10 ? 1 : 0)) + " km"; }   // 1.994 km: in italiano le migliaia col punto anche a 4 cifre
   function tGo(t) { return "https://www.google.com/maps/search/" + encodeURIComponent(t.n) + "/@" + t.lat + "," + t.lng + ",17z"; }
@@ -4163,7 +4225,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     function line(a, x) { return '<polyline points="' + a.map(function (q) { q = px(q); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke-linejoin="round" stroke-linecap="round" ' + x + "/>"; }
     var g = geo.map(function (a) { return line(a, 'stroke="#fff" stroke-width="7" opacity=".85"') + line(a, 'stroke="#1F6FEB" stroke-width="4"'); }).join("") + miss.map(function (a) { return line(a, 'stroke="#1F6FEB" stroke-width="3" stroke-dasharray="2 7"'); }).join("");
     if (z >= 9) g += v.all.filter(function (x) { return x.k; }).map(function (x) { var q = px(x); return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" stroke="#fff" stroke-width="1.5" fill="' + ({ see: "#8B5CF6", park: "#2F81F7", camp: "#2EA043" }[x.k]) + '"/>'; }).join("");
-    var wr = lWarnRoute(v.chain); if (wr && wr.list) g += wr.list.map(function (x) { var q = px(x), a = q[0], b = q[1]; return '<path d="M' + a.toFixed(1) + " " + (b - 8).toFixed(1) + 'l8 14h-16z" fill="#F5B301" stroke="#1a1300" stroke-width="1.5" stroke-linejoin="round"/>'; }).join("");
+    var wr = lWarnRoute(v.chain); if (wr && wr.list) g += wPick(wr.list).map(function (x) { var q = px(x), a = q[0], b = q[1]; return '<path d="M' + a.toFixed(1) + " " + (b - 8).toFixed(1) + 'l8 14h-16z" fill="#F5B301" stroke="#1a1300" stroke-width="1.5" stroke-linejoin="round"/>'; }).join("");
     var m = v.from ? [[px(v.from), "home", ico(v.f && v.f.k === "done" ? "check" : v.sb.start === "casa" ? "home" : "pin"), "Partenza", -1]] : [];
     v.groups.forEach(function (x, i) { m.push([px(lHasLL(x.p) ? x.p : x.stops[0]), i ? "" : "now", i + 1, x.p.nome, i]); });
     // numeri troppo vicini: si scostano quanto basta, e un puntino con la sua linea segna il punto vero
@@ -4245,7 +4307,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     $("msg").hidden = true;
     // #...&s=portfolio apre quel servizio; altrimenti l'ultima sezione usata su questo dispositivo (23/12/2026).
     // Sotto resta l'Hub: il tasto Indietro ci arriva
-    var want = params().s || lastUsed(), sv = SERVICES.filter(function (x) { return x.id === want; })[0];
+    var want = params().s || (opt("avvio") === "hub" ? "" : lastUsed()), sv = SERVICES.filter(function (x) { return x.id === want; })[0];
     history.replaceState({ view: "hub" }, "");
     if (sv) { state.from = "hub"; state.view = sv.view; state.tab = tabOf(sv.view); history.pushState({ view: sv.view, conid: null, from: "hub", tab: state.tab }, ""); }
     else state.view = "hub";
