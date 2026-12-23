@@ -801,6 +801,9 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
 .wk-c details { margin: 0 0 13px; } .wk-c summary { display: inline-flex; align-items: center; min-height: 34px; padding: 3px 13px; border-radius: 9px; background: var(--btn); color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; } .wk-c summary::-webkit-details-marker { display: none; } .wk-c details[open] summary { margin-bottom: 8px; }
 .wk-f { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); } .wk-w { padding: 34px 0; text-align: center; color: var(--muted); } .wk-w .btn { margin-top: 12px; }
 html.wk-on, html.wk-on body { overflow: hidden; }
+/* Wikipedia in una finestra dal basso come quella dei parcheggi, alta quasi tutto lo schermo; il piano (.pl) resta a schermo intero */
+.l-sheet.wks { top: calc(34px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); max-width: 780px; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.wks .wk-h { padding: 9px 12px; }
 /* scheda rapida di un campeggio o parcheggio trovato: dove si trova, foto, servizi (23/12/2026) */
 .l-pinopen { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
 .l-pick .l-pinopen { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; } .l-camp-h .l-pinopen { flex: 1; min-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -3796,8 +3799,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function wkShow(u, name) {
     var w = wkUrl(u); if (!w) return;
     if (!WK) {
-      var el = document.createElement("div"); el.className = "wk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Wikipedia");
-      el.innerHTML = '<div class="wk-h"><span class="l-tdot k-see" aria-hidden="true">' + ico("landmark") + '</span><span class="t"></span><button type="button" class="l-ib" data-wko title="Apri su Wikipedia" aria-label="Apri su Wikipedia">' + ico("ext") + '</button><button type="button" class="l-ib" data-wkx title="Chiudi Wikipedia" aria-label="Chiudi Wikipedia" hidden>' + ico("x") + '</button></div><div class="wk-b" tabindex="-1"><div class="wk-c"></div></div>';
+      var el = document.createElement("div"); el.className = "l-sheetw";
+      el.innerHTML = '<div class="l-dim" data-wkx></div><div class="l-sheet wks" role="dialog" aria-modal="true" aria-label="Wikipedia"><div class="wk-h"><span class="l-tdot k-see" aria-hidden="true">' + ico("landmark") + '</span><span class="t"></span><button type="button" class="l-ib" data-wko title="Apri su Wikipedia" aria-label="Apri su Wikipedia">' + ico("ext") + '</button><button type="button" class="l-ib" data-wkx title="Chiudi Wikipedia" aria-label="Chiudi Wikipedia">' + ico("x") + '</button></div><div class="wk-b" tabindex="-1"><div class="wk-c"></div></div></div>';
       WK = { el: el, from: document.activeElement, rest: Array.prototype.filter.call(document.body.children, function (x) { return !/^(SCRIPT|STYLE)$/.test(x.tagName) && !x.inert; }), pos: {}, stack: [] };
       WK.rest.forEach(function (x) { x.inert = true; });
       el.addEventListener("click", function (e) {
@@ -3814,7 +3817,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     WK.url = u;
     var me = WK, t = me.el.querySelector(".t"), b = me.el.querySelector(".wk-b"), c = me.el.querySelector(".wk-c");
     b.onscroll = function () { if (me.url === u && me.ready === u) me.top = b.scrollTop; };
-    me.ready = null; me.real = u; me.el.querySelector("[data-wkx]").hidden = inTg && !me.stack.length;   // in Telegram si torna col suo tasto Indietro; la X serve dopo un link, o fuori da Telegram
+    me.ready = null; me.real = u;
     t.textContent = name || decodeURIComponent(w.title).replace(/_/g, " ");
     c.innerHTML = '<div class="wk-w" role="status">Carico la voce\u2026</div>'; b.focus({ preventScroll: true });
     wkGet(u).then(function (p) {
@@ -3837,10 +3840,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function wkBack() { if (WK && WK.stack.length) wkShow(WK.stack.pop()); else history.back(); }
   function wkClose() {
     var me = WK; if (!me) return; WK = null;
-    me.rest.forEach(function (x) { x.inert = false; }); if (PLAN) { me.el.classList.remove("in"); setTimeout(function () { me.el.remove(); }, 180); return; }   // sotto c'e' il piano del viaggio
+    me.rest.forEach(function (x) { x.inert = false; }); if (PLAN) { me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200); return; }   // sotto c'e' il piano del viaggio
     document.documentElement.classList.remove("wk-on");
     try { if (inTg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
-    me.el.classList.remove("in"); setTimeout(function () { me.el.remove(); }, 180);
+    me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200);
     if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && WK) wkBack(); });
