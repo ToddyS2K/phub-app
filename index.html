@@ -1213,7 +1213,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var ka = e.target.closest("[data-kasset]"); if (ka) { go("k-asset", ka.getAttribute("data-kasset")); return; }
     var gt = e.target.closest("[data-goto]"); if (gt) { go(gt.getAttribute("data-goto")); return; }
     var bk = e.target.closest("[data-back]"); if (bk) { leave(function () { history.back(); }); return; }
-    var f = e.target.closest("[data-filter]"); if (f) { state.filter = f.getAttribute("data-filter"); render(); return; }
+
     var r = e.target.closest("[data-range]"); if (r) { state.range = r.getAttribute("data-range"); render(); }
   });
 
@@ -2041,41 +2041,57 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var ks = [["Acquisto", "acquistati"], ["Vendita", "venduti"], ["Scambio", "scambiati"], ["Saldo iniziale", "saldo iniziale"], ["Versamento EUR", "versati"], ["Prelievo EUR", "prelevati"]].map(function (k) { return [ksum(l, k[0]), k[1]]; }).filter(function (k) { return k[0] >= .005; });
     return ks.length ? money(ks[0][0]) + '<span class="m">' + ks[0][1] + (ks[1] ? " · " + ks[1][1] + " " + money(ks[1][0]) : "") + "</span>" : "–";
   }
+  function kmState(k) { return state[k] = state[k] || { by: "mese", a: "", k: "", p: "", open: {} }; }
+  function kmCur() { return state.view === "trades" ? "kt" : "km"; }   // filtri della schermata aperta
+  function kmFrom(f) { return f.p === "anno" ? new Date().getFullYear() + "-01-01" : f.p ? new Date(Date.now() - f.p * 864e5).toISOString().slice(0, 10) : ""; }
+  function kmBar(f, by, sels) {   // raggruppamento e menu dei filtri: sels = [chiave, etichetta, [[valore, testo]...]]
+    return '<div class="l-seg l-seg2" role="group" aria-label="Raggruppa">' + [["mese", "Per mese", "calendar"], by].map(function (o) { return '<button type="button" data-kmby="' + o[0] + '" class="acc" aria-pressed="' + (f.by === o[0]) + '">' + ico(o[2]) + o[1] + "</button>"; }).join("") + '</div><div class="km-f">' +
+      sels.concat([["p", "Periodo", KM_PER]]).map(function (x) {
+        return '<label class="km-s"><select data-km="' + x[0] + '" aria-label="' + x[1] + '"' + (f[x[0]] ? ' class="on"' : "") + ">" + x[2].map(function (o) { return '<option value="' + esc(o[0]) + '"' + (f[x[0]] === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>" + ico("chev") + "</label>";
+      }).join("") + "</div>";
+  }
+  function kmSum(f, n, what, buy, sold) {
+    return '<div class="km-t"><span class="num"><b>' + n + "</b> " + what[n === 1 ? 0 : 1] + (buy ? " · acquisti <b>" + money(buy) + "</b>" : "") + (sold ? " · vendite <b>" + money(sold) + "</b>" : "") + "</span>" + (f.a || f.k || f.p ? '<button type="button" data-kmreset>Azzera</button>' : "") + "</div>";
+  }
+  function kmGroup(f, k, open, title, sub, tot, body) {
+    var id = f.by + ":" + k; if (id in f.open) open = f.open[id];
+    return '<details data-kmg="' + esc(id) + '"' + (open ? " open" : "") + "><summary>" + ico("chev", "go") + '<span><span class="t">' + title + '</span><span class="m num">' + sub + '</span></span><span class="v num">' + tot + '</span></summary><div class="kb">' + body + "</div></details>";
+  }
+  function kmMonth(k) { return MONTHS_L[+k.slice(5) - 1] + " " + k.slice(0, 4); }
   var KM_PER = [["", "Sempre"], ["30", "30 giorni"], ["90", "3 mesi"], ["anno", "Quest\u2019anno"]];
   function kMoves() {
     var s = K().summary; if (!s) return empty("Nessun movimento.");
     // le ricompense di staking non compaiono nell'elenco: restano nel totale ("Staking ricevuto" e KPI Realizzato)
-    var all = s.moves.filter(function (m) { return m.kind !== "Staking"; }).reverse(), f = state.km = state.km || { by: "mese", a: "", k: "", p: "", open: {} };
+    var all = s.moves.filter(function (m) { return m.kind !== "Staking"; }).reverse(), f = kmState("km");
     if (!all.length) return empty("Nessun movimento.");
     function has(m, a) { return a === "EUR" ? !m.asset : m.asset === a || !!(m.from && m.from[a]) || (m.asset || "").split("+").indexOf(a) >= 0; }
     var val = {}; all.forEach(function (m) { var a = m.asset || "EUR"; val[a] = (val[a] || 0) + Math.abs(m.eur || 0); });
     var assets = Object.keys(val).sort(function (a, b) { return val[b] - val[a]; }), kinds = all.map(function (m) { return m.kind; }).filter(function (k, i, l) { return l.indexOf(k) === i; });
-    var d0 = f.p === "anno" ? new Date().getFullYear() + "-01-01" : f.p ? new Date(Date.now() - f.p * 864e5).toISOString().slice(0, 10) : "";
+    var d0 = kmFrom(f);
     var ms = all.filter(function (m) { return (!f.a || has(m, f.a)) && (!f.k || m.kind === f.k) && m.date >= d0; });
-    function sel(k, lab, opts) { return '<label class="km-s"><select data-km="' + k + '" aria-label="' + lab + '"' + (f[k] ? ' class="on"' : "") + ">" + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (f[k] === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>" + ico("chev") + "</label>"; }
-    var h = '<div class="km"><div class="l-seg l-seg2" role="group" aria-label="Raggruppa">' + [["mese", "Per mese", "calendar"], ["crypto", "Per crypto", "grid"]].map(function (o) { return '<button type="button" data-kmby="' + o[0] + '" class="acc" aria-pressed="' + (f.by === o[0]) + '">' + ico(o[2]) + o[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="km-f">' + sel("a", "Crypto", [["", "Tutte"]].concat(assets.map(function (a) { return [a, a === "EUR" ? "Euro" : a]; }))) +
-      (kinds.length > 1 ? sel("k", "Tipo di movimento", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))) : "") + sel("p", "Periodo", KM_PER) + "</div>";
+    var h = '<div class="km">' + kmBar(f, ["crypto", "Per crypto", "grid"], [["a", "Crypto", [["", "Tutte"]].concat(assets.map(function (a) { return [a, a === "EUR" ? "Euro" : a]; }))]].concat(
+      kinds.length > 1 ? [["k", "Tipo di movimento", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))]] : []));
     var buy = ksum(ms, "Acquisto"), sold = ksum(ms, "Vendita");
-    h += '<div class="km-t"><span class="num"><b>' + ms.length + "</b>" + (ms.length === 1 ? " movimento" : " movimenti") + (buy ? " · acquisti <b>" + money(buy) + "</b>" : "") + (sold ? " · vendite <b>" + money(sold) + "</b>" : "") + "</span>" + (f.a || f.k || f.p ? '<button type="button" data-kmreset>Azzera</button>' : "") + "</div>";
+    h += kmSum(f, ms.length, ["movimento", "movimenti"], buy, sold);
     var keys = [], g = {}, few = {};   // few: crypto con meno di 1 euro in tutto, in un gruppo solo
     all.forEach(function (m) { var a = m.asset || "EUR"; few[a] = few[a] !== false && val[a] < 1 && (m.kind === "Acquisto" || m.kind === "Saldo iniziale"); });
     var nf = Object.keys(few).filter(function (a) { return few[a]; }), join = !f.a && nf.length > 1;
     ms.forEach(function (m) { var k = f.by === "crypto" ? (join && few[m.asset] ? "*" : m.asset || "EUR") : m.date.slice(0, 7); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(m); });
     if (f.by === "crypto") keys.sort(function (a, b) { return (a === "EUR") - (b === "EUR") || (a === "*") - (b === "*") || ksum(g[b]) - ksum(g[a]); });
     h += !ms.length ? empty("Nessun movimento con questi filtri.") : '<div class="card kmg">' + keys.map(function (k, i) {
-      var l = g[k], b = l.filter(function (m) { return m.kind === "Acquisto"; }), q = b.reduce(function (a, m) { return a + (m.qty || 0); }, 0), id = f.by + ":" + k;
-      var op = id in f.open ? f.open[id] : keys.length === 1 || ms.length <= 8 || (f.by === "mese" && !i);
-      return '<details data-kmg="' + esc(id) + '"' + (op ? " open" : "") + "><summary>" + ico("chev", "go") + '<span><span class="t">' + (f.by === "crypto" ? (k === "EUR" ? "Euro" : k === "*" ? "Altre, sotto 1 €" : esc(k)) : MONTHS_L[+k.slice(5) - 1] + " " + k.slice(0, 4)) + '</span><span class="m num">' + l.length + (l.length === 1 ? " movimento" : " movimenti") +
-        (f.by === "crypto" && k !== "*" && q && ksum(b) >= 1 ? " · medio " + money(ksum(b) / q) : "") + '</span></span><span class="v num">' + ktot(l) + '</span></summary><div class="kb">' + (k === "*" ? l.map(function (m) { return kMoveRow(m); }).join("") : kmHtml(l, f.by === "crypto")) + "</div></details>";
+      var l = g[k], b = l.filter(function (m) { return m.kind === "Acquisto"; }), q = b.reduce(function (a, m) { return a + (m.qty || 0); }, 0);
+      var op = keys.length === 1 || ms.length <= 8 || (f.by === "mese" && !i);
+      return kmGroup(f, k, op, f.by === "crypto" ? (k === "EUR" ? "Euro" : k === "*" ? "Altre, sotto 1 €" : esc(k)) : kmMonth(k), l.length + (l.length === 1 ? " movimento" : " movimenti") + (f.by === "crypto" && k !== "*" && q && ksum(b) >= 1 ? " · medio " + money(ksum(b) / q) : ""),
+        ktot(l), k === "*" ? l.map(function (m) { return kMoveRow(m); }).join("") : kmHtml(l, f.by === "crypto"));
     }).join("") + "</div>";
     return h + '<div class="sub">Euro versati ' + money(s.eur_deposited) + " · prelevati " + money(s.eur_withdrawn) + ". Le ricompense di staking non sono elencate: sono comprese nelle quantità e nel valore di ogni crypto.</div></div>";
   }
-  document.addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-kmg"); if (k && state.km) state.km.open[k] = e.target.open; }, true);
-  document.addEventListener("change", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-km"); if (!k) return; state.km[k] = e.target.value; state.km.open = {}; render(); var n = document.querySelector('[data-km="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
+  document.addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-kmg"); if (k) kmState(kmCur()).open[k] = e.target.open; }, true);
+  document.addEventListener("change", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-km"); if (!k) return; var f = kmState(kmCur()); f[k] = e.target.value; f.open = {}; render(); var n = document.querySelector('[data-km="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
   $("view").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-kmby]"); if (b) { state.km.by = b.getAttribute("data-kmby"); state.km.open = {}; render(); return; }
-    if (e.target.closest("[data-kmreset]")) { state.km = { by: state.km.by, a: "", k: "", p: "", open: {} }; render(); }
+    var b = e.target.closest("[data-kmby]"), r = e.target.closest("[data-kmreset]"); if (!b && !r) return;
+    var f = kmState(kmCur()); f.open = {}; if (b) f.by = b.getAttribute("data-kmby"); else f.a = f.k = f.p = "";
+    render();
   });
   function kAsset(a) {
     var s = K().summary, p = (s.positions || []).filter(function (x) { return x.asset === a; })[0];
@@ -2218,7 +2234,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h += '</div><div class="dcol">';
     h += '<div class="card o2">' + head("history", "Prezzi delle operazioni") + '<svg class="chart" id="achart" height="190"></svg><div class="tip" id="atip"></div></div>';
     var trs = D.tradeList.filter(function (t) { return t.conid === conid; });
-    h += '<div class="card o4">' + head("swap", "Operazioni", trs.length) + tradesHtml(trs, false) + "</div>";
+    h += '<div class="card o4">' + head("swap", "Operazioni", trs.length) + (trs.length ? '<div class="kmg"><div class="kb" style="padding:0">' + trRows(trs, true) + "</div></div>" : '<div class="sub">Nessuna operazione in archivio.</div>') + "</div>";
     return h + "</div></div>";
   }
   function cell(l, v) { return '<div><div class="lbl">' + l + '</div><div class="v num">' + v + "</div></div>"; }
@@ -2228,33 +2244,41 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return '<div class="opr">' + cic(inn ? "plus" : "minus", inn ? "--up" : "--down") + '<span class="b"><span class="t">' + title + (kind ? ' <i class="' + (inn ? "up" : "down") + '">' + kind + "</i>" : "") + '</span><span class="m num">' + det + "</span>" +
       (extra ? '<span class="m num">' + extra + "</span>" : "") + '</span><span class="v num">' + val + (under ? '<span class="m">' + under + "</span>" : "") + "</span></div>";
   }
-  function tradesHtml(list, withSym) {
-    if (!list.length) return '<div class="sub">Nessuna operazione in archivio.</div>';
-    var h = '<div class="trs">', month = "";
-    list.forEach(function (t) {
-      var m = t.date.slice(0, 7);
-      if (withSym && m !== month) { month = m; h += '<div class="month">' + MONTHS_L[+m.slice(5, 7) - 1] + " " + m.slice(0, 4) + "</div>"; }
-      var buy = t.side === "BUY";
-      h += opRow(buy, withSym ? esc(t.symbol) : buy ? "Acquisto" : "Vendita", withSym ? (buy ? "acquisto" : "vendita") : "",
-        (withSym ? dm(t.date) : dmy(t.date)) + " · " + qty(Math.abs(t.qty)) + " × " + money(t.price, t.currency, 4),
-        money(Math.abs(t.proceeds), t.currency), "comm. " + money(Math.abs(t.commission), t.commission_currency || t.currency),
-        t.realized ? 'realizzato <span class="' + cls(t.realized) + '">' + smoney(t.realized, t.currency) + "</span>" : "");
-    });
-    return h + "</div>";
+  // Ordini (23/12/2026): stessi gruppi e filtri dei Movimenti crypto. Le operazioni dello stesso giorno sullo stesso
+  // titolo (spesso un ordine eseguito a pezzi) stanno in una riga sola; i totali sono in euro al cambio dell'operazione
+  function trFx(t) { return /^[A-Z]{3}\.[A-Z]{3}$/.test(t.symbol); }   // cambio di valuta, non un titolo
+  function trKind(t) { return trFx(t) ? "Cambio" : t.side === "BUY" ? "Acquisto" : "Vendita"; }
+  function trEur(l, kind) { return l.reduce(function (a, t) { return a + (kind && trKind(t) !== kind ? 0 : Math.abs(t.proceeds) * (t.fx || 1)); }, 0); }
+  function trComm(l) { return l.reduce(function (a, t) { return a + Math.abs(t.commission || 0) * ((t.commission_currency || t.currency) === "EUR" ? 1 : t.fx || 1); }, 0); }
+  function trRow(l, full) {   // l: operazioni da unire; full: il titolo e' gia' chiaro, la riga parte dalla data
+    var t = l[0], k = trKind(t), up = t.side === "BUY", q = 0, v = 0, c = 0, r = 0, ccy = t.commission_currency || t.currency, one = l.length < 2;
+    l.forEach(function (x) { q += Math.abs(x.qty); v += Math.abs(x.proceeds); c += Math.abs(x.commission || 0); r += x.realized || 0; });
+    var pr = one ? t.price : q ? v / q : t.price, comm = "comm. " + money(c, ccy), what = '<i class="' + (k === "Cambio" ? "" : up ? "up" : "down") + '">' + k.toLowerCase() + "</i>";
+    var row = '<div class="opr">' + (k === "Cambio" ? cic("swap", "--accent") : cic(up ? "plus" : "minus", up ? "--up" : "--down")) + '<span class="b"><span class="t">' + (full ? dmy(t.date) : esc(t.symbol)) + " " + what + '</span><span class="m num">' + (full ? "" : dm(t.date) + " · ") + qty(q) + " × " + money(pr, t.currency, 4) + "</span>" +
+      (Math.abs(r) >= .005 ? '<span class="m num">realizzato <span class="' + cls(r) + '">' + smoney(r, t.currency) + "</span></span>" : "") + '</span><span class="v num">' + money(v, t.currency) + '<span class="m' + (one ? "" : " n") + '">' + (one ? comm : l.length + " operazioni" + ico("chev")) + "</span></span></div>";
+    return one ? row : "<details><summary>" + row + '</summary><div class="kmo num">' + l.map(function (x) { return "<div><span>" + qty(Math.abs(x.qty)) + " × " + money(x.price, x.currency, 4) + "</span><span>" + money(Math.abs(x.proceeds), x.currency) + "</span></div>"; }).join("") + "<div><span>commissioni</span><span>" + money(c, ccy) + "</span></div></div></details>";
   }
-
-  // ---------------------------------------------------------------- operazioni
+  function trRows(list, full) {
+    var by = {}, out = [];
+    list.forEach(function (t) { var k = [t.date, t.conid, t.side, t.commission_currency || t.currency].join("|"); if (!by[k]) out.push(by[k] = []); by[k].push(t); });
+    return out.map(function (l) { return trRow(l, full); }).join("");
+  }
   function viewTrades() {
-    var syms = {}; D.tradeList.forEach(function (t) { syms[t.symbol] = 1; });
-    var h = '<div class="chips" style="margin:0 0 4px"><button type="button" class="chip" data-filter="" aria-pressed="' + (!state.filter) + '">Tutte</button>';
-    Object.keys(syms).sort().forEach(function (s) { h += '<button type="button" class="chip" data-filter="' + esc(s) + '" aria-pressed="' + (state.filter === s) + '">' + esc(s) + "</button>"; });
-    h += "</div>";
-    var list = D.tradeList.filter(function (t) { return !state.filter || t.symbol === state.filter; });
-    var buys = list.filter(function (t) { return t.side === "BUY"; }).length;
-    var sells = list.length - buys;
-    h += '<div class="sub">' + list.length + (list.length === 1 ? " operazione · " : " operazioni · ") + buys + (buys === 1 ? " acquisto · " : " acquisti · ") +
-      sells + (sells === 1 ? " vendita" : " vendite") + "</div>";
-    return h + '<div class="card">' + tradesHtml(list, true) + "</div>";
+    var all = D.tradeList, f = kmState("kt"); if (!all.length) return empty("Nessuna operazione in archivio.");
+    var val = {}; all.forEach(function (t) { val[t.symbol] = (val[t.symbol] || 0) + trEur([t]); });
+    var kinds = ["Acquisto", "Vendita", "Cambio"].filter(function (k) { return all.some(function (t) { return trKind(t) === k; }); }), d0 = kmFrom(f);
+    var list = all.filter(function (t) { return (!f.a || t.symbol === f.a) && (!f.k || trKind(t) === f.k) && t.date >= d0; });
+    var h = '<div class="km">' + kmBar(f, ["titolo", "Per titolo", "grid"], [["a", "Titolo", [["", "Tutti"]].concat(Object.keys(val).sort().map(function (a) { return [a, a]; }))]].concat(
+      kinds.length > 1 ? [["k", "Tipo di operazione", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))]] : [])) + kmSum(f, list.length, ["operazione", "operazioni"], trEur(list, "Acquisto"), trEur(list, "Vendita"));
+    if (!list.length) return h + empty("Nessuna operazione con questi filtri.") + "</div>";
+    var keys = [], g = {}; list.forEach(function (t) { var k = f.by === "titolo" ? t.symbol : t.date.slice(0, 7); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(t); });
+    if (f.by === "titolo") keys.sort(function (a, b) { return trFx(g[a][0]) - trFx(g[b][0]) || val[b] - val[a]; });
+    return h + '<div class="card kmg">' + keys.map(function (k, i) {
+      var l = g[k], b = l.filter(function (t) { return trKind(t) === "Acquisto"; }), q = b.reduce(function (a, t) { return a + Math.abs(t.qty); }, 0), v = b.reduce(function (a, t) { return a + Math.abs(t.proceeds); }, 0);
+      var tt = [["Acquisto", "acquistati"], ["Vendita", "venduti"], ["Cambio", "cambiati"]].map(function (x) { return [trEur(l, x[0]), x[1]]; }).filter(function (x) { return x[0] >= .005; });
+      return kmGroup(f, k, keys.length === 1 || list.length <= 8 || (f.by === "mese" && !i), f.by === "titolo" ? esc(k) : kmMonth(k), l.length + (l.length === 1 ? " operazione" : " operazioni") + (f.by === "titolo" && q ? " · medio " + money(v / q, b[0].currency) : ""),
+        tt.length ? money(tt[0][0]) + '<span class="m">' + tt[0][1] + (tt[1] ? " · " + tt[1][1] + " " + money(tt[1][0]) : "") + "</span>" : "–", trRows(l, f.by === "titolo"));
+    }).join("") + '</div><div class="sub">Commissioni ' + money(trComm(list)) + "." + (list.some(function (t) { return t.currency !== "EUR"; }) ? " Nei totali gli importi in altre valute sono convertiti in euro al cambio di quel giorno." : "") + "</div></div>";
   }
 
   // ---------------------------------------------------------------- storico
