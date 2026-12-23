@@ -1,0 +1,51 @@
+# Archivio dei passaggi bassi e stretti (avvisi del camper nei Luoghi): si aggiorna da solo ogni mese da Overture Maps (dati OpenStreetMap).
+# Questo file e passaggi.py si modificano nel repository personal-hub (src/) e si copiano in phub-app:
+#   src/passaggi.py -> passaggi.py      src/passaggi.yml -> .github/workflows/passaggi.yml
+# A mano: Actions > "Passaggi bassi" > Run workflow. Nessun segreto: usa solo il permesso di scrivere in questo repository.
+name: Passaggi bassi
+
+on:
+  schedule:
+    - cron: "17 3 26 * *"        # Overture pubblica verso meta' mese
+  workflow_dispatch:
+  push:
+    paths: [passaggi.py, .github/workflows/passaggi.yml]
+
+concurrency:
+  group: passaggi
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  passaggi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Aggiorna i riquadri
+        id: dati
+        continue-on-error: true
+        run: |
+          pip install -q duckdb==2.0.1
+          python passaggi.py passaggi
+      - name: Pubblica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add passaggi
+          if git diff --cached --quiet; then echo "Nessuna novita'"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Passaggi bassi e stretti: aggiornamento da Overture Maps"
+          git pull -q --rebase
+          git push -q
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"   # un push fatto da qui non fa ripartire da solo le pagine
+      - name: Esito
+        if: steps.dati.outcome == 'failure'
+        run: exit 1

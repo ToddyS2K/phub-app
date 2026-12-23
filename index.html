@@ -3052,18 +3052,53 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     while (st.length) { var s = st.pop(), m = tol, k = -1; for (var n = s[0] + 1; n < s[1]; n++) { var d = wDist(g[n], g[s[0]], g[s[1]]); if (d > m) { m = d; k = n; } } if (k > 0) { keep[k] = 1; st.push([s[0], k], [k, s[1]]); } }
     return g.filter(function (x, i) { return keep[i]; });
   }
-  async function wChunk(part) {   // il tracciato esatto, i tratti segnati li' vicino, poi solo quelli che il percorso percorre davvero
+  // Archivio dei passaggi (23/12/2026, src/passaggi.py): riquadri di un grado pubblicati con l'app e aggiornati ogni mese.
+  // Si scaricano solo quelli che servono; fuori dall'Europa coperta, o se mancano, si chiede ai server pubblici come prima.
+  var WIDX = null, WTILE = {};
+  function wKey(la, lo) { return Math.floor(la) + "_" + Math.floor(lo); }
+  async function wTiles(keys) {   // i tratti dei riquadri chiesti, o null se l'archivio non li copre tutti
+    if (!WIDX) WIDX = fetch("passaggi/indice.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var ix = await WIDX; if (!ix || !ix.t) { WIDX = null; return null; }
+    if (keys.some(function (k) { return !ix.t[k]; })) return null;
+    var all = await Promise.all(keys.filter(function (k) { return ix.t[k][1]; }).map(function (k) {
+      return WTILE[k] = WTILE[k] || fetch("passaggi/" + k + ".json?v=" + ix.t[k][0]).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (l) {
+        return l.map(function (x) {   // stessa forma delle risposte dei server
+          var la = 0, lo = 0, g = [], t = { name: x[4] }; for (var i = 0; i < x[5].length; i += 2) { la += x[5][i]; lo += x[5][i + 1]; g.push({ lat: la / 1e5, lon: lo / 1e5 }); }
+          if (x[0]) t.maxheight = String(x[0]); if (x[1]) t.maxwidth = String(x[1]); if (x[2]) t.width = String(x[2]); if (x[3]) t.narrow = "yes";
+          return { id: x[5].slice(0, 2) + "," + la + "," + lo + "," + x[5].length, tags: t, geometry: g };
+        });
+      }).catch(function (e) { delete WTILE[k]; throw e; });
+    }));
+    return [].concat.apply([], all);
+  }
+  async function wEls(keys, live, ask) {
+    if (live) return ask();
+    var e = await wTiles(Object.keys(keys)); if (!e) throw new Error("fuori dall'archivio"); return e;
+  }
+  async function wChunk(part, live) {   // il tracciato esatto, i tratti segnati li' vicino, poi solo quelli che il percorso percorre davvero
     var r = await fetch(OSRM + part.map(function (x) { return (+x.lng).toFixed(5) + "," + (+x.lat).toFixed(5); }).join(";") + "?overview=full"), j = r.ok ? await r.json() : null;
     if (!j || j.code !== "Ok" || !j.routes || !j.routes[0]) throw new Error("percorso non trovato");
     var g = wLine(j.routes[0].geometry), s = wSimple(g, 150), els = [], cum = [0], ends = [], tot = 0, i;
     if (g.length < 2) return [];
-    for (i = 0; i < s.length - 1; i += 250) {
-      var a = "(around:200," + s.slice(i, i + 251).map(function (x) { return x.lat.toFixed(4) + "," + x.lng.toFixed(4); }).join(",") + ")", w = "way" + WARN_R;
-      els = els.concat(await wAsk(w + '["maxheight"' + WARN_N + a + ";" + w + '["maxheight:physical"' + WARN_N + a + ";" + w + '["maxwidth"' + WARN_N + a + ";" + w + '["width"' + WARN_N + a + ";" + w + '["narrow"="yes"]' + a + ";"));
-    }
+    var keys = {}; g.forEach(function (x) { keys[wKey(x.lat, x.lng)] = 1; });
+    els = await wEls(keys, live, async function () {
+      var o = [], w = "way" + WARN_R;
+      for (var i = 0; i < s.length - 1; i += 250) {
+        var a = "(around:200," + s.slice(i, i + 251).map(function (x) { return x.lat.toFixed(4) + "," + x.lng.toFixed(4); }).join(",") + ")";
+        o = o.concat(await wAsk(w + '["maxheight"' + WARN_N + a + ";" + w + '["maxheight:physical"' + WARN_N + a + ";" + w + '["maxwidth"' + WARN_N + a + ";" + w + '["width"' + WARN_N + a + ";" + w + '["narrow"="yes"]' + a + ";"));
+      }
+      return o;
+    });
     for (i = 1; i < g.length; i++) cum.push(cum[i - 1] + lKm(g[i - 1], g[i]));
     j.routes[0].legs.forEach(function (l) { tot += l.distance; ends.push(tot); });
-    function near(q) { var best = 5, at = -1; for (var n = 1; n < g.length; n++) { if (Math.abs(g[n].lat - q.lat) > 0.05 || Math.abs(g[n].lng - q.lng) > 0.08) continue; var d = wDist(q, g[n - 1], g[n]); if (d < best) { best = d; at = n; } } return at; }
+    var grid = {}, G = 200;   // il tracciato in caselle di circa 500 m: con l'archivio i tratti da confrontare sono migliaia
+    function cell(la, lo) { return Math.floor(la * G) + "," + Math.floor(lo * G); }
+    for (i = 1; i < g.length; i++) { var A = g[i - 1], B = g[i], k = Math.ceil(Math.max(Math.abs(B.lat - A.lat), Math.abs(B.lng - A.lng)) * G * 2) || 1; for (var u = 0, was = ""; u <= k; u++) { var ce = cell(A.lat + (B.lat - A.lat) * u / k, A.lng + (B.lng - A.lng) * u / k); if (ce !== was) (grid[ce] = grid[ce] || []).push(i); was = ce; } }
+    function near(q) {
+      var best = 5, at = -1, a = Math.floor(q.lat * G), b = Math.floor(q.lng * G);
+      for (var x = a - 1; x <= a + 1; x++) for (var y = b - 1; y <= b + 1; y++) (grid[x + "," + y] || []).forEach(function (n) { var d = wDist(q, g[n - 1], g[n]); if (d < best) { best = d; at = n; } });
+      return at;
+    }
     var out = [], seen = {};
     els.forEach(function (e) {
       if (seen[e.id]) return; seen[e.id] = 1; var o = wOf(e); if (!o) return;
@@ -3083,24 +3118,28 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     try { var all = wSaved(); all[wHash(key)] = { t: Date.now(), l: l }; Object.keys(all).sort(function (a, b) { return all[b].t - all[a].t; }).slice(60).forEach(function (k) { delete all[k]; }); localStorage.setItem("phub_avvisi2", JSON.stringify(all)); } catch (e) {}
   }
   function wRun(key, job, done) {
-    var w = LWARN[key], old;
+    var w = LWARN[key];
     if (w && !(w.err && Date.now() - w.err > 60000)) return w;   // dopo un errore si riprova da soli, non prima di un minuto
-    old = wSaved()[wHash(key)]; if (old && Date.now() - old.t < WARN_DAYS * 864e5) return LWARN[key] = { key: key, list: old.l };
     LWARN[key] = { key: key, busy: true };
-    job().then(function (l) { LWARN[key] = { key: key, list: l }; wSave(key, l); }, function () { LWARN[key] = { key: key, err: Date.now() }; }).then(done);
+    job(false).catch(function () {   // archivio non disponibile qui: l'ultimo controllo riuscito, altrimenti i server pubblici
+      var old = wSaved()[wHash(key)]; return old && Date.now() - old.t < WARN_DAYS * 864e5 ? old.l : job(true);
+    }).then(function (l) { LWARN[key] = { key: key, list: l }; wSave(key, l); }, function () { LWARN[key] = { key: key, err: Date.now() }; }).then(done);
     return LWARN[key];
   }
   function lWarnRoute(chain) {
     chain = chain.filter(function (x) { return x && x.lat != null && x.lng != null; }); if (chain.length < 2 || lCamper().off) return null;
-    return wRun(chain.map(function (x) { return (+x.lat).toFixed(4) + "," + (+x.lng).toFixed(4); }).join(";"), async function () {
-      var out = []; for (var c = 0; c < chain.length - 1; c += 40) out = out.concat(await wChunk(chain.slice(c, c + 41))); return out;
+    return wRun(chain.map(function (x) { return (+x.lat).toFixed(4) + "," + (+x.lng).toFixed(4); }).join(";"), async function (live) {
+      var out = []; for (var c = 0; c < chain.length - 1; c += 40) out = out.concat(await wChunk(chain.slice(c, c + 41), live)); return out;
     }, function () { if (/^l-(next|troute)$/.test(state.view)) render(); planFill(); });
   }
   function lWarnPlace(id, p) {
     if (lCamper().off) return null;
-    return wRun("@" + (+p.lat).toFixed(4) + "," + (+p.lng).toFixed(4), async function () {
+    return wRun("@" + (+p.lat).toFixed(4) + "," + (+p.lng).toFixed(4), async function (live) {
+      var dy = WARN_KM / 111.2, dx = dy / Math.max(0.1, Math.cos(p.lat * Math.PI / 180)), keys = {}, la = +p.lat, lo = +p.lng;
+      [-dy, dy].forEach(function (y) { [-dx, dx].forEach(function (x) { keys[wKey(la + y, lo + x)] = 1; }); });
       var a = "(around:" + WARN_KM * 1000 + "," + p.lat + "," + p.lng + ");", w = "way" + WARN_R;
-      return (await wAsk(w + '["maxheight"' + WARN_N + a + w + '["maxheight:physical"' + WARN_N + a + w + '["maxwidth"' + WARN_N + a)).map(function (e) { var o = wOf(e); if (o) o.km = lKm(p, o); return o; })
+      var els = await wEls(keys, live, function () { return wAsk(w + '["maxheight"' + WARN_N + a + w + '["maxheight:physical"' + WARN_N + a + w + '["maxwidth"' + WARN_N + a); });
+      return els.map(function (e) { var o = wOf(e); if (!o || !(o.h || o.w)) return null; o.r = o.nr = 0; o.km = lKm(p, o); return o.km <= WARN_KM ? o : null; })   // qui solo i limiti veri: nei centri storici le vie strette sono ovunque
         .filter(Boolean).sort(function (x, y) { return x.km - y.km; });
     }, function () { lRefresh(id); });
   }
