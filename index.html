@@ -574,7 +574,7 @@ img.l-broken { opacity: .35; }
 .l-tn { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--track); color: var(--muted); font-size: 11px; display: grid; place-items: center; }
 .l-tfrom { border-top: 0; }
 .l-jself { cursor: default; } a.l-jopen { text-decoration: none; } .l-tord .num { font-family: inherit; }
-.l-tgol { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--fg); } .l-tgol .i { width: 16px; height: 16px; flex: none; color: var(--accent); } .l-tgol .m { margin-left: auto; font-size: 12.5px; font-weight: 400; color: var(--muted); } .pl-go .l-tgol { margin: 0 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.l-tgol { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--fg); } .l-tgol .i { width: 16px; height: 16px; flex: none; color: var(--accent); } .l-tgol .m { margin-left: auto; font-size: 12.5px; font-weight: 400; color: var(--muted); } .pl-go .l-tgol { margin: 0 0 10px; }
 .l-tgo.parts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } .l-tgo.parts .btn { justify-content: flex-start; gap: 10px; padding: 8px 12px; } .l-tgo.parts .l-sbody { flex: 1; min-width: 0; line-height: 1.25; } .l-tgo.parts .l-sbody span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .l-tgo.parts .t { font-size: 14px; font-weight: 600; color: inherit; } .l-tgo.parts .m { font-size: 12px; font-weight: 400; color: inherit; opacity: .88; }
 .l-tgo .btn { justify-content: center; padding: 10px 14px; }
 .l-load { display: flex; flex-direction: column; gap: 6px; }
@@ -834,7 +834,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .pl-x { margin-top: 16px; font-size: 13px; color: var(--muted); } .pl-x b { display: block; margin-bottom: 3px; font-size: 12px; color: var(--fg); } .pl-go { margin-top: 18px; }
 .l-free { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: var(--up); background: color-mix(in srgb, var(--up) 17%, transparent); }
  @media (max-width: 350px) { .pl-kpi b { font-size: 15.5px; } }
-.l-jour > .shead .more { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; } .l-jour > .shead .more .i { width: 14px; height: 14px; color: var(--accent); }
+.l-jour > .shead .l-plbtn { margin-left: auto; min-height: 34px; gap: 6px; font-family: inherit; font-size: 13px; letter-spacing: normal; text-transform: none; cursor: pointer; } .l-jour > .shead .l-plbtn .i { width: 15px; height: 15px; color: inherit; }
 @media (min-width: 960px) { .pl-c { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 26px; padding-top: 16px; } .pl-side { position: sticky; top: 16px; align-self: start; } .pl-map { height: min(56vh, 520px); margin: 0; border: 1px solid var(--line); border-radius: 14px; } .pl-tl { padding-top: 0; } }
 </style>
 </head>
@@ -2476,7 +2476,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     for (var ci = 1; ci < chain.length; ci++) { var rk = lRoadKm(chain[ci - 1], chain[ci]), rm = LROADM[rKey(chain[ci - 1], chain[ci])]; tot += rk != null ? rk : lKm(chain[ci - 1], chain[ci]); if (rm == null) mins = NaN; else mins += rm; }
     LVIEW = { groups: groups, all: all, chain: chain, from: sll, sb: sb, f: f, tot: tot, mins: mins, road: road, skip: skip, miss: miss, done: done };   // per il piano completo
     var h = ord.length ? lNowCard(ord[0], ord[1], sll, sb, skip.length + miss.length) : "";
-    h += '<div class="card l-jour">' + (ord.length ? head("route", "Il viaggio", null).replace(/<\/div>$/, '<button type="button" class="more" data-lplan title="Mappa, tappe e sottotappe in un colpo d\'occhio">' + ico("map") + "Piano completo</button></div>") : head("route", "Il viaggio", null)) +
+    h += '<div class="card l-jour">' + (ord.length ? head("route", "Il viaggio", null).replace(/<\/div>$/, '<button type="button" class="l-go l-plbtn" data-lplan title="Mappa, tappe e sottotappe in un colpo d\'occhio">' + ico("map") + "Piano completo</button></div>") : head("route", "Il viaggio", null)) +
       '<div class="l-jkpi">' + [[ps.length, ps.length === 1 ? "tappa da fare" : "tappe da fare"]].concat(chain.length > 1 ? [[fmtKm(tot), road ? "in totale" : "in linea d'aria"]] : [], road && mins ? [[fmtMin(mins), "di guida"]] : []).map(function (x) {
         return '<div><b class="num">' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" + lDiffRow(plan) +
       '<div class="l-jstart">' + sb.h + "</div>";
