@@ -750,12 +750,8 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
   nav.tabs .tl { display: none; } nav.tabs .ts { display: inline; }
   nav.tabs .tabn { position: absolute; top: 3px; left: calc(50% + 12px); margin: 0; min-width: 16px; padding: 0 4px; font-size: 10.5px; line-height: 16px; }   /* il numero sta sull'icona: il nome resta intero */
   nav.tabs.stuck button.thome { padding: 0; margin: 0; } nav.tabs .thome span { display: none; }   /* sul telefono solo il simbolo */
-  nav.tabs.stuck:not(.many) { grid-template-columns: 46px; }
-  nav.tabs.many { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  nav.tabs.many button { flex-direction: row; gap: 7px; min-height: 40px; font-size: var(--tbf, 14px); }   /* due file: pulsanti larghi, 40px bastano al dito */
-  nav.tabs.many .i { width: 18px; height: 18px; }
-  nav.tabs.many.stuck { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); }
-  nav.tabs.many.stuck .thome { grid-row: span 2; }
+  nav.tabs.stuck { grid-template-columns: 46px; }
+  nav.tabs.many button { letter-spacing: -.01em; } nav.tabs.many.stuck { grid-template-columns: 38px; }   /* 5-6 voci in una fila sola, come Luoghi (23/12/2026) */
 }
 /* ---- che cosa si tocca e che cosa si legge (23/12/2026) ----
    Pulsanti: sempre un fondo pieno (azzurro acceso l'azione principale, azzurro tenue le altre, grigio pieno le scelte).
@@ -859,6 +855,42 @@ html.wk-on, html.wk-on body { overflow: hidden; }
  @media (max-width: 350px) { .pl-kpi b { font-size: 15.5px; } }
 .l-jour > .shead .l-plbtn { margin-left: auto; min-height: 34px; gap: 6px; font-family: inherit; font-size: 13px; letter-spacing: normal; text-transform: none; cursor: pointer; } .l-jour > .shead .l-plbtn .i { width: 15px; height: 15px; color: inherit; }
 @media (min-width: 960px) { .pl-c { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 26px; padding-top: 16px; } .pl-side { position: sticky; top: 16px; align-self: start; } .pl-map { height: min(56vh, 520px); margin: 0; border: 1px solid var(--line); border-radius: 14px; } .pl-tl { padding-top: 0; } }
+/* lista ordini del PAC (23/12/2026) */
+.po { display: flex; flex-direction: column; } .po-h, .po-r { display: grid; grid-template-columns: minmax(0, 1fr) 92px 98px; gap: 2px 8px; align-items: center; }
+.po-h { font-size: 11.5px; color: var(--muted); padding-bottom: 4px; } .po-r { padding: 8px 0; border-top: 1px solid var(--line); } .po-r .t { font-weight: 600; font-size: 14.5px; } .po-r .m { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.po-r .m:last-child { grid-column: 1 / -1; } .po-r .op-i .l-in { padding: 0 24px 0 9px; height: 38px; font-size: 16px; text-align: right; } .po-r .op-i i { right: 9px; font-size: 13px; } .po-r.off .t { color: var(--muted); } .po-r .bad .l-in { border-color: var(--down); }
+.po-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); } .po-t b { font-size: 17px; color: var(--fg); }
+.po-w { display: flex; gap: 7px; font-size: 13px; line-height: 1.4; color: var(--c3); padding-bottom: 9px; } .po-w .i { margin-top: 1px; } .po-b { display: flex; gap: 8px; } .po-b .l-btn { min-height: 42px; margin: 0; justify-content: center; } .po-b .l-btn:first-child { flex: 1; }
+.po-go { margin-top: 8px; min-height: 36px; padding: 5px 13px; font-size: 13.5px; } .po-d { display: flex; flex-direction: column; gap: 12px; } @media (min-width: 900px) { .po-d { max-width: 640px; } } .po-c { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; } .po-c .chip { padding-left: 2px; padding-right: 2px; justify-content: center; text-align: center; } @media (max-width: 359px) { .po-c .chip { font-size: 12px; } } .po-c .chip::first-letter { text-transform: uppercase; }
+/* ---- Portafoglio, Condominio e Crypto come Luoghi (23/12/2026): Luoghi e' il riferimento ---- */
+#view.ln { --font-num: var(--font-ui); --band: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
+#view.ln .card > .shead:first-child, #view.ln .card > .chead:first-child, #view.ln .card.meet > .mhead:first-child { margin: -12px -12px 10px; padding: 9px 12px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line); background: var(--band); }
+#view.ln .card.meet > :is(.chead, .mhead):first-child { margin-bottom: 0; } #view.ln .card > .chead:only-child { margin-bottom: -12px; border-bottom: 0; border-radius: 11px; }
+#view.ln .card > .shead:first-child { min-height: 38px; } #view.ln .card > .shead:first-child h2 { color: var(--fg); font-size: 12px; font-weight: 700; } #view.ln .card > .shead:first-child .i { color: var(--accent); }
+#view.ln .card > .shead:first-child .count { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+#view.ln .card > .shead:first-child + .list > :first-child { padding-top: 2px; } #view.ln .card > .list:last-child > :last-child, #view.ln .trs > :last-child { padding-bottom: 0; }
+#view.ln .meet { gap: 12px; } #view.ln .meet .shead h2 { font-size: 11.5px; }
+/* numeri del conto: un riquadro solo, il totale nella fascia */
+#view.ln .kpis { gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+#view.ln .kpis > .kpi { background: none; border: 0; border-radius: 0; padding: 8px 12px; } #view.ln .kpis > .kpi.big { background: var(--band); padding: 9px 12px; }
+#view.ln .kpi .val { font-size: 18px; font-weight: 600; margin-top: 0; line-height: 1.3; } #view.ln .kpi.big .val { font-size: 26px; line-height: 1.25; } #view.ln .kpi .det { margin-top: 0; font-size: 12px; }
+#view.ln .card > .ysum:first-child { margin: -12px -12px 4px; padding: 8px 12px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line); background: var(--band); align-items: center; }
+#view.ln .ysum + .com, #view.ln .shead + .com { border-top: 0; } #view.ln .ysum .y { font-size: 14.5px; font-weight: 700; } #view.ln .card > .com:last-child { padding-bottom: 0; } #view.ln div.com.wi { padding-left: 0; padding-right: 0; }
+#view.ln .badge { border: 0; padding: 0; font-size: 12px; line-height: 1.4; } #view.ln .mbadges, #view.ln .com .bl { gap: 2px 12px; } #view.ln .mbadges { margin-top: 4px; } #view.ln .com .bl { margin-top: 0; }
+/* righe */
+#view.ln .item { grid-template-columns: minmax(0, 1fr) auto 14px; padding: 8px 0; align-items: center; } #view.ln .item .ds { margin-top: 0; }
+#view.ln .item .r .num { font-weight: 600; } #view.ln .item .r .pct { font-weight: 400; font-size: 12px; } #view.ln .item .nm { font-size: 12px; line-height: 1.4; }
+#view.ln .go { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
+#view.ln button.com.wi { grid-template-columns: auto minmax(0, 1fr) 14px; padding: 9px 0; } #view.ln button.com.wi > .go { align-self: center; } #view.ln .com .m { font-size: 12px; } #view.ln .com .t { font-size: 14.5px; line-height: 1.3; } #view.ln .com.wi { gap: 2px 10px; }
+#view.ln .month { padding: 8px 0 3px; } #view.ln .month:first-child { padding-top: 0; }
+#view.ln .opr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); } #view.ln .opr:first-child { border-top: 0; padding-top: 2px; }
+#view.ln .opr .cic { width: 30px; height: 30px; } #view.ln .opr .cic .i { width: 16px; height: 16px; } #view.ln .opr .t { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.3; } #view.ln .opr .t i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 2px; }
+#view.ln .opr .m { display: block; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.4; } #view.ln .opr .v { text-align: right; font-weight: 600; font-size: 14.5px; line-height: 1.3; white-space: nowrap; }
+/* Titoli: categorie una sotto l'altra nello stesso riquadro */
+#view.ln .groups { padding: 0; gap: 0; overflow: hidden; } #view.ln .group { margin: 0; } #view.ln .group + .group { border-top: 1px solid var(--line); }
+#view.ln .ghead { padding: 8px 12px; align-items: center; background: var(--band); border-bottom: 1px solid var(--line); } #view.ln .ghead .t { font-size: 13.5px; } #view.ln .ghead .s { font-size: 12px; } #view.ln .group .list { padding: 0 12px; }
+#view[data-sv="hub"] { --font-num: var(--font-ui); }
+@media (min-width: 351px) and (max-width: 430px) { #view .alloc { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; justify-items: stretch; } #view .donut { width: 112px; height: 112px; } #view .legend { gap: 6px; } #view .lg { font-size: 13px; } }
 </style>
 </head>
 <body>
@@ -1167,7 +1199,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!inTg || !tg.BackButton) return;
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
-  var DETAIL = { settings: "hub", asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
+  var DETAIL = { settings: "hub", asset: "portfolio", "p-ord": "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
   if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (PIN || PLAN || FIND) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
@@ -1200,7 +1232,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (sv) $("tabs").setAttribute("aria-label", "Sezioni di " + sv.name);
     if (sv) $("tabs").innerHTML = '<button type="button" class="thome" data-home title="Torna al menu iniziale" aria-label="Personal HUB: torna al menu iniziale">' + logoImg() + "<span>Hub</span></button>" + sv.tabs.map(function (t) { return '<button type="button" data-view="' + t[0] + '"' + (t[0] === state.tab ? ' class="on" aria-current="' + (t[0] === v ? "page" : "true") + '"' : "") + ">" + (t[2] ? ico(t[2]) : "") + "<span>" + (TAB_SHORT[t[0]] ? '<span class="tl">' + t[1] + '</span><span class="ts">' + TAB_SHORT[t[0]] + "</span>" : t[1]) + (t[3] && t[3]() ? ' <b class="tabn">' + t[3]() + "</b>" : "") + "</span></button>"; }).join("");   // t[3]: numero accanto alla voce
     if (had) { var bh = $("tabs").querySelector('[data-view="' + had + '"]'); if (bh) bh.focus({ preventScroll: true }); }   // ridisegnando non si perde il punto della tastiera
-    $("tabs").classList.toggle("many", !!sv && sv.tabs.length > 4);   // sul telefono: 3 per riga, piu' grandi (21/12/2026)
+    $("tabs").classList.toggle("many", !!sv && sv.tabs.length > 4);   // 5-6 voci: sempre una fila sola, come in Luoghi (23/12/2026)
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub || !sv.foot() || v === "home" || v === "k-home";   // nelle due Sintesi la data sta in alto, accanto al totale (22/12/2026)
@@ -1218,6 +1250,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     $("foot").textContent = hub ? "" : sv.foot();
     backButton(!hub);
     var ne = act && act.id === "l-notein" ? [act.selectionStart, act.selectionEnd, act.style.height] : null;
+    $("view").setAttribute("data-sv", hub ? "hub" : sv.id); $("view").classList.toggle("ln", !hub && sv.id !== "luoghi");
     $("view").innerHTML = hub ? viewHub() : VIEWS[v]();
     if (ne && $("l-notein")) { $("l-notein").style.height = ne[2]; $("l-notein").focus({ preventScroll: true }); $("l-notein").setSelectionRange(ne[0], ne[1]); }   // chi scrive una nota non perde il punto
     if (v === "history") drawNav();
@@ -1244,17 +1277,17 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var t = $("tabs");
     t.style.removeProperty("--tbf");
     var sp = t.hidden ? [] : t.querySelectorAll("button > span");
-    if (sp.length) for (f = parseFloat(getComputedStyle(sp[0]).fontSize); f > 10.5 && [].some.call(sp, cut); ) { f -= 0.5; t.style.setProperty("--tbf", f + "px"); }
+    if (sp.length) for (f = parseFloat(getComputedStyle(sp[0]).fontSize); f > 9.5 && [].some.call(sp, cut); ) { f -= 0.5; t.style.setProperty("--tbf", f + "px"); }
     document.documentElement.style.scrollPaddingTop = t.hidden ? "" : (t.offsetHeight + (parseFloat(getComputedStyle(t).top) || 0) + 8) + "px";   // niente finisce sotto il menu fisso
   }
   // nomi corti delle schede sul telefono, perche' stiano tutte su una sola fila
-  var TAB_SHORT = { home: "Sintesi", trades: "Operaz.", "k-home": "Sintesi", "k-moves": "Movim.", "c-todo": "Evidenza", "c-meet": "Riunioni",
+  var TAB_SHORT = { home: "Sintesi", trades: "Ordini", "k-home": "Sintesi", "k-moves": "Movimenti", "c-todo": "Evidenza", "c-meet": "Riunioni",
     "c-coms": "Avvisi", "c-cases": "Pratiche", "c-spese": "Spese", "c-norme": "Regole" };
   var VIEWS = {
     settings: function () { return viewSettings(); },
     home: function () { return viewHome(); }, assets: function () { return viewAssets(); },
     trades: function () { return viewTrades(); }, history: function () { return viewHistory(); }, pac: function () { return viewPac(); },
-    asset: function () { return viewAsset(state.conid); },
+    asset: function () { return viewAsset(state.conid); }, "p-ord": function () { return viewOrders(state.conid); },
     "c-todo": function () { return cTodo(); }, "c-coms": function () { return cComs(); }, "c-cases": function () { return cCases(); },
     "c-spese": function () { return cSpese(); }, "c-meet": function () { return cMeet(); }, "c-norme": function () { return cNorme(); },
     "c-com": function () { return cCom(state.conid); },
@@ -1514,7 +1547,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
         var e = (p.etf || []).filter(function (y) { return y.simbolo === nx[0].simbolo; })[0];
         if (e) body += '<div class="sub" style="margin-top:2px">È il più sotto peso: ' + num(e.weight, 1) + "% contro l'obiettivo del " + num(e.peso, 0) + "%.</div>";
       }
-      h += '<div class="callout" style="--k:var(' + col + ')">' + ico("arrow") + '<div><span class="h">' + title + "</span>" + body + "</div></div>";
+      h += '<div class="callout" style="--k:var(' + col + ')">' + ico("arrow") + '<div><span class="h">' + title + "</span>" + body + '<div><button type="button" class="l-btn ghost po-go" data-pord="' + esc(p.id) + '">' + ico("list") + "Prepara gli ordini</button></div></div></div>";
     }
     // allocazione
     h += "<div>" + head("target", "Allocazione", (p.etf || []).length) + (p.etf || []).map(function (x) {
@@ -1544,6 +1577,102 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       p.regole.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
       (p.ribilanciamento ? '<div class="sub">Ribilanciamento: ' + esc(p.ribilanciamento) + "</div>" : "") + "</details>";
     return h + "</div>";
+  }
+
+  // ---------------------------------------------------------------- lista ordini del PAC (23/12/2026)
+  // Prepara il file per il BasketTrader di TWS: mese e importi li decide l'utente, che carica il file, controlla e invia
+  // da se'. L'app non manda ordini. Le modifiche restano su questo dispositivo (phub_ordini).
+  var PO_HEAD = "Action,Quantity,Symbol,SecType,Exchange,Currency,TimeInForce,OrderType,LmtPrice";
+  var PO_ROW = /^BUY,\d{1,7}(\.\d{1,4})?,[A-Z0-9.]{1,12},STK,SMART\/[A-Z0-9.]{1,12},[A-Z]{3},DAY,LMT,\d{1,7}(\.\d{1,4})?$/;
+  function poNum(v) { v = String(v).replace(/[^\d.,]/g, ""); if (v.indexOf(",") >= 0) v = v.replace(/\./g, "").replace(",", "."); v = parseFloat(v); return isNaN(v) ? 0 : v; }
+  function poStore(set) {
+    try { if (set) { localStorage.setItem("phub_ordini", JSON.stringify(set)); return set; } return JSON.parse(localStorage.getItem("phub_ordini")) || {}; } catch (e) { return set || (state.pomem = state.pomem || {}); }
+  }
+  function poMonths() { var d = new Date(), out = []; for (var i = 0; i < 4; i++) { var x = new Date(d.getFullYear(), d.getMonth() + i, 1); out.push(x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2)); } return out; }
+  function poPlan(id) { return (D.pac || []).filter(function (p) { return p.id === id; })[0]; }
+  function poBought(p, m) {   // acquisti gia' fatti nel mese, in euro, per titolo
+    var out = {}; D.tradeList.forEach(function (t) { if (t.side === "BUY" && t.date.slice(0, 7) === m) out[t.conid] = (out[t.conid] || 0) + Math.abs(t.proceeds) * (t.fx || 1); });
+    return (p.etf || []).reduce(function (a, x) { a[x.simbolo] = x.conid && out[x.conid] || 0; a.tot += a[x.simbolo]; return a; }, { tot: 0 });
+  }
+  function poMonth(p) {
+    var ms = poMonths(), k = (state.pom || {})[p.id];
+    return ms.indexOf(k) >= 0 ? k : ms.filter(function (m) { return !poBought(p, m).tot; })[0] || ms[0];
+  }
+  function poRows(p, m) {
+    var got = poBought(p, m), ed = ((poStore()[p.id] || {})[m]) || {}, one = p.acquisto !== "fisso", prop = {};
+    (p.prossimo || []).forEach(function (x) { prop[x.simbolo] = x.eur; });
+    return (p.etf || []).map(function (x) {
+      var i = x.conid ? ins(x.conid) : {}, pos = D.posBy[x.conid] || {}, e = ed[x.simbolo] || {}, done = one ? got.tot : got[x.simbolo];
+      var eur = Math.max(0, (prop[x.simbolo] || 0) - done); if (eur < 10) eur = 0;
+      var r = { s: x.simbolo, ruolo: x.ruolo, sym: i.symbol, ex: i.exchange, cur: i.currency || "EUR", fx: pos.fx || 1, got: got[x.simbolo], et: e.e != null ? e.e : num(eur, 0), pt: e.p != null ? e.p : pos.mark ? num(pos.mark, 2) : "" };
+      r.eur = poNum(r.et); r.price = Math.round(poNum(r.pt) * 1e4) / 1e4; r.known = !!(r.sym && r.ex);
+      r.qty = r.eur > 0 && r.price > 0 ? Math.floor(r.eur / (r.price * r.fx) * 1e4 + 1e-6) / 1e4 : 0; r.ok = r.known && r.qty > 0; r.bad = r.known && r.eur > 0 && !r.ok;
+      return r;
+    });
+  }
+  function poNote(r) {
+    var a = [r.known ? (r.ok ? "Compri " + qty(r.qty) + " quote" : r.bad ? "Scrivi il prezzo limite" : "Escluso") : "Mai comprato da qui: il primo ordine va fatto a mano"];
+    if (r.got) a.push("gi\u00e0 comprati " + money(r.got) + " in questo mese");
+    return a.join(" \u00b7 ");
+  }
+  function poFoot(rows) {
+    var ok = rows.filter(function (r) { return r.ok; }), tot = ok.reduce(function (a, r) { return a + r.qty * r.price * r.fx; }, 0), cash = D.summary.cash, dis = !ok.length || rows.some(function (r) { return r.bad; }) ? " disabled" : "";
+    return '<div class="po-t"><span>' + ok.length + (ok.length === 1 ? " ordine" : " ordini") + ", commissioni escluse</span><b class=\"num\">" + money(tot) + "</b></div>" +
+      (cash != null && tot > cash ? '<div class="po-w">' + ico("alert") + "<span>La liquidit\u00e0 sul conto era di " + money(cash) + " il " + dmy(D.summary.date) + ": mancano " + money(tot - cash) + ".</span></div>" : "") +
+      '<div class="po-b"><button type="button" class="l-btn" data-poget' + dis + ">" + ico("doc") + 'Scarica il file</button><button type="button" class="l-btn ghost" data-pocopy' + dis + ">Copia</button></div>";
+  }
+  function viewOrders(id) {
+    var p = poPlan(id); if (!p) return empty("Piano non trovato.");
+    var m = poMonth(p), rows = poRows(p, m), ed = (poStore()[id] || {})[m];
+    return backBtn() + '<div class="po-d"><div class="card">' + head("list", "Ordini \u00b7 " + esc(p.nome)) +
+      '<div class="po-c" role="group" aria-label="Mese">' + poMonths().map(function (x) { return '<button type="button" class="chip" data-pom="' + x + '" aria-pressed="' + (x === m) + '">' + MONTHS_L[+x.slice(5) - 1] + "</button>"; }).join("") + "</div>" +
+      '<div class="po"><div class="po-h"><span>Titolo</span><span>Importo</span><span>Prezzo limite</span></div>' + rows.map(function (r) {
+        function inp(k, v, u, l) { return '<span class="op-i"><input class="l-in num" type="text" inputmode="decimal" autocomplete="off" data-po="' + k + '" data-pos="' + esc(r.s) + '" aria-label="' + l + " " + esc(r.s) + '" value="' + esc(v) + '"' + (r.known ? "" : " disabled") + "><i>" + u + "</i></span>"; }
+        return '<div class="po-r' + (r.ok ? "" : " off") + '" data-por="' + esc(r.s) + '"><span class="t">' + esc(r.s) + "</span>" + inp("e", r.et, "\u20ac", "Importo in euro") + inp("p", r.pt, { EUR: "\u20ac", USD: "$", GBP: "\u00a3" }[r.cur] || "", "Prezzo limite" + (r.cur === "EUR" ? "" : " in " + esc(r.cur))) + '<span class="m">' + poNote(r) + "</span></div>";
+      }).join("") + '</div><div id="po-f">' + poFoot(rows) + "</div>" +
+      (ed ? '<button type="button" class="l-link" data-poreset style="margin-top:12px">Rimetti gli importi del piano</button>' : "") + "</div>" +
+      '<div class="card"><details class="rules" open><summary>' + ico("book") + "Come caricarlo su IBKR" + ico("chev", "chev") + "</summary><ul>" +
+      ["Sul computer apri TWS, poi <b>Trading Tools \u2192 BasketTrader</b>.", "Con <b>Browse</b> scegli il file e caricalo. Se chiede di arrotondare le quantit\u00e0, rispondi di no.",
+        "I prezzi limite partono dalla chiusura del " + dmy(D.summary.date) + ": confrontali con quelli del momento.", "Controlla gli ordini e inviali tu. L\u2019app non invia nulla."].map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul></details></div></div>";
+  }
+  function poCsv(rows) { return PO_HEAD + "\n" + rows.filter(function (r) { return r.ok; }).map(function (r) { return ["BUY", String(r.qty), r.sym, "STK", "SMART/" + r.ex, r.cur, "DAY", "LMT", String(r.price)].join(","); }).join("\n") + "\n"; }
+  function poCheck(csv) { var l = csv.trim().split("\n"); return l.length > 1 && l.length < 40 && l[0] === PO_HEAD && l.slice(1).every(function (x) { return PO_ROW.test(x); }) ? l.slice(1) : null; }
+  function poSave(name, csv) {
+    var a = document.createElement("a"), u = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.href = u; a.download = name + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+  function poEdit(id, m, f) { var st = poStore(), ms = poMonths(); st[id] = st[id] || {}; Object.keys(st[id]).forEach(function (k) { if (ms.indexOf(k) < 0) delete st[id][k]; }); f(st[id]); poStore(st); }
+  document.addEventListener("input", function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-po"); if (!k) return;
+    var p = poPlan(state.conid), m = poMonth(p), sy = e.target.getAttribute("data-pos");
+    poEdit(p.id, m, function (o) { o[m] = o[m] || {}; (o[m][sy] = o[m][sy] || {})[k] = e.target.value; });
+    var rows = poRows(p, m);
+    rows.forEach(function (r) { var el = document.querySelector('[data-por="' + r.s + '"]'); el.classList.toggle("off", !r.ok); el.lastChild.textContent = poNote(r); el.children[2].classList.toggle("bad", r.bad); });
+    $("po-f").innerHTML = poFoot(rows);
+  });
+  $("view").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pord]"); if (b) { go("p-ord", b.getAttribute("data-pord")); return; }
+    if (state.view !== "p-ord") return;
+    var p = poPlan(state.conid), m = p && poMonth(p), c = e.target.closest("[data-pom]");
+    if (c) { (state.pom = state.pom || {})[p.id] = c.getAttribute("data-pom"); render(); return; }
+    if (e.target.closest("[data-poreset]")) { poEdit(p.id, m, function (o) { delete o[m]; }); render(); return; }
+    var get = e.target.closest("[data-poget]"), copy = e.target.closest("[data-pocopy]"); if (!get && !copy) return;
+    var csv = poCsv(poRows(p, m)), name = "PAC_" + p.id.replace(/[^\w-]/g, "") + "_" + m;
+    if (!poCheck(csv)) { toast("Lista non valida: controlla importi e prezzi", true); return; }
+    if (copy) { (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(function () { toast("Lista copiata"); }, function () { toast("Non riesco a copiare la lista", true); }); return; }
+    // dentro Telegram i file non si scaricano: la lista passa al browser dopo il #, che non viene mandato a nessun server
+    if (inTg && tg.openLink) tg.openLink(location.origin + location.pathname + "#ordini=" + btoa(JSON.stringify({ n: name, c: csv })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+    else { poSave(name, csv); toast("File scaricato: " + name + ".csv"); }
+  });
+  function poPage() {   // la stessa pagina aperta nel browser da Telegram: mostra la lista e la scarica
+    var x = /^#ordini=([\w-]+)$/.exec(location.hash), o, rows; if (!x) return false;
+    try { o = JSON.parse(atob(x[1].replace(/-/g, "+").replace(/_/g, "/"))); rows = /^[\w-]{1,60}$/.test(o.n) && poCheck(String(o.c)); } catch (e) {}
+    $("msg").hidden = true; $("tabs").hidden = true; $("title").textContent = "Personal HUB"; $("view").setAttribute("data-sv", "portfolio"); $("view").classList.add("ln");
+    $("view").innerHTML = !rows ? '<div class="msg err">Lista ordini non valida: preparala di nuovo dall\u2019app.</div>' : '<div class="po-d"><div class="card">' + head("list", "Ordini da caricare", rows.length) + "<div>" + rows.map(function (r) {
+      var c = r.split(","); return opRow(true, esc(c[2]), "acquisto", "prezzo limite " + num(+c[8], 2) + " " + esc(c[5]), num(+c[1], 4) + " quote", "", ""); }).join("") + "</div>" +
+      '<div class="po-b" style="margin-top:10px"><button type="button" class="l-btn" id="po-dl">' + ico("doc") + "Scarica il file</button></div></div></div>";
+    if (rows) $("po-dl").addEventListener("click", function () { poSave(o.n, PO_HEAD + "\n" + rows.join("\n") + "\n"); });
+    splashOff(); return true;
   }
 
   // ---------------------------------------------------------------- Condominio (sezione "condominio" dell'archivio)
@@ -1594,7 +1723,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var st = stateOf(x), cat = catOf(x.categoria);
     return '<button type="button" class="com wi" data-com="' + esc(x.id) + '">' + cic(cat[1], cat[2]) +
       '<span><div class="t">' + esc(x.oggetto || "(senza oggetto)") + '</div><div class="m">' +
-      [dmy(x.data), x.categoria, x.amministrazione].filter(Boolean).map(esc).join(" · ") + "</div></span>" +
+      [dmy(x.data), x.categoria, x.amministrazione].filter(Boolean).map(esc).join(" · ") + "</div></span>" + ico("chev", "go") +
       '<span class="bl">' + stateBadge(st) + (st !== "Archiviata" && x.scadenza ? dueBadge(x.scadenza) : "") + "</span>" +
       (x.riassunto ? '<span class="r">' + esc(x.riassunto) + "</span>" : "") + "</button>";
   }
@@ -1726,7 +1855,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var up = upcoming(), h = "";
     if (s.stale_days > 3) h += '<div class="msg err">La routine non invia dati da ' + s.stale_days + " giorni: verificala su claude.ai.</div>";
     if (up.length) h += '<div class="sect">' + ico("calendar") + "Prossime assemblee</div>" + up.map(meetCard).join("");
-    h += '<div class="ctwo"><div class="card">' + head("task", "Da fare", todo.length) +
+    h += '<div class="stack ctwo"><div class="card">' + head("task", "Da fare", todo.length) +
       (todo.length ? '<div class="list">' + todo.map(comRow).join("") + "</div>" : '<div class="sub">Nessuna azione richiesta.</div>') + "</div>";
     h += '<div class="card">' + head("inbox", "Da leggere", read.length, ["c-coms", "Tutte le comunicazioni"]) +
       (read.length ? '<div class="list">' + read.map(comRow).join("") + "</div>" : '<div class="sub">Nessuna comunicazione da leggere.</div>') + "</div></div>";
@@ -1837,26 +1966,25 @@ html.wk-on, html.wk-on body { overflow: hidden; }
         " L" + (75 + r * Math.cos(e0)) + " " + (75 + r * Math.sin(e0)) + " A40 40 0 " + lg + " 0 " + (75 + r * Math.cos(s0)) + " " + (75 + r * Math.sin(s0)) + ' Z"/>';
       a0 = a1;
     });
-    h += '<div class="card"><h2>Allocazione</h2><div class="alloc"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Allocazione per crypto">' + seg + "</svg><div class=\"legend\">" +
+    h += '<div class="card">' + head("target", "Allocazione") + '<div class="alloc"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Allocazione per crypto">' + seg + "</svg><div class=\"legend\">" +
       ps.map(function (p, i) { return '<div class="lg"><i class="sw" style="background:' + kColor(i) + '"></i><span class="nm">' + esc(p.asset) + '</span><span class="num">' + num(p.weight, 1) + "%</span></div>"; }).join("") + "</div></div></div>";
     var dust = s.positions.filter(function (p) { return p.dust; });
-    h += '<div class="card"><h2>Crypto</h2><div class="list">' + s.positions.filter(function (p) { return !p.dust; }).map(function (p) {
+    h += '<div class="card">' + head("list", "Crypto") + '<div class="list">' + s.positions.filter(function (p) { return !p.dust; }).map(function (p) {
       return '<button type="button" class="item" data-kasset="' + esc(p.asset) + '"><span><span class="sym">' + esc(p.asset) + '</span><div class="nm num">' + kq(p.qty) + (p.price != null ? " × " + money(p.price) : "") + "</div>" +
         '<div class="nm num">medio ' + (p.unknown_cost ? "sconosciuto" : money(p.avg_price)) + (p.rewards ? " · staking " + kq(p.rewards) : "") + "</div></span>" +
-        '<span class="r"><div class="num">' + money(p.value) + '</div><div class="pct num ' + cls(p.pnl) + '">' + (p.unknown_cost ? "costo sconosciuto" : smoney(p.pnl) + " · " + pct(p.pnl_pct)) + "</div></span></button>";
+        '<span class="r"><div class="num">' + money(p.value) + '</div><div class="pct num ' + cls(p.pnl) + '">' + (p.unknown_cost ? "costo sconosciuto" : smoney(p.pnl) + " · " + pct(p.pnl_pct)) + "</div></span>" + ico("chev", "go") + "</button>";
     }).join("") + "</div>" + (dust.length ? '<div class="sub" style="margin-top:8px">Più ' + dust.length + " briciole sotto 1 € (" + esc(dust.map(function (p) { return p.asset; }).join(", ")) + "): " +
       money(dust.reduce(function (a, p) { return a + (p.value || 0); }, 0)) + " in tutto.</div>" : "") + "</div>";
     if (s.window_start) h += '<div class="sub">Movimenti dal ' + dmy(s.window_start) + ": per le crypto già possedute allora, il costo di carico è il prezzo di quel giorno.</div>";
     if (s.unknown_cost && s.unknown_cost.length) h += '<div class="msg">Costo di carico sconosciuto per ' + esc(s.unknown_cost.join(", ")) + ": sono arrivate su Kraken da fuori. Indica il prezzo medio in config/crypto.toml.</div>";
     return h + "</div>";
   }
-  function kMoveRow(m) {
+  function kMoveRow(m, full) {
     var neg = m.kind === "Vendita" || m.kind === "Prelievo" || m.kind === "Prelievo EUR";
-    var what = m.asset ? kq(Math.abs(m.qty || 0)) + " " + esc(m.asset) : "";
-    var from = m.from ? " da " + Object.keys(m.from).map(function (a) { return kq(m.from[a]) + " " + esc(a); }).join(" + ") : "";
-    return '<div class="tr"><span class="d num">' + (m.month ? MONTHS[+m.month.slice(5, 7) - 1] + " " + m.month.slice(0, 4) : dmy(m.date)) + '</span><span class="side ' + (neg ? "down" : "up") + '">' + esc(m.kind) + "</span>" +
-      '<span class="q num">' + what + from + (m.price ? " × " + money(m.price) : "") + '</span><span class="tot num">' + (m.eur ? money(Math.abs(m.eur)) : "") + "</span>" +
-      (m.realized ? '<span class="x num">realizzato <span class="' + cls(m.realized) + '">' + smoney(m.realized) + "</span></span>" : "") + "</div>";
+    var from = m.from ? " da " + Object.keys(m.from).map(function (a) { return kq(Math.abs(m.from[a])) + " " + esc(a); }).join(" + ") : "";
+    return opRow(!neg, esc(m.asset || m.kind), m.asset ? esc(m.kind.toLowerCase()) : "",
+      (m.month ? MONTHS[+m.month.slice(5, 7) - 1] + " " + m.month.slice(0, 4) : full ? dmy(m.date) : dm(m.date)) + (m.asset ? " · " + kq(Math.abs(m.qty || 0)) + from : from) + (m.price ? " × " + money(m.price) : ""),
+      m.eur ? money(Math.abs(m.eur)) : "", "", m.realized ? 'realizzato <span class="' + cls(m.realized) + '">' + smoney(m.realized) + "</span>" : "");
   }
   function kMoves() {
     var s = K().summary; if (!s) return empty("Nessun movimento.");
@@ -1873,15 +2001,15 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function kAsset(a) {
     var s = K().summary, p = (s.positions || []).filter(function (x) { return x.asset === a; })[0];
     var h = backBtn() + '<div class="dhead"><h1>' + esc(a) + "</h1></div>";
-    if (p) h += '<div class="card"><h2>Posizione</h2><div class="grid2">' + cell("Quantità", kq(p.qty)) + cell("Peso", num(p.weight, 1) + "%") +
+    if (p) h += '<div class="card">' + head("chart", "Posizione") + '<div class="grid2">' + cell("Quantità", kq(p.qty)) + cell("Peso", num(p.weight, 1) + "%") +
       cell("Prezzo medio di carico", p.unknown_cost ? "sconosciuto" : money(p.avg_price)) + cell("Prezzo di mercato", money(p.price)) +
       cell("Valore", money(p.value)) + cell("Costo", money(p.cost)) + cell("P&amp;L", '<span class="' + cls(p.pnl) + '">' + smoney(p.pnl) + "</span>") +
       cell("Staking ricevuto", kq(p.rewards)) + "</div></div>";
     var ms = s.moves.filter(function (m) { return m.kind !== "Staking" && (m.asset === a || (m.from && m.from[a])); }).reverse();
-    return h + '<div class="card"><h2>Movimenti (' + ms.length + ')</h2><div class="trs">' + ms.map(kMoveRow).join("") + "</div></div>";
+    return h + '<div class="card">' + head("swap", "Movimenti", ms.length) + '<div class="trs">' + ms.map(function (m) { return kMoveRow(m, true); }).join("") + "</div></div>";
   }
   function kHist() {
-    return '<div class="card"><h2>Valore del conto Kraken</h2><div class="tip" id="ktip"></div><svg class="chart" id="kchart" height="230"></svg></div>' +
+    return '<div class="card">' + head("history", "Valore del conto Kraken") + '<div class="tip" id="ktip"></div><svg class="chart" id="kchart" height="230"></svg></div>' +
       '<div class="sub">Lo storico parte dal primo aggiornamento del Personal HUB: Kraken non fornisce i valori passati del conto.</div>';
   }
   function drawSeries(svgId, tipId, s) {
@@ -1942,7 +2070,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h += '<div class="card kpi"><div class="lbl">Realizzato ' + esc((s.date || "").slice(0, 4)) + '</div><div class="val num ' + cls(s.realized_year) + '">' + smoney(s.realized_year) + '</div><div class="det num" style="color:var(--muted)">dividendi ' + money(s.dividends_year) + "</div></div>";
     h += "</div>";
 
-    h += '<div class="card"><h2>Allocazione</h2><div class="alloc">' + donut(cats) + '<div class="legend">';
+    h += '<div class="card">' + head("target", "Allocazione") + '<div class="alloc">' + donut(cats) + '<div class="legend">';
     Object.keys(cats).forEach(function (n) {
       var c = cats[n], hasT = c.target != null;
       var max = Math.max(100, c.weight, hasT ? c.target : 0);
@@ -1953,11 +2081,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     });
     h += "</div></div></div>";
 
-    h += '<div class="card"><h2>Per categoria</h2><div class="list">';
+    h += '<div class="card">' + head("grid", "Per categoria") + '<div class="list">';
     Object.keys(cats).forEach(function (n) {
       var c = cats[n];
       h += '<button type="button" class="item" data-goto="assets"><span><span class="sym" style="display:inline-flex;align-items:center;gap:8px"><i style="width:10px;height:10px;border-radius:3px;background:' + catColor[n] + '"></i>' + esc(n) + '</span><div class="nm">' + esc(c.symbols.join(" · ")) + '</div></span>' +
-        '<span class="r"><div class="num">' + money(c.value) + '</div><div class="pct num ' + cls(c.pnl) + '">' + smoney(c.pnl) + " · " + pct(c.pnl_pct) + "</div></span></button>";
+        '<span class="r"><div class="num">' + money(c.value) + '</div><div class="pct num ' + cls(c.pnl) + '">' + smoney(c.pnl) + " · " + pct(c.pnl_pct) + "</div></span>" + ico("chev", "go") + "</button>";
     });
     h += "</div></div>";
     return '<div class="home">' + h + "</div>";
@@ -1968,17 +2096,17 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var s = D.summary, h = "";
     Object.keys(s.categories).forEach(function (n) {
       var c = s.categories[n];
-      h += '<div class="group card"><div class="ghead"><span class="t"><i style="background:' + catColor[n] + '"></i>' + esc(n) + '</span><span class="s num">' + num(c.weight, 1) + "% · " + money(c.value) + "</span></div><div class=\"list\">";
+      h += '<div class="group"><div class="ghead"><span class="t"><i style="background:' + catColor[n] + '"></i>' + esc(n) + '</span><span class="s num">' + num(c.weight, 1) + "% · " + money(c.value) + "</span></div><div class=\"list\">";
       s.positions.filter(function (r) { return r.category === n; }).forEach(function (r) {
         var p = D.posBy[r.conid] || {};
         var ds = asset(r.conid).descrizione;
         h += '<button type="button" class="item" data-asset="' + esc(r.conid) + '"><span><span class="sym">' + esc(r.symbol) + '</span><div class="nm">' + esc(niceName(r.conid)) + '</div><div class="nm num">' + qty(p.qty) + " × " + money(p.mark, p.currency) + "</div></span>" +
           '<span class="r"><div class="num">' + money(r.value) + '</div><div class="pct num ' + cls(r.pnl) + '">' + smoney(r.pnl) + " · " + pct(r.pnl_pct) + "</div></span>" +
-          (ds ? '<span class="ds">' + esc(ds) + "</span>" : "") + "</button>";
+          ico("chev", "go") + (ds ? '<span class="ds">' + esc(ds) + "</span>" : "") + "</button>";
       });
       h += "</div></div>";
     });
-    return '<div class="groups">' + h + "</div>";
+    return '<div class="card groups">' + h + "</div>";
   }
 
   // ---------------------------------------------------------------- dettaglio di un titolo
@@ -1992,7 +2120,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h += '</div><div class="dcol">';
     if (p) {
       var cur = p.currency, fx = p.fx || 1, base = cur !== CUR;
-      h += '<div class="card o1"><h2>Posizione</h2><div class="grid2">' +
+      h += '<div class="card o1">' + head("chart", "Posizione") + '<div class="grid2">' +
         cell("Quantità", qty(p.qty)) +
         cell("Peso sull'investito", row && D.summary.invested ? num(row.value / D.summary.invested * 100, 1) + "%" : "–") +
         cell("Prezzo medio di carico", money(p.avg_price, cur, 4)) +
@@ -2007,15 +2135,20 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     }
     var facts = [["Nome", a.nome || i.description], ["Indice", a.indice], ["TER", a.ter != null ? num(a.ter, 2) + "%" : null], ["Dividendi", a.dividendi],
       ["Replica", a.replica], ["Emittente", a.emittente], ["Domicilio", a.domicilio], ["ISIN", i.isin], ["Borsa", i.exchange], ["Tipo", [i.asset, i.sub].filter(Boolean).join(" · ")], ["Note", a.note]];
-    h += '<div class="card o3"><h2>Scheda</h2><dl class="facts">' + facts.filter(function (f) { return f[1]; }).map(function (f) { return "<dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd>"; }).join("") + "</dl></div>";
+    h += '<div class="card o3">' + head("info", "Scheda") + '<dl class="facts">' + facts.filter(function (f) { return f[1]; }).map(function (f) { return "<dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd>"; }).join("") + "</dl></div>";
     h += '</div><div class="dcol">';
-    h += '<div class="card o2"><h2>Prezzi delle operazioni</h2><svg class="chart" id="achart" height="190"></svg><div class="tip" id="atip"></div></div>';
+    h += '<div class="card o2">' + head("history", "Prezzi delle operazioni") + '<svg class="chart" id="achart" height="190"></svg><div class="tip" id="atip"></div></div>';
     var trs = D.tradeList.filter(function (t) { return t.conid === conid; });
-    h += '<div class="card o4"><h2>Operazioni (' + trs.length + ")</h2>" + tradesHtml(trs, false) + "</div>";
+    h += '<div class="card o4">' + head("swap", "Operazioni", trs.length) + tradesHtml(trs, false) + "</div>";
     return h + "</div></div>";
   }
   function cell(l, v) { return '<div><div class="lbl">' + l + '</div><div class="v num">' + v + "</div></div>"; }
 
+  // una riga di Ordini o Movimenti, come le righe di Luoghi: icona, titolo e dettaglio, valore a destra
+  function opRow(inn, title, kind, det, val, under, extra) {
+    return '<div class="opr">' + cic(inn ? "plus" : "minus", inn ? "--up" : "--down") + '<span class="b"><span class="t">' + title + (kind ? ' <i class="' + (inn ? "up" : "down") + '">' + kind + "</i>" : "") + '</span><span class="m num">' + det + "</span>" +
+      (extra ? '<span class="m num">' + extra + "</span>" : "") + '</span><span class="v num">' + val + (under ? '<span class="m">' + under + "</span>" : "") + "</span></div>";
+  }
   function tradesHtml(list, withSym) {
     if (!list.length) return '<div class="sub">Nessuna operazione in archivio.</div>';
     var h = '<div class="trs">', month = "";
@@ -2023,10 +2156,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       var m = t.date.slice(0, 7);
       if (withSym && m !== month) { month = m; h += '<div class="month">' + MONTHS_L[+m.slice(5, 7) - 1] + " " + m.slice(0, 4) + "</div>"; }
       var buy = t.side === "BUY";
-      h += '<div class="tr"><span class="d num">' + dmy(t.date) + '</span><span class="side ' + (buy ? "up" : "down") + '">' + (buy ? "ACQ" : "VEN") + "</span>" +
-        '<span class="q num">' + (withSym ? '<b style="font-family:var(--font-ui)">' + esc(t.symbol) + "</b> " : "") + qty(Math.abs(t.qty)) + " × " + money(t.price, t.currency, 4) + "</span>" +
-        '<span class="tot num">' + money(Math.abs(t.proceeds), t.currency) + "</span>" +
-        '<span class="x num">comm. ' + money(Math.abs(t.commission), t.commission_currency || t.currency) + (t.realized ? ' · realizzato <span class="' + cls(t.realized) + '">' + smoney(t.realized, t.currency) + "</span>" : "") + "</span></div>";
+      h += opRow(buy, withSym ? esc(t.symbol) : buy ? "Acquisto" : "Vendita", withSym ? (buy ? "acquisto" : "vendita") : "",
+        (withSym ? dm(t.date) : dmy(t.date)) + " · " + qty(Math.abs(t.qty)) + " × " + money(t.price, t.currency, 4),
+        money(Math.abs(t.proceeds), t.currency), "comm. " + money(Math.abs(t.commission), t.commission_currency || t.currency),
+        t.realized ? 'realizzato <span class="' + cls(t.realized) + '">' + smoney(t.realized, t.currency) + "</span>" : "");
     });
     return h + "</div>";
   }
@@ -2055,12 +2188,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return dates.filter(function (d) { return d >= from; }).map(function (d) { return { d: d, v: D.nav[d].total, c: D.nav[d].cash }; });
   }
   function viewHistory() {
-    var h = '<div class="card"><h2>Valore del conto</h2><div class="ranges">';
+    var h = '<div class="card">' + head("history", "Valore del conto") + '<div class="ranges">';
     RANGES.forEach(function (r) { h += '<button type="button" class="chip" data-range="' + r[0] + '" aria-pressed="' + (state.range === r[0]) + '">' + r[0] + "</button>"; });
     h += '</div><div class="tip" id="ntip"></div><svg class="chart" id="nchart" height="230"></svg></div>';
     var c = D.change_in_nav;
     if (c) {
-      h += '<div class="card"><h2>Dal ' + dmy(c.from_) + " al " + dmy(c.to) + '</h2><dl class="facts">' +
+      h += '<div class="card">' + head("calendar", "Dal " + dmy(c.from_) + " al " + dmy(c.to)) + '<dl class="facts">' +
         fact("Valore iniziale", money(c.startingValue)) + fact("Variazione di mercato", smoney(c.mtm), c.mtm) +
         fact("Versamenti e prelievi", smoney(c.depositsWithdrawals)) + fact("Dividendi", smoney(c.dividends), c.dividends) +
         fact("Interessi", smoney(c.interest), c.interest) + fact("Commissioni", smoney(c.commissions), c.commissions) +
@@ -4404,6 +4537,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   document.addEventListener("focusout", function () {
     setTimeout(function () { if (pendingW && D && !typing()) { pendingW = false; lastW = window.innerWidth; render(); } }, 200);
   });
+  if (poPage()) return;
   restoreLink().catch(function () {}).then(load).then(start).catch(function (e) {
     var m = e && e.message ? e.message : String(e);
     if (m === "NOLINK") msg(inTg ? '<b>Accesso riservato.</b> Se hai accesso, apri PHub una volta dal pulsante <b>Open</b> accanto al campo di testo nella chat del bot: da quel momento si apre anche dall\'icona sulla schermata Home.'
