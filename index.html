@@ -456,6 +456,12 @@ img.l-broken { opacity: .35; }
 .l-jact .i { width: 15px; height: 15px; vertical-align: 0; } .l-jact .t { font-size: 13px; font-weight: 600; white-space: nowrap; } .l-jact .m { grid-column: 1 / -1; text-align: center; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 359px) { .l-jact .i { display: none; } .l-jact button { grid-template-columns: auto; } }
 @media (prefers-reduced-motion: reduce) { .l-jlist.dragging > * { transition: none; } }
+.l-warn { border-radius: 10px; overflow: hidden; background: var(--surface); border: 2px solid #F5B301; font-size: 13px; }
+.l-warn summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; cursor: pointer; list-style: none; background: #F5B301; color: #1a1300; } .l-warn summary::-webkit-details-marker { display: none; }
+.l-warn summary > .i { width: 22px; height: 22px; flex: none; } .l-warn b { display: block; font-size: 14.5px; line-height: 1.3; } .l-warn .m { display: block; font-size: 12px; color: var(--muted); } .l-warn summary .m, .l-warn summary .l-chev { color: #3d2e00; } .l-warn[open] .l-chev { transform: rotate(180deg); }
+.l-wrow { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 12px; color: var(--fg); text-decoration: none; } .l-wrow + .l-wrow, .l-wsrc { border-top: 1px solid var(--line); } .l-wrow .t { display: block; font-weight: 600; } .l-wrow > .i { color: var(--accent); flex: none; } .l-warn .l-sbody { flex: 1; min-width: 0; } .pl-side > .l-warn, .pl-side > .l-wno { margin-top: 10px; }
+.l-wsrc { padding: 6px 12px 8px; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.l-wno { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); } .l-wno .i { width: 14px; height: 14px; flex: none; }
 .l-jdiff { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 10px; border-radius: 9px; font-size: 13px; background: color-mix(in srgb, #E0A100 14%, transparent); }
 .l-jdiff > span { flex: 1; min-width: 0; } .l-jdiff b { display: block; font-size: 15px; line-height: 1.3; white-space: nowrap; } .l-jdiff .m { font-size: 12px; color: var(--muted); } .l-jdiff.ok b { display: inline; font-size: inherit; } .l-jdiff .l-go { gap: 6px; background: var(--surface); }
 .l-jdiff.ok { padding: 0; background: none; color: var(--muted); font-size: 12.5px; gap: 6px; } .l-jdiff.ok .i { width: 14px; height: 14px; color: var(--up); }
@@ -2492,7 +2498,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var h = ord.length ? lNowCard(ord[0], ord[1], sll, sb, skip.length + miss.length) : "";
     h += '<div class="card l-jour">' + (ord.length ? head("route", "Il viaggio", null).replace(/<\/div>$/, '<button type="button" class="l-go l-plbtn" data-lplan title="Mappa, tappe e sottotappe in un colpo d\'occhio">' + ico("map") + "Piano completo</button></div>") : head("route", "Il viaggio", null)) +
       '<div class="l-jkpi">' + [[ps.length, ps.length === 1 ? "tappa da fare" : "tappe da fare"]].concat(chain.length > 1 ? [[fmtKm(tot), road ? "in totale" : "in linea d'aria"]] : [], road && mins ? [[fmtMin(mins), "di guida"]] : []).map(function (x) {
-        return '<div><b class="num">' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" + lDiffRow(plan) +
+        return '<div><b class="num">' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" + lDiffRow(plan) + lWarnBox(lWarnRoute(chain)) +
       '<div class="l-jstart">' + sb.h + "</div>";
     var prev = sll;   // anche il primo luogo mostra la distanza dalla partenza, se nota
     if (!sll && !sb.editHome && !pin) h += '<div class="sub l-jnote">' + (sb.start === "casa" ? (LHOME_BUSY || LHOME_TRIED !== L.casa ? "Cerco la posizione di casa…" : "Posizione di casa non trovata: ordine dal primo luogo aggiunto.")
@@ -2842,7 +2848,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
           (p.wiki ? '<a href="' + esc(p.wiki) + '" target="_blank" rel="noopener" data-ext>Wikipedia ' + ico("ext") + "</a>" : "") + "</div>" : "") : "") +
         lNoteBox(id, p) + "</div>";
     }
-    if (p.lat != null) h += lTripCard(id, p);
+    if (p.lat != null) h += lWarnBox(lWarnPlace(id, p), true) + lTripCard(id, p);
     if (p.lat != null) h += lSightCard(id, p);
     h += '</div><div class="stack">';
     if (p.lat != null) h += '<div class="card l-mapcard"><div class="l-mapw"><iframe class="l-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mappa" tabindex="-1" src="https://maps.google.com/maps?q=' +
@@ -2947,6 +2953,111 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     })(chain.slice(c, c + 41));
     return false;
   }
+  // ---- avvisi per il camper (23/12/2026, richiesta di Marco): passaggi bassi o stretti segnati in OpenStreetMap, sul percorso
+  // e intorno al luogo. Solo avvisi, nessuna misura da compilare: il camper e' alto fino a 3 m, con 20 cm di margine.
+  // Dove la mappa non ha il dato non c'e' avviso: per questo il testo dice "segnalato".
+  var CAMPER = { h: 3.2, w: 2.3, road: 2.5 }, LWARN = {}, WARN_KM = 3, WARN_MAX = 8;
+  var WARN_R = '["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"]', WARN_N = '~"^ *[0-9]([.,][0-9]+)? *m?$|\'"]';
+  function wM(v) {   // "2,9", "3 m", 9'10" -> metri
+    var f = /^(\d+)'\s*(\d+)?/.exec(v || ""), n = /^\s*(\d+(?:[.,]\d+)?)\s*m?\s*$/.exec(v || "");
+    return f ? (+f[1] * 12 + (+f[2] || 0)) * 0.0254 : n ? parseFloat(n[1].replace(",", ".")) : null;
+  }
+  function wOf(e) {   // il problema di un tratto, o null
+    var t = e.tags || {}, h = [wM(t.maxheight), wM(t["maxheight:physical"])].filter(function (x) { return x > 0; }), w = wM(t.maxwidth), r = wM(t.width);
+    h = h.length ? Math.min.apply(0, h) : null;
+    var o = h && h < CAMPER.h ? { k: "h", v: h, s: "Altezza massima " + num(h, h * 10 % 1 > 0.01 && h * 10 % 1 < 0.99 ? 2 : 1) + " m" }
+      : w && w <= CAMPER.w ? { k: "w", v: w, s: "Larghezza massima " + num(w, 1) + " m" }
+      : r && r <= CAMPER.road ? { k: "w", v: r, s: "Strada larga " + num(r, 1) + " m" } : t.narrow === "yes" ? { k: "w", v: 9, s: "Strada stretta" } : null;
+    if (!o || !e.geometry || !e.geometry.length) return null;
+    var c = e.geometry[Math.floor(e.geometry.length / 2)]; o.lat = c.lat; o.lng = c.lon; o.n = t.name || t.ref || ""; return o;
+  }
+  function wUniq(list) {   // la stessa strada e' spesso divisa in piu' pezzi
+    var out = []; list.forEach(function (x) { if (!out.some(function (y) { return y.k === x.k && y.v === x.v && lKm(x, y) < (x.n && x.n === y.n ? 0.5 : 0.1); })) out.push(x); }); return out;
+  }
+  async function wAsk(q) {
+    var j = await lOverpass("[out:json][timeout:25];(" + q + ");out tags geom;", 28000);
+    if (j.remark && /error|timed out/i.test(j.remark)) throw new Error("ricerca interrotta");   // risposta a meta': non vale come "nessun passaggio"
+    return j.elements || [];
+  }
+  function wLine(s) {   // tracciato compresso di OSRM
+    var o = [], i = 0, la = 0, lo = 0; function rd() { var r = 0, b, h = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << h; h += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }
+    while (i < s.length) { la += rd(); lo += rd(); o.push({ lat: la / 1e5, lng: lo / 1e5 }); } return o;
+  }
+  function wDist(p, a, b) {   // metri dal punto al segmento
+    var kx = 111320 * Math.cos(p.lat * Math.PI / 180), ky = 111320, ax = (a.lng - p.lng) * kx, ay = (a.lat - p.lat) * ky, dx = (b.lng - a.lng) * kx, dy = (b.lat - a.lat) * ky, l = dx * dx + dy * dy;
+    var t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0; return Math.sqrt(Math.pow(ax + t * dx, 2) + Math.pow(ay + t * dy, 2));
+  }
+  function wSimple(g, tol) {
+    var keep = { 0: 1 }, st = [[0, g.length - 1]]; keep[g.length - 1] = 1;
+    while (st.length) { var s = st.pop(), m = tol, k = -1; for (var n = s[0] + 1; n < s[1]; n++) { var d = wDist(g[n], g[s[0]], g[s[1]]); if (d > m) { m = d; k = n; } } if (k > 0) { keep[k] = 1; st.push([s[0], k], [k, s[1]]); } }
+    return g.filter(function (x, i) { return keep[i]; });
+  }
+  async function wChunk(part) {   // il tracciato esatto, i tratti segnati li' vicino, poi solo quelli che il percorso percorre davvero
+    var r = await fetch(OSRM + part.map(function (x) { return (+x.lng).toFixed(5) + "," + (+x.lat).toFixed(5); }).join(";") + "?overview=full"), j = r.ok ? await r.json() : null;
+    if (!j || j.code !== "Ok" || !j.routes || !j.routes[0]) throw new Error("percorso non trovato");
+    var g = wLine(j.routes[0].geometry), s = wSimple(g, 150), els = [], cum = [0], ends = [], tot = 0, i;
+    if (g.length < 2) return [];
+    for (i = 0; i < s.length - 1; i += 250) {
+      var a = "(around:200," + s.slice(i, i + 251).map(function (x) { return x.lat.toFixed(4) + "," + x.lng.toFixed(4); }).join(",") + ")", w = "way" + WARN_R;
+      els = els.concat(await wAsk(w + '["maxheight"' + WARN_N + a + ";" + w + '["maxheight:physical"' + WARN_N + a + ";" + w + '["maxwidth"' + WARN_N + a + ";" + w + '["width"' + WARN_N + a + ";" + w + '["narrow"="yes"]' + a + ";"));
+    }
+    for (i = 1; i < g.length; i++) cum.push(cum[i - 1] + lKm(g[i - 1], g[i]));
+    j.routes[0].legs.forEach(function (l) { tot += l.distance; ends.push(tot); });
+    function near(q) { var best = 5, at = -1; for (var n = 1; n < g.length; n++) { if (Math.abs(g[n].lat - q.lat) > 0.05 || Math.abs(g[n].lng - q.lng) > 0.08) continue; var d = wDist(q, g[n - 1], g[n]); if (d < best) { best = d; at = n; } } return at; }
+    var out = [], seen = {};
+    els.forEach(function (e) {
+      if (seen[e.id]) return; seen[e.id] = 1; var o = wOf(e); if (!o) return;
+      var on = e.geometry.map(function (q) { return near({ lat: q.lat, lng: q.lon }); });   // due punti di seguito sul tracciato: un incrocio non basta
+      for (var n = 1; n < on.length; n++) if (on[n] >= 0 && on[n - 1] >= 0) {
+        o.at = on[n]; o.lat = e.geometry[n].lat; o.lng = e.geometry[n].lon; var d = cum[o.at] / (cum[cum.length - 1] || 1) * tot, l = 0; while (l < ends.length - 1 && d > ends[l]) l++;
+        o.to = part[l + 1].nome || part[l + 1].n || ""; out.push(o); return;
+      }
+    });
+    return wUniq(out.sort(function (a, b) { return a.at - b.at; }));
+  }
+  // i server pubblici sono spesso occupati: i controlli riusciti restano sul telefono, gli ultimi 60, per 60 giorni
+  var WARN_DAYS = 60;
+  function wHash(s) { var a = 5381, b = 52711; for (var i = 0; i < s.length; i++) { a = (a * 33) ^ s.charCodeAt(i); b = (b * 31) ^ s.charCodeAt(i); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+  function wSaved() { try { return JSON.parse(localStorage.getItem("phub_avvisi")) || {}; } catch (e) { return {}; } }
+  function wSave(key, l) {
+    try { var all = wSaved(); all[wHash(key)] = { t: Date.now(), l: l }; Object.keys(all).sort(function (a, b) { return all[b].t - all[a].t; }).slice(60).forEach(function (k) { delete all[k]; }); localStorage.setItem("phub_avvisi", JSON.stringify(all)); } catch (e) {}
+  }
+  function wRun(key, job, done) {
+    var w = LWARN[key], old;
+    if (w && !(w.err && Date.now() - w.err > 60000)) return w;   // dopo un errore si riprova da soli, non prima di un minuto
+    old = wSaved()[wHash(key)]; if (old && Date.now() - old.t < WARN_DAYS * 864e5) return LWARN[key] = { key: key, list: old.l };
+    LWARN[key] = { key: key, busy: true };
+    job().then(function (l) { LWARN[key] = { key: key, list: l }; wSave(key, l); }, function () { LWARN[key] = { key: key, err: Date.now() }; }).then(done);
+    return LWARN[key];
+  }
+  function lWarnRoute(chain) {
+    chain = chain.filter(function (x) { return x && x.lat != null && x.lng != null; }); if (chain.length < 2) return null;
+    return wRun(chain.map(function (x) { return (+x.lat).toFixed(4) + "," + (+x.lng).toFixed(4); }).join(";"), async function () {
+      var out = []; for (var c = 0; c < chain.length - 1; c += 40) out = out.concat(await wChunk(chain.slice(c, c + 41))); return out;
+    }, function () { if (/^l-(next|troute)$/.test(state.view)) render(); planFill(); });
+  }
+  function lWarnPlace(id, p) {
+    return wRun("@" + (+p.lat).toFixed(4) + "," + (+p.lng).toFixed(4), async function () {
+      var a = "(around:" + WARN_KM * 1000 + "," + p.lat + "," + p.lng + ");", w = "way" + WARN_R;
+      return wUniq((await wAsk(w + '["maxheight"' + WARN_N + a + w + '["maxheight:physical"' + WARN_N + a + w + '["maxwidth"' + WARN_N + a)).map(function (e) { var o = wOf(e); if (o) o.km = lKm(p, o); return o; })
+        .filter(Boolean).sort(function (x, y) { return x.km - y.km; }));
+    }, function () { lRefresh(id); });
+  }
+  function lWarnBox(w, place) {   // una riga sola, si apre toccandola
+    if (!w || w.busy) return "";
+    if (w.err) return '<div class="l-wno">' + ico("alert") + '<span>Passaggi bassi: controllo non riuscito</span><button type="button" class="l-link" data-lwretry="' + esc(w.key) + '">Riprova</button></div>';
+    if (!w.list.length) return "";   // niente da segnalare: non si scrive niente (23/12/2026)
+    var n = w.list.length, hs = w.list.filter(function (x) { return x.k === "h"; }), lo = hs.length ? Math.min.apply(0, hs.map(function (x) { return x.v; })) : 0;
+    var kind = !hs.length ? (n === 1 ? "passaggio stretto" : "passaggi stretti") : hs.length === n ? (n === 1 ? "passaggio basso" : "passaggi bassi") : "passaggi bassi o stretti";
+    return '<details class="l-warn"' + (((state.lwopen || {})[w.key] != null ? state.lwopen[w.key] : !place && n <= 3) ? " open" : "") + ' data-lwarn="' + esc(w.key) + '"><summary>' + ico("alert") + '<span class="l-sbody"><b>Attenzione: ' + n + " " + kind + '</b><span class="m">' +
+      (place ? "entro " + WARN_KM + " km" : "sul percorso") + (lo ? " \u00b7 il pi\u00f9 basso " + num(lo, 1) + " m" : "") + '</span></span><span class="l-chev">' + ico("down") + "</span></summary>" +
+      w.list.slice(0, place ? WARN_MAX : 40).map(function (x) {
+        return '<a class="l-wrow" href="https://www.google.com/maps/search/?api=1&amp;query=' + x.lat + "," + x.lng + '" target="_blank" rel="noopener" data-ext><span class="l-sbody"><span class="t">' + esc(x.s) + '</span><span class="m">' +
+          esc([x.n, place ? fmtKm(x.km) : x.to ? "verso " + x.to : ""].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + ico("pin") + "</a>"; }).join("") +
+      '<div class="l-wsrc">' + (place && n > WARN_MAX ? "I " + WARN_MAX + " pi\u00f9 vicini. " : "") + "Dati OpenStreetMap: qualche passaggio pu\u00f2 mancare" + (place ? "" : " e Google Maps pu\u00f2 scegliere un\u2019altra strada") + ".</div></details>";
+  }
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d.matches && d.matches("details[data-lwarn]") && d.isConnected) (state.lwopen = state.lwopen || {})[d.getAttribute("data-lwarn")] = d.open; }, true);
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-lwretry]"); if (b) { delete LWARN[b.getAttribute("data-lwretry")]; render(); planFill(); } });
   function tKm(a, b) { var r = lRoadKm(a, b); return fmtKm(r != null ? r : lKm(a, b)); }
   function fmtKm(k) { return (k >= 1000 ? String(Math.round(k)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : num(k, k < 10 ? 1 : 0)) + " km"; }   // 1.994 km: in italiano le migliaia col punto anche a 4 cifre
   function tGo(t) { return "https://www.google.com/maps/search/" + encodeURIComponent(t.n) + "/@" + t.lat + "," + t.lng + ",17z"; }
@@ -3206,6 +3317,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     });
     h += "</div>";
     h += '<div class="l-tbtns"><button type="button" class="l-btn ghost" data-ltsort="' + esc(id) + '">' + ico("swap") + "Ordina per distanza</button></div></div>";
+    h += lWarnBox(lWarnRoute((sll ? [sll] : []).concat(pts)));
     if (!sb.editHome) h += lMapsBtns(pts, sb.origin, "Apri in Google Maps");
     var road = lRoad(pts);
     return h + '<div class="sub">' + (road ? "Distanze su strada (OpenStreetMap): i tempi li calcola Google Maps." : "Distanze in linea d\'aria, in attesa di quelle su strada: i tempi li calcola Google Maps.") + "</div></div>";
@@ -3223,11 +3335,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return 2 * R * Math.asin(Math.sqrt(h));
   }
   // stessa domanda a tutti i server insieme: vale la prima risposta valida, le altre si interrompono
-  async function lOverpassRound(q) {
+  async function lOverpassRound(q, ms) {
     var ctls = [], errs = [];
     var one = function (u) {
       var ctl = typeof AbortController === "function" ? new AbortController() : null; if (ctl) ctls.push(ctl);
-      var tm = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+      var tm = ctl ? setTimeout(function () { ctl.abort(); }, ms || 15000) : 0;
       return fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), signal: ctl ? ctl.signal : undefined,
         headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -3275,11 +3387,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     });
   }
   function lNearby(kind, p, km) { return lNominatim(kind, p, km).catch(function () { return lPhoton(kind, p, km); }).catch(function () { return lNominatim(kind, p, km); }); }
-  async function lOverpass(q) {
-    try { return await lOverpassRound(q); }
+  async function lOverpass(q, ms) {
+    try { return await lOverpassRound(q, ms); }
     catch (e) {
       await new Promise(function (r) { setTimeout(r, 3000); });   // tutti occupati: un secondo tentativo dopo una pausa
-      try { return await lOverpassRound(q); }
+      try { return await lOverpassRound(q, ms); }
       catch (e2) { throw new Error("I server di OpenStreetMap ora sono occupati (" + (e2.message || e2) + "). Riprova tra qualche minuto, oppure cerca su Google Maps qui sotto."); }
     }
   }
@@ -4051,6 +4163,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     function line(a, x) { return '<polyline points="' + a.map(function (q) { q = px(q); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '" fill="none" stroke-linejoin="round" stroke-linecap="round" ' + x + "/>"; }
     var g = geo.map(function (a) { return line(a, 'stroke="#fff" stroke-width="7" opacity=".85"') + line(a, 'stroke="#1F6FEB" stroke-width="4"'); }).join("") + miss.map(function (a) { return line(a, 'stroke="#1F6FEB" stroke-width="3" stroke-dasharray="2 7"'); }).join("");
     if (z >= 9) g += v.all.filter(function (x) { return x.k; }).map(function (x) { var q = px(x); return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" stroke="#fff" stroke-width="1.5" fill="' + ({ see: "#8B5CF6", park: "#2F81F7", camp: "#2EA043" }[x.k]) + '"/>'; }).join("");
+    var wr = lWarnRoute(v.chain); if (wr && wr.list) g += wr.list.map(function (x) { var q = px(x), a = q[0], b = q[1]; return '<path d="M' + a.toFixed(1) + " " + (b - 8).toFixed(1) + 'l8 14h-16z" fill="#F5B301" stroke="#1a1300" stroke-width="1.5" stroke-linejoin="round"/>'; }).join("");
     var m = v.from ? [[px(v.from), "home", ico(v.f && v.f.k === "done" ? "check" : v.sb.start === "casa" ? "home" : "pin"), "Partenza", -1]] : [];
     v.groups.forEach(function (x, i) { m.push([px(lHasLL(x.p) ? x.p : x.stops[0]), i ? "" : "now", i + 1, x.p.nome, i]); });
     // numeri troppo vicini: si scostano quanto basta, e un puntino con la sua linea segna il punto vero
@@ -4072,7 +4185,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h = '<div class="pl-side"><div class="pl-map" role="group" aria-label="Mappa del viaggio"></div><div class="pl-kpi">' + [[v.groups.length, v.groups.length === 1 ? "tappa" : "tappe"], [v.chain.length > 1 ? fmtKm(v.tot) : "\u2013", v.road ? "su strada" : "in linea d'aria"], [v.road && v.mins ? fmtMin(v.mins) : "\u2013", "di guida"]]
       .map(function (x) { return '<div><b class="num">' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + '</div><div class="l-sum trip">' + [["see", "da vedere", "da vedere"], ["park", "parcheggio", "parcheggi"], ["camp", "campeggio", "campeggi"]].map(function (x) {
         var n = tCount(ts, x[0]); return '<span class="k-' + x[0] + (n ? "" : " zero") + '">' + ico(TRIP_K[x[0]][1]) + "<b>" + n + "</b>" + (n === 1 ? x[1] : x[2]) + "</span>"; }).join("") + "</div>" +
-      (nd ? '<div class="pl-pr"><span>' + nd + " di " + nt + (nd === 1 ? " fatta" : " fatte") + '</span><i style="--q:' + Math.round(100 * nd / nt) + '%"></i></div>' : "") + '</div><div class="pl-tl">';
+      (nd ? '<div class="pl-pr"><span>' + nd + " di " + nt + (nd === 1 ? " fatta" : " fatte") + '</span><i style="--q:' + Math.round(100 * nd / nt) + '%"></i></div>' : "") + lWarnBox(lWarnRoute(v.chain)) + '</div><div class="pl-tl">';
     if (v.from) h += '<div class="pl-r first"><span class="pl-n home">' + ico(v.f && v.f.k === "done" ? "check" : v.sb.start === "casa" ? "home" : "pin") + '</span><div class="l-sbody" style="align-self:center"><b>' +
       (v.f && v.f.k === "done" ? esc(v.f.n) : v.sb.start === "casa" ? "Casa" : "La mia posizione") + '</b> <span class="sub">' + (v.f && v.f.k === "done" ? "ultima tappa fatta" : "partenza" + (v.sb.start !== "casa" && LPOS && LPOS.name ? " \u00b7 " + esc(LPOS.name) : "")) + "</span></div></div>";
     v.groups.forEach(function (g, i) {
