@@ -789,6 +789,21 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
   .l-ib { width: 33px; } .chips { gap: 5px; } button.chip { padding: 3px 9px; font-size: 12.5px; } .l-ctl { gap: 4px; } .l-ctl .l-seg { gap: 4px; } .l-ctl .l-seg button { font-size: 11.5px; padding: 8px 0; }
   .l-tstop .t, .l-sa .t, .l-pick .t { -webkit-line-clamp: 3; } .l-sr { gap: 5px; }
 }
+/* ---- voci di Wikipedia lette dentro l'app (23/12/2026) ---- */
+.wk { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; background: var(--bg); opacity: 0; transform: translateY(14px); transition: opacity .16s, transform .16s; } .wk.in { opacity: 1; transform: none; }
+.wk-h { flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); background: var(--surface);
+  padding: calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+.wk-h .t { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .wk-h .l-ib { height: 38px; }
+.wk-b { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; }
+.wk-c { max-width: 720px; margin: 0 auto; padding: 12px 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px)); font-size: 15.5px; line-height: 1.58; overflow-wrap: anywhere; }
+.wk-c p { margin: 0 0 11px; } .wk-c h2 { margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 18.5px; line-height: 1.3; } .wk-c h3, .wk-c h4, .wk-c h5 { margin: 16px 0 6px; font-size: 16px; line-height: 1.3; }
+.wk-c a { color: var(--accent); text-decoration: none; } .wk-c ul, .wk-c ol { margin: 0 0 11px; padding-left: 21px; } .wk-c li { margin: 3px 0; } .wk-c blockquote { margin: 0 0 11px; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.wk-c img { max-width: 100%; height: auto; } .wk-c img.big { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; background: var(--track); } .wk-c img.lead { max-height: 300px; object-fit: cover; margin-bottom: 12px; }
+.wk-c figure { margin: 4px 0 13px; } .wk-c figcaption { margin-top: 5px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.wk-tab { overflow-x: auto; margin: 0 0 13px; } .wk-c table { border-collapse: collapse; font-size: 13px; line-height: 1.4; } .wk-c th, .wk-c td { padding: 5px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; } .wk-c details table { width: 100%; }
+.wk-c details { margin: 0 0 13px; } .wk-c summary { display: inline-flex; align-items: center; min-height: 34px; padding: 3px 13px; border-radius: 9px; background: var(--btn); color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; } .wk-c summary::-webkit-details-marker { display: none; } .wk-c details[open] summary { margin-bottom: 8px; }
+.wk-f { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); } .wk-w { padding: 34px 0; text-align: center; color: var(--muted); } .wk-w .btn { margin-top: 12px; }
+html.wk-on, html.wk-on body { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -1059,6 +1074,9 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
   }
   window.addEventListener("popstate", function (e) {
     var s = e.state || { view: "hub" };
+    if (WK && WK.stack.length && !s.wiki) { history.pushState(Object.assign({}, s, { wiki: WK.url }), ""); wkBack(); return; }   // tasto Indietro del telefono: prima la voce precedente
+    if (s.wiki && D) { wkShow(s.wiki); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
+    else if (WK) { wkClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }   // sotto c'e' ancora la stessa schermata
     tripAutosave(s.view);
     state.view = s.view; state.conid = s.conid || null; state.from = s.from || null; state.tab = s.tab || null; state.tab = tabOf(s.view);
     if (D) { render(); viewFocus(); }
@@ -1073,6 +1091,7 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
   $("view").addEventListener("click", function (e) {
     if (e.target.closest("[data-addhome]")) { try { tg.addToHomeScreen(); } catch (err) {} return; }
     var ext = e.target.closest("a[data-ext]");
+    if (ext && wkUrl(ext.href) && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); var wn = ext.querySelector(".t"); wkOpen(ext.href, wn ? wn.textContent : ""); return; }   // Wikipedia si legge nell'app
     if (ext && inTg && tg.openLink) { e.preventDefault(); try { tg.openLink(ext.href); } catch (err) { window.open(ext.href, "_blank"); } return; }
     var a = e.target.closest("[data-asset]"); if (a) { go("asset", a.getAttribute("data-asset")); return; }
     var cm = e.target.closest("[data-com]"); if (cm) { go("c-com", cm.getAttribute("data-com")); return; }
@@ -1088,7 +1107,7 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
   var DETAIL = { asset: "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
-  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
+  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
 
@@ -3646,6 +3665,138 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
     Array.prototype.forEach.call(e.target.files || [], function (file) { if (/^image\//.test(file.type)) LF.add.push({ file: file, url: URL.createObjectURL(file) }); });
     render();
   });
+
+  // ---------------------------------------------------------------- voci di Wikipedia dentro l'app (23/12/2026)
+  // Niente cornice sul sito: Wikipedia prova gia' una regola (frame-ancestors) che la bloccherebbe. Il testo arriva dalla
+  // sua API e la pagina si ricostruisce elemento per elemento, solo con i tipi elencati qui: nessun codice, stile o
+  // attributo di Wikipedia entra nell'app, che ha in memoria la chiave dell'archivio. Se non si carica, resta il link.
+  var WK = null, WK_C = {}, WK_RE = /^https:\/\/([a-z-]{2,12})(?:\.m)?\.wikipedia\.org\/wiki\/([^?#]+)/;
+  var WK_TAG = {}, WK_DROP = {}, WK_SEC = {};
+  "P H2 H3 H4 H5 UL OL LI DL DT DD B I EM STRONG SMALL SUB SUP BR BLOCKQUOTE FIGURE FIGCAPTION TABLE TBODY THEAD TR TH TD CAPTION DIV HR PRE CODE".split(" ").forEach(function (t) { WK_TAG[t] = 1; });
+  "STYLE SCRIPT LINK META NOSCRIPT TEMPLATE IFRAME OBJECT EMBED FORM INPUT BUTTON SELECT TEXTAREA AUDIO VIDEO SVG MATH MAP".split(" ").forEach(function (t) { WK_DROP[t] = 1; });
+  ("note|bibliografia|voci correlate|altri progetti|collegamenti esterni|references|notes|bibliography|see also|external links|further reading|sources|citations|referencias|notas|bibliografía|véase también|enlaces externos|" +
+    "notes et références|références|bibliographie|voir aussi|liens externes|annexes|einzelnachweise|weblinks|literatur|siehe auch|anmerkungen").split("|").forEach(function (t) { WK_SEC[t] = 1; });
+  var WK_CLS = /(^|\s)(noprint|hatnote|navbox\S*|metadata|ambox|reference|references|reflist|mw-references-wrap|mw-editsection|mw-empty-elt|toc|timeline-wrapper|sistersitebox|side-box|portal|portalbox|geo-nondefault|navigation-not-searchable|mw-kartographer-\S*|thumbcaption-hidden)(\s|$)/;
+  function wkUrl(u) { var m = WK_RE.exec(u || ""); return m ? { lang: m[1], title: m[2] } : null; }
+  function wkImg(n) {
+    var ok = /^https:\/\/(upload|thumb)\.wikimedia\.org\//, abs = function (x) { return String(x || "").trim().replace(/^\/\//, "https://"); }, src = abs(n.getAttribute("src"));
+    if (!ok.test(src)) return null;
+    var im = document.createElement("img"), wd = +n.getAttribute("width") || 0, hq = abs((n.getAttribute("srcset") || "").split(/\s+/)[0]);
+    im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.alt = n.getAttribute("alt") || "";
+    if (wd >= 100) { im.className = "big"; if (+n.getAttribute("height")) im.style.aspectRatio = wd + " / " + +n.getAttribute("height"); if (ok.test(hq)) im.srcset = src + " 1x, " + hq + " 2x"; } else if (wd) im.width = wd;
+    im.src = src; return im;
+  }
+  function wkCopy(from, to, lang) {
+    Array.prototype.forEach.call(from.childNodes, function (n) {
+      if (n.nodeType === 3) { to.appendChild(document.createTextNode(n.nodeValue)); return; }
+      if (n.nodeType !== 1) return;
+      var tag = n.tagName.toUpperCase();
+      if (WK_DROP[tag] || WK_CLS.test(n.getAttribute("class") || "") || /display:\s*none/.test(n.getAttribute("style") || "")) return;
+      if (tag === "IMG") { var im = wkImg(n); if (im) to.appendChild(im); return; }
+      var el = null;
+      if (tag === "A") {
+        var h = n.getAttribute("href") || "", w = /^\/wiki\/[^:?#]+(?:[?#].*)?$/.test(h) || /^\/wiki\/[^:?#]+:_/.test(h);   // le voci si aprono qui; immagini e pagine di servizio restano testo
+        if (w) { el = document.createElement("a"); el.href = "https://" + lang + ".wikipedia.org" + h; el.setAttribute("data-wk", ""); }
+        else if (/^(https?:)?\/\//.test(h)) { el = document.createElement("a"); el.href = h.replace(/^\/\//, "https://"); el.target = "_blank"; el.rel = "noopener"; el.setAttribute("data-ext", ""); }
+      } else if (WK_TAG[tag]) {
+        el = document.createElement(tag.toLowerCase());
+        ["colspan", "rowspan"].forEach(function (a) { var v = parseInt(n.getAttribute(a), 10); if (v > 1 && v < 100) el.setAttribute(a, v); });
+      }
+      wkCopy(n, el || to, lang);
+      if (!el) return;
+      if (tag === "TABLE") { var bx = document.createElement("div"); bx.className = "wk-tab"; bx.appendChild(el); to.appendChild(bx); }
+      else if (tag === "BR" || tag === "HR" || tag === "TD" || tag === "TH" || el.textContent.trim() || el.querySelector("img")) to.appendChild(el);   // niente blocchi vuoti
+    });
+  }
+  function wkBuild(html, lang) {
+    var doc = new DOMParser().parseFromString(html, "text/html"), src = doc.querySelector(".mw-parser-output") || doc.body, out = document.createElement("div");
+    // le sezioni finali (note, bibliografia, collegamenti) non servono in viaggio
+    var skip = false; Array.prototype.slice.call(src.children).forEach(function (n) {
+      var h = /^H2$/i.test(n.tagName) ? n : n.classList.contains("mw-heading2") ? n.querySelector("h2") : null;
+      if (h) skip = !!WK_SEC[h.textContent.trim().toLowerCase()];
+      if (skip) n.remove();
+    });
+    var box = src.querySelector("table.infobox, table.sinottico, table.infobox_v2, .infobox"), lead = null, det = null;
+    if (box) {   // riquadro dei dati: la foto in cima, il resto chiuso sotto "Dati"
+      box.remove();
+      var pic = Array.prototype.filter.call(box.querySelectorAll("img"), function (x) { return +x.getAttribute("width") >= 180 && !/\.svg/i.test(x.getAttribute("src") || ""); })[0];
+      if (pic) { lead = wkImg(pic); if (lead) { lead.className = "big lead"; lead.style.aspectRatio = ""; } pic.remove(); }
+      var hold = doc.createElement("div"); hold.appendChild(box);
+      det = document.createElement("details"); det.innerHTML = "<summary>Dati</summary>"; wkCopy(hold, det, lang);
+    }
+    wkCopy(src, out, lang);
+    if (det && det.children.length > 1) { var h2 = out.querySelector("h2"); if (h2) { while (h2.parentNode !== out) h2 = h2.parentNode; out.insertBefore(det, h2); } else out.appendChild(det); }
+    if (lead) out.insertBefore(lead, out.firstChild);
+    return out;
+  }
+  function wkApi(lang, q) {
+    return fetch("https://" + lang + ".wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&redirects=1&" + q, { referrerPolicy: "no-referrer" })
+      .then(function (r) { if (!r.ok) throw new Error("Wikipedia ha risposto " + r.status); return r.json(); });
+  }
+  function wkGet(u) {                                    // la voce in italiano, se c'e'; altrimenti nella lingua del link
+    var w = wkUrl(u), k = w.lang + ":" + w.title, title = decodeURIComponent(w.title);
+    if (!WK_C[k]) {
+      WK_C[k] = (w.lang === "it" ? Promise.resolve(null) : wkApi(w.lang, "action=query&prop=langlinks&lllang=it&titles=" + encodeURIComponent(title)).then(function (j) {
+        var g = ((j.query || {}).pages || [])[0] || {}; return (g.langlinks || [{}])[0].title || null; }, function () { return null; })).then(function (it) {
+        var lang = it ? "it" : w.lang;
+        return wkApi(lang, "action=parse&disableeditsection=1&disabletoc=1&mobileformat=1&prop=text&page=" + encodeURIComponent(it || title))
+          .then(function (j) { if (!j.parse) throw new Error("voce non trovata"); j.parse.lang = lang; return j.parse; });
+      });
+      WK_C[k].catch(function () { delete WK_C[k]; });
+    }
+    return WK_C[k];
+  }
+  function wkOut(u) { if (inTg && tg.openLink) { try { tg.openLink(u); return; } catch (e) {} } window.open(u, "_blank", "noopener"); }
+  function wkShow(u, name) {
+    var w = wkUrl(u); if (!w) return;
+    if (!WK) {
+      var el = document.createElement("div"); el.className = "wk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Wikipedia");
+      el.innerHTML = '<div class="wk-h"><button type="button" class="l-ib" data-wkb title="Indietro" aria-label="Indietro">' + ico("arrowl") + '</button><span class="t"></span><button type="button" class="l-ib" data-wko title="Apri su Wikipedia" aria-label="Apri su Wikipedia">' + ico("ext") + '</button><button type="button" class="l-ib" data-wkx title="Chiudi Wikipedia" aria-label="Chiudi Wikipedia" hidden>' + ico("x") + '</button></div><div class="wk-b" tabindex="-1"><div class="wk-c"></div></div>';
+      WK = { el: el, from: document.activeElement, rest: Array.prototype.filter.call(document.body.children, function (x) { return !/^(SCRIPT|STYLE)$/.test(x.tagName) && !x.inert; }), pos: {}, stack: [] };
+      WK.rest.forEach(function (x) { x.inert = true; });
+      el.addEventListener("click", function (e) {
+        if (e.target.closest("[data-wkb]")) { wkBack(); return; }
+        if (e.target.closest("[data-wkx]")) { WK.stack = []; wkBack(); return; }
+        if (e.target.closest("[data-wko]")) { wkOut(WK.real || WK.url); return; }
+        if (e.target.closest("[data-wkr]")) { wkShow(WK.url); return; }
+        var a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (a.hasAttribute("data-wk") && wkUrl(a.href)) { e.preventDefault(); wkOpen(a.href, a.textContent); } else if (a.hasAttribute("data-ext")) { e.preventDefault(); wkOut(a.href); }
+      });
+      document.body.appendChild(el); document.documentElement.classList.add("wk-on"); backButton(true);
+      try { if (inTg && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+      setTimeout(function () { el.classList.add("in"); }, 10);
+    } else if (WK.url && WK.url !== u) WK.pos[WK.url] = WK.top || 0;
+    WK.url = u;
+    var me = WK, t = me.el.querySelector(".t"), b = me.el.querySelector(".wk-b"), c = me.el.querySelector(".wk-c");
+    b.onscroll = function () { if (me.url === u && me.ready === u) me.top = b.scrollTop; };
+    me.ready = null; me.real = u; me.el.querySelector("[data-wkx]").hidden = !me.stack.length; t.textContent = name || decodeURIComponent(w.title).replace(/_/g, " ");
+    c.innerHTML = '<div class="wk-w" role="status">Carico la voce\u2026</div>'; b.focus({ preventScroll: true });
+    wkGet(u).then(function (p) {
+      if (WK !== me || me.url !== u) return;
+      me.real = "https://" + p.lang + ".wikipedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_"));
+      var body = wkBuild(p.text, p.lang), f = document.createElement("div");
+      f.className = "wk-f"; f.textContent = "Testo di Wikipedia, licenza CC BY-SA 4.0. Autori e crediti delle foto nella pagina originale.";
+      t.textContent = p.title; c.textContent = ""; c.appendChild(body); c.appendChild(f);
+      me.ready = u; b.scrollTop = me.top = me.pos[u] || 0;
+    }).catch(function (e) {
+      if (WK !== me || me.url !== u) return;
+      c.innerHTML = '<div class="wk-w">Voce non disponibile' + (e && e.message && !/fetch|load/i.test(e.message) ? ": " + esc(e.message) : ": controlla la connessione") + '<br><button type="button" class="l-btn ghost" data-wkr style="margin-top:12px">Riprova</button> <button type="button" class="l-btn" data-wko style="margin-top:12px">Apri su Wikipedia</button></div>';
+    });
+  }
+  // nella cronologia c'e' una sola voce per tutto il lettore; le pagine collegate stanno in WK.stack
+  function wkOpen(u, name) {
+    if (WK) { if (WK.url !== u) { WK.stack.push(WK.url); wkShow(u, name); } return; }
+    history.pushState(Object.assign({}, history.state || { view: state.view, conid: state.conid, from: state.from, tab: state.tab }, { wiki: u }), ""); wkShow(u, name);
+  }
+  function wkBack() { if (WK && WK.stack.length) wkShow(WK.stack.pop()); else history.back(); }
+  function wkClose() {
+    var me = WK; if (!me) return; WK = null;
+    me.rest.forEach(function (x) { x.inert = false; }); document.documentElement.classList.remove("wk-on");
+    try { if (inTg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
+    me.el.classList.remove("in"); setTimeout(function () { me.el.remove(); }, 180);
+    if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && WK) wkBack(); });
 
   // ---------------------------------------------------------------- avvio
   function start(data) {
