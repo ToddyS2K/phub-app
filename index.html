@@ -574,7 +574,8 @@ img.l-broken { opacity: .35; }
 .l-tn { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--track); color: var(--muted); font-size: 11px; display: grid; place-items: center; }
 .l-tfrom { border-top: 0; }
 .l-jself { cursor: default; } a.l-jopen { text-decoration: none; } .l-tord .num { font-family: inherit; }
-.l-tgol { margin: 2px 0 -2px; } .l-tgo.parts { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); } .l-tgo.parts .btn { white-space: nowrap; }
+.l-tgol { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--fg); } .l-tgol .i { width: 16px; height: 16px; flex: none; color: var(--accent); } .l-tgol .m { margin-left: auto; font-size: 12.5px; font-weight: 400; color: var(--muted); } .pl-go .l-tgol { margin: 0 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.l-tgo.parts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } .l-tgo.parts .btn { justify-content: flex-start; gap: 10px; padding: 8px 12px; } .l-tgo.parts .l-sbody { flex: 1; min-width: 0; line-height: 1.25; } .l-tgo.parts .l-sbody span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .l-tgo.parts .t { font-size: 14px; font-weight: 600; color: inherit; } .l-tgo.parts .m { font-size: 12px; font-weight: 400; color: inherit; opacity: .88; }
 .l-tgo .btn { justify-content: center; padding: 10px 14px; }
 .l-load { display: flex; flex-direction: column; gap: 6px; }
 .l-bar { height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; position: relative; }
@@ -830,7 +831,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .pl-note { display: flex; gap: 7px; padding: 6px 12px; font-size: 12.5px; line-height: 1.4; border-top: 1px solid var(--line); color: var(--muted); } .pl-note .i { width: 13px; height: 13px; flex: none; margin-top: 2px; color: #C98500; } .pl-note span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pl-ss { border-top: 1px solid var(--line); padding: 3px 10px; } .pl-s { position: relative; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 3px 0; color: inherit; text-decoration: none; } .pl-s + .pl-s::before { content: ""; position: absolute; left: 12px; top: -7px; height: 13px; width: 2px; background: var(--line); }
 .pl-s .l-tdot { width: 26px; height: 26px; } .pl-s .l-tdot .i { width: 14px; height: 14px; } .pl-s .l-sbody { flex: 1; min-width: 0; } .pl-s .t { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; } .pl-s .m { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pl-s .d { flex: none; font-size: 12px; color: var(--muted); }
-.pl-x { margin-top: 16px; font-size: 13px; color: var(--muted); } .pl-x b { display: block; margin-bottom: 3px; font-size: 12px; color: var(--fg); } .pl-go { margin-top: 18px; } @media (max-width: 350px) { .pl-kpi b { font-size: 15.5px; } }
+.pl-x { margin-top: 16px; font-size: 13px; color: var(--muted); } .pl-x b { display: block; margin-bottom: 3px; font-size: 12px; color: var(--fg); } .pl-go { margin-top: 18px; }
+.l-free { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: var(--up); background: color-mix(in srgb, var(--up) 17%, transparent); }
+ @media (max-width: 350px) { .pl-kpi b { font-size: 15.5px; } }
 .l-jour > .shead .more { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; } .l-jour > .shead .more .i { width: 14px; height: 14px; color: var(--accent); }
 @media (min-width: 960px) { .pl-c { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 26px; padding-top: 16px; } .pl-side { position: sticky; top: 16px; align-self: start; } .pl-map { height: min(56vh, 520px); margin: 0; border: 1px solid var(--line); border-radius: 14px; } .pl-tl { padding-top: 0; } }
 </style>
@@ -2450,12 +2453,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return "https://www.google.com/maps/dir/?" + q.join("&");
   }
   function lMapsBtns(pts, origin, one) {   // un pulsante solo; oltre ROUTE_MAX posti, uno per parte: ognuna riparte dall'ultimo posto della precedente
-    var n = Math.ceil(pts.length / ROUTE_MAX), h = n > 1 ? '<div class="l-lbl l-tgol">Percorso in Google Maps, diviso in ' + n + " parti</div>" : "";
+    var n = Math.ceil(pts.length / ROUTE_MAX), h = n > 1 ? '<div class="l-tgol">' + ico("map") + '<span>Apri in Google Maps</span><span class="m">' + n + " parti</span></div>" : "";
     h += '<div class="l-actions l-tgo' + (n > 1 ? " parts" : "") + '">';
     for (var k = 0; k < n; k++) {
       var part = pts.slice(k * ROUTE_MAX, (k + 1) * ROUTE_MAX), from = k ? pts[k * ROUTE_MAX - 1] : null, end = part[part.length - 1], fine = "fino a " + (end.nome || end.n);
       h += '<a class="btn" href="' + esc(lRouteUrl(from ? from.lat + "," + from.lng : origin, part)) + '" target="_blank" rel="noopener" data-ext' +
-        (n > 1 ? ' title="' + esc(fine) + '" aria-label="Parte ' + (k + 1) + " del percorso in Google Maps, " + esc(fine) + '"' : "") + ">" + ico("route") + (n > 1 ? "Parte " + (k + 1) : one) + "</a>";
+        (n > 1 ? ' title="' + esc(fine) + '" aria-label="Parte ' + (k + 1) + " del percorso in Google Maps, " + esc(fine) + '"' : "") + ">" + ico("route") + (n > 1 ? '<span class="l-sbody"><span class="t">Parte ' + (k + 1) + '</span><span class="m">' + esc(fine) + "</span></span>" : one) + "</a>";
     }
     return h + "</div>";
   }
@@ -2528,7 +2531,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var ts = tStops(p), parks = ts.filter(function (t) { return t.k === "park"; }), camp = ts.filter(function (t) { return t.k === "camp"; })[0];
     function row(k, t, m, x, url) {   // con url si tocca il nome: Wikipedia o, se manca, Google Maps, come nella scheda (23/12/2026)
       return '<div class="l-tstop"><span class="l-tdot k-' + k + '" aria-hidden="true">' + ico(TRIP_K[k][1]) + "</span>" +
-        (url ? '<a class="l-sa" href="' + esc(url) + '" target="_blank" rel="noopener" data-ext>' : "") + '<span class="l-sbody"><span class="t">' + esc(t) + '</span><span class="m">' + esc(m) + "</span></span>" + (url ? "</a>" : "") + x + "</div>";
+        (url ? '<a class="l-sa" href="' + esc(url) + '" target="_blank" rel="noopener" data-ext>' : "") + '<span class="l-sbody"><span class="t">' + esc(t) + '</span><span class="m">' + tFree(esc(m)) + "</span></span>" + (url ? "</a>" : "") + x + "</div>";
     }
     function vai(t) {
       return '<a class="l-go o" href="' + esc(lNavUrl(t, p)) + '" target="_blank" rel="noopener" data-ext data-lgo="' + esc(p.id) + '" aria-label="Vai a ' + esc(t.n) + ' con Google Maps">Vai</a>' +   // "-" toglie il posto senza entrare nella scheda, come in "Il mio viaggio qui"
@@ -2905,6 +2908,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var TRIP_K = { park: ["Parcheggio", "park", "sosta"], see: ["Da vedere", "landmark", "da vedere"], camp: ["Notte", "tent", "notte"] };
   var LPARK = {}, PARK_R = [5, 10, 25];
   function lRefresh(id) { if (/^l-(place|trip|troute)$/.test(state.view) && state.conid === id) render(); }
+  function tFree(h) { return h.replace(/(^|, | \u00b7 )Gratis(, |(?=$| \u00b7 ))/, function (m, a, b) { return a + '<span class="l-free">Gratis</span>' + (b ? " " : ""); }); }   // "Gratis" in verde (23/12/2026); h e' gia' passato da esc
   function tKey(t) { return t.k + "@" + (+t.lat).toFixed(5) + "," + (+t.lng).toFixed(5); }
   function tStops(p) { return (p && p.tappe) || []; }
   function tCount(list, k) { return list.filter(function (t) { return t.k === k; }).length; }
@@ -2960,7 +2964,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var d = TRIP_K[t.k];
     return '<div class="l-tstop">' + (nr ? '<span class="l-tn num">' + nr + "</span>" : "") + '<span class="l-tdot k-' + t.k + '" aria-hidden="true">' + ico(d[1]) + "</span>" +
       '<a class="l-sa" href="' + esc(url || tGo(t)) + '" target="_blank" rel="noopener" data-ext><span class="l-sbody"><span class="t">' + esc(t.n) + "</span>" +
-      '<span class="m">' + esc([t.d, p ? tKm(p, t) : ""].filter(Boolean).join(" · ")) + "</span></span></a>" +
+      '<span class="m">' + tFree(esc([t.d, p ? tKm(p, t) : ""].filter(Boolean).join(" · "))) + "</span></span></a>" +
       (extra || (t.k === "camp" ? '<span class="badge l-bnight">' + ico("moon") + "notte</span>" : t.k === "park" ? '<span class="badge l-bpark">sosta</span>' : "")) + "</div>";
   }
   function lTripCard(id, p) {
@@ -3073,8 +3077,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       else if (c.err) rows = '<div class="msg err">' + esc(c.err) + "</div>";
       else rows = c.list.length ? c.list.map(function (x, i) {
         var t = tFromSight(x), on = !!keys[tKey(t)];
-        return '<div class="l-pick">' + (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
-          '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + esc(x.d) : "") + "</span></span>" +
+        return '<div class="l-pick"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext title="Leggi su Wikipedia">' + (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
+          '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + esc(x.d) : "") + "</span></span></a>" +
           '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltsee="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + '">' + ico(on ? "check" : "plus") + "</button></div>";
       }).join("") : '<div class="sub">Nessun luogo d\'interesse su Wikipedia entro 10 km.</div>';
     } else if (tab === "camp") {
@@ -3096,7 +3100,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       else rows += c.list.length ? c.list.map(function (x, i) {
         var t = tFromPark(x), on = !!keys[tKey(t)];
         return '<div class="l-pick"><button type="button" class="l-pinopen" data-lposto="ltpark:' + i + '" title="Vedi dove si trova"><span class="l-cic park" aria-hidden="true">' + ico("park") + "</span>" +
-          '<span class="l-sbody"><span class="t">' + esc(x.n) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + esc(x.d) : "") + "</span></span>" + '<span class="l-sgo" aria-hidden="true">' + ico("pin") + "</span></button>" +
+          '<span class="l-sbody"><span class="t">' + esc(x.n) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + tFree(esc(x.d)) : "") + "</span></span>" + '<span class="l-sgo" aria-hidden="true">' + ico("pin") + "</span></button>" +
           '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltpark="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.n) + '">' + ico(on ? "check" : "plus") + "</button></div>";
       }).join("") : '<div class="sub">Nessun parcheggio entro ' + c.km + ' km su OpenStreetMap. <a href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent("parcheggio camper") + "/@" + p.lat + "," + p.lng + ",13z") + '" target="_blank" rel="noopener" data-ext>Cerca su Google Maps</a></div>';
     }
@@ -3301,7 +3305,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       '<div class="l-cbody"><div class="l-camp-h"><button type="button" class="t l-pinopen" data-lposto="lqcamp:' + i + '" title="Vedi dove si trova">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</button>" +
       '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
       '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-lqcamp="' + i + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio per la notte") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.name || (area ? "area sosta camper" : "campeggio")) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button></div>" +
-      '<div class="m">' + meta + (srv.length ? " · " + srv.join(", ") : "") + "</div>" +
+      '<div class="m">' + meta + (srv.length ? " · " + tFree(srv.join(", ")) : "") + "</div>" +
       (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
       '<button type="button" class="btn ghost" data-lposto="lqcamp:' + i + '" title="Dove si trova e foto">' + ico("pin") + "Vedi</button>" +
@@ -3870,7 +3874,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     w.innerHTML = '<div class="l-dim" data-pinx></div><div class="l-sheet l-pin" role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(t.n) + '"><div class="l-shead"><span class="l-cic' + (park ? " park" : o.area ? " area" : "") + '" aria-hidden="true">' + ico(park ? "park" : o.area ? "van" : "tent") +
       '</span><div class="l-sbody"><div class="t">' + esc(t.n) + '</div><div class="m">' + esc(sub) + '</div></div><button type="button" class="l-ib" data-pinx title="Chiudi" aria-label="Chiudi">' + ico("x") + "</button></div>" +
       '<div class="l-pinmap"></div><div class="l-seg" role="group" aria-label="Vista"><button type="button" class="acc" data-pinmap="k">Satellite</button><button type="button" class="acc" data-pinmap="m">Mappa</button></div><div data-pinph></div>' +
-      (inf ? '<div class="inf">' + esc(inf) + "</div>" : "") +
+      (inf ? '<div class="inf">' + tFree(esc(inf)) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn ghost" href="' + esc(o.card) + '" target="_blank" rel="noopener" data-ext>' + ico("pin") + (park && !x.nm ? "Apri in Maps" : "Foto e recensioni") + "</a>" +
       (o.web ? '<a class="btn ghost" href="' + esc(o.web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
       (o.tel ? '<a class="btn ghost" href="tel:' + esc(o.tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div>" +
@@ -3960,7 +3964,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
         (p.note ? '<div class="pl-note">' + ico("tack") + "<span>" + esc(p.note) + "</span></div>" : "");
       if (all.length) h += '<div class="pl-ss">' + g.stops.map(function (x, j) {   // nell'ordine di visita, con la distanza dalla sottotappa prima
         var t = x === p ? null : all.filter(function (y) { return y.k === x.k && y.lat === x.lat && y.lng === x.lng && y.n === x.nome; })[0], dd = j ? dist(g.stops[j - 1], x)[0] : "";
-        var b = '<span class="l-tdot k-' + (t ? t.k : "home") + '" aria-hidden="true">' + ico(t ? TRIP_K[t.k][1] : "flag") + '</span><span class="l-sbody"><span class="t">' + esc(t ? t.n : p.nome) + '</span><span class="m">' + esc(t ? t.d || TRIP_K[t.k][0] : "Arrivo nel luogo") + '</span></span>' + (dd ? '<span class="d num">' + dd + "</span>" : "");
+        var b = '<span class="l-tdot k-' + (t ? t.k : "home") + '" aria-hidden="true">' + ico(t ? TRIP_K[t.k][1] : "flag") + '</span><span class="l-sbody"><span class="t">' + esc(t ? t.n : p.nome) + '</span><span class="m">' + tFree(esc(t ? t.d || TRIP_K[t.k][0] : "Arrivo nel luogo")) + '</span></span>' + (dd ? '<span class="d num">' + dd + "</span>" : "");
         return t ? '<a class="pl-s" href="' + esc(t.u || tGo(t)) + '" target="_blank" rel="noopener" data-ext>' + b + "</a>" : '<div class="pl-s">' + b + "</div>"; }).join("") + "</div>";
       h += "</div></div>"; prev = g.stops[g.stops.length - 1];
     });
