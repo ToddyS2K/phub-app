@@ -1687,8 +1687,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (inTg && tg.openLink) tg.openLink(location.origin + location.pathname + "#ordini=" + btoa(JSON.stringify({ n: name, c: csv })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
     else { poSave(name, csv); toast("File scaricato: " + name + ".csv"); }
   });
-  // "Chiama" (24/12/2026): su alcuni dispositivi Telegram ignora i link tel:. Se il telefono non si apre entro un secondo,
-  // sotto i pulsanti compare il numero, da copiare o da chiamare passando dal browser.
+  // "Chiama" (24/12/2026): Telegram ignora i link tel: aperti nella stessa pagina; quelli che chiedono una nuova finestra li
+  // passa invece al telefono, su Android e su iPhone. Se non si apre comunque entro un secondo, compare il numero da copiare.
+  var TEL_T = inTg ? ' target="_blank"' : "";
   document.addEventListener("click", function (e) {
     var cp = e.target.closest("[data-telcp]");
     if (cp) { (navigator.clipboard ? navigator.clipboard.writeText(cp.getAttribute("data-telcp")) : Promise.reject()).then(function () { toast("Numero copiato"); }, function () { toast("Non riesco a copiare il numero", true); }); return; }
@@ -1701,17 +1702,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       if (gone || !a) return;
       document.querySelectorAll(".l-telbox").forEach(function (x) { x.remove(); });
       var b = document.createElement("div"); b.className = "l-telbox"; b.setAttribute("role", "status");
-      b.innerHTML = '<b class="num">' + esc(a.getAttribute("data-tel")) + '</b><button type="button" class="btn ghost" data-telcp="' + esc(n) + '">' + ico("doc") + "Copia</button>" +
-        (inTg ? '<a class="btn" href="' + esc(location.origin + location.pathname + "#tel=" + n) + '" target="_blank" rel="noopener" data-ext>' + ico("phone") + "Chiama dal browser</a>" : "");
+      b.innerHTML = '<b class="num">' + esc(a.getAttribute("data-tel")) + '</b><button type="button" class="btn ghost" data-telcp="' + esc(n) + '">' + ico("doc") + "Copia</button>";
       row.after(b);
     }, 1000);
   });
-  function telPage() {   // la stessa pagina aperta nel browser da Telegram: solo il pulsante per chiamare
-    var x = /^#tel=(\+?\d{5,20})$/.exec(location.hash); if (!x) return false;
-    $("msg").hidden = true; $("tabs").hidden = true; $("title").textContent = "Personal HUB"; $("view").setAttribute("data-sv", "luoghi");
-    $("view").innerHTML = '<div class="card"><a class="l-btn" style="text-decoration:none;justify-content:center" href="tel:' + x[1] + '">' + ico("phone") + "Chiama " + x[1] + "</a></div>";
-    splashOff(); return true;
-  }
   function poPage() {   // la stessa pagina aperta nel browser da Telegram: mostra la lista e la scarica
     var x = /^#ordini=([\w-]+)$/.exec(location.hash), o, rows; if (!x) return false;
     try { o = JSON.parse(atob(x[1].replace(/-/g, "+").replace(/_/g, "/"))); rows = /^[\w-]{1,60}$/.test(o.n) && poCheck(String(o.c)); } catch (e) {}
@@ -3777,7 +3771,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
       (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
-      (tel ? '<a class="btn ghost" href="tel:' + telNum(tel) + '" data-tel="' + esc(tel) + '" title="Chiama" aria-label="Chiama ' + esc(t.name || "la struttura") + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div></div>";
+      (tel ? '<a class="btn ghost" href="tel:' + telNum(tel) + '"' + TEL_T + ' data-tel="' + esc(tel) + '" title="Chiama" aria-label="Chiama ' + esc(t.name || "la struttura") + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div></div>";
   }
   function lParkCard(id, p, keys) {   // parcheggi di "Scegli le tappe", nella stessa forma dei campeggi
     var c = LPARK[id] || null, km = c ? c.km : 10, n = c && c.list ? c.list.length : 0, busy = !c || c.busy;
@@ -4463,7 +4457,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       (inf ? '<div class="inf">' + tFree(esc(inf)) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn ghost" href="' + esc(o.card) + '" target="_blank" rel="noopener" data-ext>' + ico("pin") + (park && !x.nm ? "Apri in Maps" : "Foto e recensioni") + "</a>" +
       (o.web ? '<a class="btn ghost" href="' + esc(o.web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
-      (o.tel ? '<a class="btn ghost" href="tel:' + telNum(o.tel) + '" data-tel="' + esc(o.tel) + '">' + ico("phone") + "Chiama</a>" : "") + "</div>" +
+      (o.tel ? '<a class="btn ghost" href="tel:' + telNum(o.tel) + '"' + TEL_T + ' data-tel="' + esc(o.tel) + '">' + ico("phone") + "Chiama</a>" : "") + "</div>" +
       '<div class="l-sbtns"><a class="l-btn ghost" href="' + esc(o.nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + 'Vai</a><button type="button" class="l-btn' + (on ? " ghost" : "") + '" data-pinadd>' + ico(on ? "minus" : "plus") + (on ? "Togli" : "Aggiungi") + "</button></div></div>";
     PIN = { el: w, lat: +x.lat, lng: +x.lng, from: document.activeElement, rest: Array.prototype.filter.call(document.body.children, function (y) { return !/^(SCRIPT|STYLE)$/.test(y.tagName) && !y.inert; }) };
     PIN.rest.forEach(function (y) { y.inert = true; });
@@ -4657,7 +4651,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   document.addEventListener("focusout", function () {
     setTimeout(function () { if (pendingW && D && !typing()) { pendingW = false; lastW = window.innerWidth; render(); } }, 200);
   });
-  if (poPage() || telPage()) return;
+  if (poPage()) return;
   restoreLink().catch(function () {}).then(load).then(start).catch(function (e) {
     var m = e && e.message ? e.message : String(e);
     if (m === "NOLINK") msg(inTg ? '<b>Accesso riservato.</b> Se hai accesso, apri PHub una volta dal pulsante <b>Open</b> accanto al campo di testo nella chat del bot: da quel momento si apre anche dall\'icona sulla schermata Home.'
