@@ -961,6 +961,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
   if (inTg) {
+    try { if (tg.isVersionAtLeast("6.2")) tg.enableClosingConfirmation(); } catch (e) {}   // la X di Telegram chiede conferma (24/12/2026); il testo lo decide Telegram
     try { tg.expand(); } catch (e) {}   // tg.ready() e' in splashOff(): chiamato qui toglieva subito il launch screen
     // 20/12/2026 (richiesta di Marco, come MacroDesk di FL444): su telefono e tablet (Android, iOS) schermo intero
     // all'apertura; sul computer la finestra di Telegram, con il pulsante dello schermo intero
