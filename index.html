@@ -822,7 +822,18 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .l-camp-h .l-pinopen { flex: 1; min-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .l-pin { max-height: 92%; overflow-y: auto; overscroll-behavior: contain; } .l-pin .l-shead { margin-bottom: 10px; } .l-pin .l-shead .l-sbody { flex: 1; min-width: 0; } .l-pin .l-shead .l-ib { flex: none; height: 38px; }
 .l-pinmap { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); height: min(36vh, 300px); } .l-pinmap iframe { width: 100%; height: 100%; border: 0; display: block; }
-.l-pin .l-seg { grid-template-columns: 1fr 1fr; margin: 8px 0; } .l-pinph { display: flex; gap: 7px; overflow-x: auto; margin: 4px 0 8px; } .l-pinph img { height: 84px; width: auto; min-width: 60px; max-width: 190px; object-fit: cover; border-radius: 9px; display: block; background: var(--track); }
+.l-pin .l-seg { grid-template-columns: 1fr 1fr; margin: 8px 0; } .l-pinph { display: flex; gap: 7px; overflow-x: auto; margin: 4px 0 8px; } .l-pinph img { height: 84px; width: auto; min-width: 60px; max-width: 190px; object-fit: cover; border-radius: 9px; display: block; background: var(--track); } .l-pinph button { flex: none; padding: 0; border: 0; background: none; border-radius: 9px; cursor: zoom-in; }
+/* visore delle foto a tutto schermo (24/12/2026): sempre su nero, si scorre col dito, si allarga con due dita o doppio tocco */
+.l-hero > img { cursor: zoom-in; } .l-hero .l-exp { position: absolute; left: 8px; top: 8px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; display: grid; place-items: center; cursor: zoom-in; } .l-hero .l-exp .i { width: 16px; height: 16px; }
+.fv { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; outline: none; user-select: none; -webkit-user-select: none; }
+.fv-t { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; } .fv-t::-webkit-scrollbar { display: none; } .fv.zoom .fv-t { overflow: hidden; touch-action: none; }
+.fv-s { flex: none; width: 100%; height: 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; } .fv-s img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.fv-h, .fv-f { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 12px; pointer-events: none; transition: opacity .15s; } .fv.zoom .fv-f { opacity: 0; visibility: hidden; } .fv-h > *, .fv-f a { pointer-events: auto; }
+.fv-h { top: 0; justify-content: space-between; padding: calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + env(safe-area-inset-top, 0px)) 14px 10px; }
+.fv-n { font-size: 13px; font-weight: 600; background: rgba(20,24,30,.72); border-radius: 999px; padding: 4px 11px; } .fv-b { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(32,38,46,.8); color: #fff; display: grid; place-items: center; cursor: pointer; } .fv-b .i { width: 22px; height: 22px; } .fv-b:focus-visible, .fv-f a:focus-visible { outline: 2px solid #5ea8f2; outline-offset: 2px; }
+.fv-f { bottom: 0; align-items: flex-end; padding: 36px 14px calc(14px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0,0,0,.8)); } .fv-c { flex: 1; min-width: 0; } .fv-c div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fv-c .t { font-size: 14px; font-weight: 600; } .fv-c .m { font-size: 12px; color: #b9c3cd; white-space: normal; overflow-wrap: anywhere; }
+.fv-f a[hidden] { display: none; } .fv-f a:not([hidden]) { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; font-size: 12.5px; color: #cfe4fb; text-decoration: none; } .fv-f a .i { width: 13px; height: 13px; }
+.fv-a { position: absolute; top: 50%; margin-top: -22px; display: none; } .fv-a.prev { left: 14px; } .fv-a.next { right: 14px; } @media (hover: hover) and (pointer: fine) { .fv-a:not([hidden]) { display: grid; } .fv.zoom .fv-a { display: none; } }
 .l-pin .inf { font-size: 13px; color: var(--muted); margin: 2px 0 9px; } .l-pin .l-camp-a { margin: 0 0 9px; } .l-pin .l-sbtns .l-btn { min-width: 0; text-decoration: none; }
 /* piano completo del viaggio, a tutto schermo (23/12/2026): mappa con il tragitto, riepilogo, tappe e sottotappe */
 .pl .wk-h .sub { font-size: 12px; font-weight: 400; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pl .wk-h .t { display: block; } .pl .wk-h .l-tdot { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
@@ -1185,6 +1196,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var s = e.state || { view: "hub" };
     if (FIND) { findClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (PLAN && !s.plan && !WK) { planClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
+    if (FV && !s.foto) { fvClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }   // si chiude solo la foto: sotto resta la scheda
     if (PIN) { pinClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (WK && WK.stack.length && !s.wiki) { history.pushState(Object.assign({}, s, { wiki: WK.url }), ""); wkBack(); return; }   // tasto Indietro del telefono: prima la voce precedente
     if (s.wiki && D) { wkShow(s.wiki); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
@@ -1219,7 +1231,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
   var DETAIL = { settings: "hub", asset: "portfolio", "p-ord": "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi" };   // viste di dettaglio: Indietro torna alla lista
-  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (PIN || PLAN || FIND) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
+  if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (FV || PIN || PLAN || FIND) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
 
@@ -1489,6 +1501,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>',
     gear: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',
@@ -3157,7 +3170,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var h = backBtn() + '<div class="l-detail"><div class="stack">';
     if (n) {
       var cr = (p.foto_info || {})[fotos[sel]];
-      h += '<div class="l-hero">' + lImg(fotos[sel], false) + '<div class="l-hov">' + title + "</div>" +
+      h += '<div class="l-hero">' + lImg(fotos[sel], false) + '<div class="l-hov">' + title + '</div><button type="button" class="l-exp" title="Vedi la foto in grande" aria-label="Vedi la foto in grande">' + ico("expand") + "</button>" +
         (n > 1 ? '<button type="button" class="l-nav prev" data-lstep="-1" aria-label="Foto precedente">' + ico("arrowl") + "</button>" +
           '<button type="button" class="l-nav next" data-lstep="1" aria-label="Foto successiva">' + ico("chev") + "</button>" +
           '<span class="n">' + (sel + 1) + " / " + n + "</span>" : "") + "</div>";
@@ -4112,6 +4125,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var c = e.target.closest("[data-lcountry]"); if (c) { go("l-country", c.getAttribute("data-lcountry")); return; }
     var p = e.target.closest("[data-lplace]"); if (p) { state.lphoto = 0; state.ldesc = false; go("l-place", p.getAttribute("data-lplace")); return; }
     var fl = e.target.closest("[data-lfilter]"); if (fl) { state.lfilter = fl.getAttribute("data-lfilter"); render(); return; }
+    if (e.target.closest(".l-hero") && (e.target.closest(".l-exp") || !e.target.closest("button, a"))) { fvPlace(); return; }   // la foto in grande (24/12/2026)
     var sl = e.target.closest("[data-lstep]"); if (sl) {   // foto precedente/successiva, in giro
       var lp = L && L.luoghi[state.conid], ln = lp && lp.foto ? lp.foto.length : 0;
       if (ln) { state.lphoto = ((state.lphoto || 0) + +sl.getAttribute("data-lstep") + ln) % ln; lSwapHero(state.conid); } return;
@@ -4398,7 +4412,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     lFillPhotos();
   }
   function findOpen() {
-    if (FIND || PIN || PLAN || WK || !L || $("find").hidden || document.querySelector(".l-sheetw:not(.out)")) return;
+    if (FV || FIND || PIN || PLAN || WK || !L || $("find").hidden || document.querySelector(".l-sheetw:not(.out)")) return;
     var w = document.createElement("div"); w.className = "l-sheetw";
     w.innerHTML = '<div class="l-dim" data-fx></div><div class="l-sheet wks" role="dialog" aria-modal="true" aria-label="Cerca nei luoghi"><div class="lf-h"><div class="lf-in">' + ico("search") + '<input class="l-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Cerca nei luoghi" aria-label="Cerca nei luoghi"></div>' +
       '<button type="button" class="l-ib" data-fx title="Chiudi" aria-label="Chiudi">' + ico("x") + '</button></div><div class="lf-r"></div></div>';
@@ -4446,11 +4460,16 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function pinPhotos(again) {
     var me = PIN;
-    fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=geosearch&ggsnamespace=6&ggsradius=300&ggslimit=8&ggscoord=" + me.lat + "%7C" + me.lng + "&prop=imageinfo&iiprop=url%7Cmime&iiurlheight=240", { referrerPolicy: "no-referrer" })
+    fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=geosearch&ggsnamespace=6&ggsradius=300&ggslimit=8&ggscoord=" + me.lat + "%7C" + me.lng + "&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&iiurlheight=240", { referrerPolicy: "no-referrer" })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (PIN !== me) return;
-        var h = ((j.query || {}).pages || []).map(function (x) { return (x.imageinfo || [])[0] || {}; }).filter(function (x) { return /^image\/(jpeg|webp|png)$/.test(x.mime || "") && /^https:/.test(x.thumburl || "") && /^https:/.test(x.descriptionurl || ""); })
-          .map(function (x) { return '<a href="' + esc(x.descriptionurl) + '" target="_blank" rel="noopener" data-ext><img src="' + esc(x.thumburl) + '" alt="Foto scattata nei dintorni" referrerpolicy="no-referrer"></a>'; }).join("");
+        me.fotos = ((j.query || {}).pages || []).map(function (x) { return Object.assign({ title: x.title }, (x.imageinfo || [])[0]); }).filter(function (x) { return /^image\/(jpeg|webp|png)$/.test(x.mime || "") && /^https:/.test(x.thumburl || "") && /^https:/.test(x.descriptionurl || ""); })
+          .map(function (x) {
+            var m = x.extmetadata || {}, au = new DOMParser().parseFromString((m.Artist || {}).value || "", "text/html").body.textContent.replace(/\s+/g, " ").trim(), px = innerWidth * (window.devicePixelRatio || 1) > 1300 ? 1920 : 1280;
+            return { s: x.thumburl, b: x.width > px ? x.thumburl.replace(/\/\d+px-/, "/" + px + "px-") : x.url, t: String(x.title || "").replace(/^[^:]+:/, "").replace(/\.\w+$/, "").replace(/_/g, " "),
+              c: ["Foto: " + (au || "autore non indicato"), (m.LicenseShortName || {}).value].filter(Boolean).join(" · "), u: x.descriptionurl };
+          });
+        var h = me.fotos.map(function (x, i) { return '<button type="button" data-fv="' + i + '" aria-label="Apri in grande la foto ' + (i + 1) + " di " + me.fotos.length + '"><img src="' + esc(x.s) + '" alt="Foto scattata nei dintorni" referrerpolicy="no-referrer"></button>'; }).join("");
         if (h) me.el.querySelector("[data-pinph]").innerHTML = '<div class="inf" style="margin:0">Foto scattate nei dintorni · Wikimedia Commons</div><div class="l-pinph">' + h + "</div>";
       }).catch(function () { if (!again) setTimeout(function () { if (PIN === me) pinPhotos(true); }, 1200); });
   }
@@ -4473,6 +4492,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     PIN.rest.forEach(function (y) { y.inert = true; });
     w.addEventListener("click", function (e) {
       if (wkLink(e)) return;
+      var fv = e.target.closest("[data-fv]"); if (fv) { fvOpen(PIN.fotos, +fv.getAttribute("data-fv"), { host: w, under: [w.querySelector(".l-pin")], from: fv }); return; }
       if (e.target.closest("[data-pinx]")) { history.back(); return; }
       var m = e.target.closest("[data-pinmap]"); if (m) { pinMap(m.getAttribute("data-pinmap")); return; }
       if (e.target.closest("[data-pinadd]")) {   // come il "+" della lista
@@ -4484,14 +4504,110 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     pinMap("k"); pinPhotos();
     setTimeout(function () { w.classList.add("in"); w.querySelector(".l-pin").focus({ preventScroll: true }); }, 10);
   }
+  // Visore delle foto sopra la scheda (24/12/2026): prima la miniatura gia' scaricata, poi quella grande solo per la foto aperta e le vicine.
+  // F: elenco di { s: miniatura, b: grande } oppure { pid: foto dei miei luoghi, cifrata }, con t (titolo), c (autore e licenza), u (pagina su Commons).
+  var FV = null;
+  function fvOpen(F, at, o) {
+    if (!F || !F[at] || FV) return;
+    var el = document.createElement("div"), cur = -1, z = 1, x = 0, y = 0; el.className = "fv"; el.tabIndex = -1;
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Foto a tutto schermo");
+    el.innerHTML = '<div class="fv-t">' + F.map(function (p) { return '<div class="fv-s"><img' + (p.s ? ' src="' + esc(p.s) + '"' : "") + ' alt="' + esc(p.t) + '" referrerpolicy="no-referrer" draggable="false"></div>'; }).join("") + '</div><div class="fv-h"><span class="fv-n num" aria-live="polite"></span><button type="button" class="fv-b" data-fvx title="Chiudi" aria-label="Chiudi la foto">' + ico("x") + "</button></div>" +
+      '<button type="button" class="fv-b fv-a prev" data-fvs="-1" aria-label="Foto precedente">' + ico("arrowl") + '</button><button type="button" class="fv-b fv-a next" data-fvs="1" aria-label="Foto successiva">' + ico("chev") + "</button>" +
+      '<div class="fv-f"><div class="fv-c"><div class="t"></div><div class="m"></div></div><a target="_blank" rel="noopener" data-ext>Commons ' + ico("ext") + "</a></div>";
+    var tr = el.querySelector(".fv-t"), im = tr.querySelectorAll("img");
+    function big(i) {
+      var p = F[i]; if (!p || p.ask === el) return; p.ask = el;
+      if (p.pid) { lPhoto(p.pid, false).then(function (u) { im[i].src = u; }, function () { p.ask = null; }); return; }
+      var n = new Image(); n.referrerPolicy = "no-referrer"; n.onload = function () { im[i].src = p.b; }; n.src = p.b;   // se non arriva resta la miniatura
+    }
+    function put() {   // l'immagine non esce mai dai bordi
+      var W = tr.clientWidth, H = tr.clientHeight, q = im[cur]; if (!q) return;
+      var r = Math.min(W / (q.naturalWidth || W), H / (q.naturalHeight || H)), mx = Math.max(0, ((q.naturalWidth || W) * r * z - W) / 2), my = Math.max(0, ((q.naturalHeight || H) * r * z - H) / 2);
+      x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+      q.style.transform = z > 1 ? "translate(" + x + "px," + y + "px) scale(" + z + ")" : ""; el.classList.toggle("zoom", z > 1);
+    }
+    function zoom(to, cx, cy) {   // tiene fermo il punto toccato
+      to = Math.max(1, Math.min(5, to)); cx -= tr.clientWidth / 2; cy -= tr.clientHeight / 2;
+      x = cx - (cx - x) * to / z; y = cy - (cy - y) * to / z; z = to; put();
+    }
+    function show(i) {
+      if (i === cur || !F[i]) return; if (z > 1) { z = 1; x = y = 0; put(); }
+      cur = i; big(i); big(i + 1); big(i - 1);
+      el.querySelector(".fv-n").textContent = (i + 1) + " / " + F.length; el.querySelector(".fv-c .t").textContent = F[i].t; el.querySelector(".fv-c .m").textContent = F[i].c; var ln = el.querySelector(".fv-f a"); ln.hidden = !F[i].u; if (F[i].u) ln.href = F[i].u; FV.at = i;
+      el.querySelector(".prev").hidden = !i; el.querySelector(".next").hidden = i === F.length - 1;
+    }
+    function step(d) { var i = Math.max(0, Math.min(F.length - 1, cur + d)); if (z > 1) { z = 1; x = y = 0; put(); } tr.scrollTo({ left: i * tr.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+    tr.addEventListener("scroll", function () { if (z === 1 && !fit.on) show(Math.round(tr.scrollLeft / tr.clientWidth)); }, { passive: true });
+    function fit() { fit.on = true; z = 1; x = y = 0; put(); tr.scrollLeft = cur * tr.clientWidth; requestAnimationFrame(function () { tr.scrollLeft = cur * tr.clientWidth; fit.on = false; }); }   // telefono girato: resta la stessa foto
+    window.addEventListener("resize", fit);
+    var g = null, tap = null;
+    function pt(e) { var a = e.touches[0], b = e.touches[1]; return b ? { n: 2, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) } : { n: 1, x: a.clientX, y: a.clientY, d: 0 }; }
+    tr.addEventListener("touchstart", function (e) { g = pt(e); g.mv = e.touches.length > 1; g.x0 = g.x; g.y0 = g.y; }, { passive: true });
+    tr.addEventListener("touchmove", function (e) {
+      if (!g || !e.touches.length) return; var p = pt(e); if (Math.hypot(p.x - g.x0, p.y - g.y0) > 9) g.mv = true;
+      if (p.n === 2 || z > 1) { if (e.cancelable) e.preventDefault(); if (p.n === g.n) { x += p.x - g.x; y += p.y - g.y; if (p.n === 2) zoom(z * p.d / (g.d || p.d), p.x, p.y); else put(); } }
+      p.mv = g.mv || p.n === 2; p.x0 = g.x0; p.y0 = g.y0; g = p;
+    }, { passive: false });
+    tr.addEventListener("touchend", function (e) {
+      if (e.touches.length) { var m = pt(e); m.mv = true; m.x0 = m.x; m.y0 = m.y; g = m; return; }
+      if (z < 1.05 && z > 1) { z = 1; put(); }
+      if (!g || g.mv) { tap = null; g = null; return; }
+      var t = Date.now(); if (tap && t - tap.t < 320 && Math.hypot(tap.x - g.x, tap.y - g.y) < 40) { if (e.cancelable) e.preventDefault(); zoom(z > 1 ? 1 : 2.5, g.x, g.y); tap = null; } else tap = { t: t, x: g.x, y: g.y };
+      g = null;
+    });
+    tr.addEventListener("touchcancel", function () { g = null; tap = null; });
+    // col mouse: doppio clic per ingrandire, trascinamento per spostarsi, rotella per lo zoom
+    var ms = null;
+    tr.addEventListener("dblclick", function (e) { if (Date.now() - fvOpen.tt < 700) return; zoom(z > 1 ? 1 : 2.5, e.clientX, e.clientY); });
+    tr.addEventListener("touchstart", function () { fvOpen.tt = Date.now(); }, { passive: true });
+    tr.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && z > 1) { ms = { x: e.clientX, y: e.clientY }; tr.setPointerCapture(e.pointerId); } });
+    tr.addEventListener("pointermove", function (e) { if (ms) { x += e.clientX - ms.x; y += e.clientY - ms.y; ms = { x: e.clientX, y: e.clientY }; put(); } });
+    ["pointerup", "pointercancel"].forEach(function (n) { tr.addEventListener(n, function () { ms = null; }); });
+    tr.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; e.preventDefault(); zoom(z * Math.exp(-e.deltaY / 400), e.clientX, e.clientY); }, { passive: false });
+    el.addEventListener("click", function (e) {
+      if (e.target.closest("[data-fvx]")) { e.stopPropagation(); history.back(); return; }
+      var b = e.target.closest("[data-fvs]"); if (b) step(+b.getAttribute("data-fvs"));
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1); }
+      if (e.key !== "Tab") return;
+      var f = [].filter.call(el.querySelectorAll("button, a"), function (q) { return q.offsetParent && getComputedStyle(q).visibility !== "hidden"; }), a = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    });
+    if (F.length < 2) el.querySelector(".fv-n").style.visibility = "hidden";
+    FV = { el: el, from: o.from, under: o.under, end: o.end, off: function () { window.removeEventListener("resize", fit); } };
+    FV.under.forEach(function (q) { q.inert = true; }); o.host.appendChild(el);
+    history.pushState(Object.assign({}, history.state, { foto: 1 }), "");
+    tr.scrollLeft = at * tr.clientWidth; show(at); el.focus({ preventScroll: true });
+  }
+  function fvClose() {
+    var v = FV; if (!v) return; FV = null; v.off(); v.el.remove();
+    v.under.forEach(function (q) { q.inert = false; }); if (v.end) v.end(v.at);
+    if (v.from && v.from.isConnected) v.from.focus({ preventScroll: true });
+  }
+  function fvPlace() {   // le foto del luogo aperto; alla chiusura in cima alla scheda resta l'ultima vista
+    var id = state.conid, p = L && L.luoghi[id], fo = p && p.foto || []; if (!fo.length || FV) return;
+    var at = Math.min(state.lphoto || 0, fo.length - 1), http = /^https?:/;
+    document.documentElement.classList.add("wk-on"); if (inTg) lSwipes(false);
+    fvOpen(fo.map(function (pid) {
+      var cr = (p.foto_info || {})[pid];
+      return { pid: pid, t: p.nome, c: cr ? ["Foto: " + (cr.autore || "autore non indicato"), cr.licenza].filter(Boolean).join(" · ") : "", u: cr && http.test(cr.fonte || "") ? cr.fonte : "" };
+    }), at, { host: document.body, from: document.querySelector(".l-hero .l-exp"), under: Array.prototype.filter.call(document.body.children, function (y) { return !/^(SCRIPT|STYLE)$/.test(y.tagName) && !y.inert; }),
+      end: function (i) {
+        document.documentElement.classList.remove("wk-on"); if (inTg) lSwipes(true);
+        if (state.view !== "l-place" || state.conid !== id) return;
+        if (i !== at) { state.lphoto = i; lSwapHero(id); }
+        var b = document.querySelector(".l-hero .l-exp"); if (b) b.focus({ preventScroll: true });
+      } });
+  }
   function pinClose() {
-    var me = PIN; if (!me) return; PIN = null;
+    var me = PIN; if (!me) return; if (FV) fvClose(); PIN = null;
     me.rest.forEach(function (y) { y.inert = false; }); document.documentElement.classList.remove("wk-on"); if (inTg) lSwipes(true);
     me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200);
     if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
     if (me.then) me.then();
   }
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && PIN) history.back(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && (PIN || FV)) history.back(); });
 
   // ---------------------------------------------------------------- piano completo del viaggio (23/12/2026)
   // Un pannello di sola lettura sopra il Viaggio: usa gli stessi dati della lista (LVIEW, preparato da lRoute). La mappa e'
