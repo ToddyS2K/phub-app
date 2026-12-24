@@ -820,6 +820,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .l-sheet.wks { top: calc(34px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); max-width: 780px; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .wks .wk-h { padding: 9px 12px; }
 /* scheda rapida di un campeggio o parcheggio trovato: dove si trova, foto, servizi (23/12/2026) */
+@media (max-width: 480px) { .l-camp-a .l-tel { min-width: 40px; justify-content: center; } .l-camp-a .l-tel span { display: none; } }   /* sul telefono i quattro pulsanti stanno su una riga (24/12/2026) */
+@media (max-width: 350px) { .l-camp .l-camp-a { gap: 5px; } .l-camp .l-camp-a .btn { padding: 3px 7px; gap: 4px; } .l-camp-a .l-tel { min-width: 34px; } }
 .l-pinopen { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
 .l-camp-h .l-pinopen { flex: 1; min-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .l-pin { max-height: 92%; overflow-y: auto; overscroll-behavior: contain; } .l-pin .l-shead { margin-bottom: 10px; } .l-pin .l-shead .l-sbody { flex: 1; min-width: 0; } .l-pin .l-shead .l-ib { flex: none; height: 38px; }
@@ -3750,7 +3752,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
       '<button type="button" class="btn ghost" data-lposto="' + at + ":" + i + '" title="Dove si trova e foto">' + ico("pin") + "Vedi</button>" +
       (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
-      (tel ? '<a class="btn ghost" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div></div>";
+      (tel ? '<a class="btn ghost l-tel" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '" title="Chiama" aria-label="Chiama ' + esc(t.name || "la struttura") + '">' + ico("phone") + "<span>Chiama</span></a>" : "") + "</div></div></div>";
   }
   function lParkCard(id, p, keys) {   // parcheggi di "Scegli le tappe", nella stessa forma dei campeggi
     var c = LPARK[id] || null, km = c ? c.km : 10, n = c && c.list ? c.list.length : 0, busy = !c || c.busy;
