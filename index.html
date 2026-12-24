@@ -1240,6 +1240,24 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var SETTINGS = { id: "settings", name: "Impostazioni", view: "settings", tabs: [["settings", "Impostazioni", "gear"]], foot: function () { return ""; } };   // non e' un servizio: niente riquadro e niente menu
   function byId(id) { return SERVICES.filter(function (s) { return s.id === id; })[0]; }
 
+  // Ridisegna la pagina lasciando ferma la mappa di Google, se nella nuova c'e' la stessa (24/12/2026): un iframe tolto e
+  // rimesso si ricarica da capo. Restano al loro posto solo i riquadri che contengono la mappa; tutto il resto e' nuovo.
+  function paint(box, html) {
+    var map = box.querySelector("iframe.l-map"), t = document.createElement("template"), neu;
+    if (map) { t.innerHTML = html; neu = t.content.querySelector("iframe.l-map"); }
+    if (!neu || neu.getAttribute("src") !== map.getAttribute("src")) { box.innerHTML = html; return; }
+    var up = function (el, root) { var a = []; for (; el && el !== root; el = el.parentNode) a.unshift(el); return a; };
+    var o = up(map, box), n = up(neu, t.content);
+    if (o.length !== n.length || o.some(function (x, i) { return x.tagName !== n[i].tagName; })) { box.innerHTML = html; return; }
+    o.forEach(function (keep, i) {
+      var par = keep.parentNode, from = n[i], np = from.parentNode;
+      while (par.firstChild !== keep) par.removeChild(par.firstChild);
+      while (par.lastChild !== keep) par.removeChild(par.lastChild);
+      while (np.firstChild !== from) par.insertBefore(np.firstChild, keep);
+      while (from.nextSibling) par.appendChild(from.nextSibling);
+      if (keep !== map) keep.className = from.className;
+    });
+  }
   function render() {
     if (LDRAG) { LDRAG.again = true; return; }   // durante un trascinamento la pagina non si ridisegna
     var v = state.view, hub = v === "hub", sv = serviceOf(v), grip = document.activeElement && document.activeElement.getAttribute("data-lgrip");
@@ -1270,7 +1288,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     backButton(!hub);
     var ne = act && act.id === "l-notein" ? [act.selectionStart, act.selectionEnd, act.style.height] : null;
     $("view").setAttribute("data-sv", hub ? "hub" : sv.id); $("view").classList.toggle("ln", !hub && sv.id !== "luoghi");
-    $("view").innerHTML = hub ? viewHub() : VIEWS[v]();
+    paint($("view"), hub ? viewHub() : VIEWS[v]());
     if (ne && $("l-notein")) { $("l-notein").style.height = ne[2]; $("l-notein").focus({ preventScroll: true }); $("l-notein").setSelectionRange(ne[0], ne[1]); }   // chi scrive una nota non perde il punto
     if (v === "history") drawNav();
     if (v === "asset") drawAssetChart(state.conid);
