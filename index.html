@@ -821,6 +821,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .wks .wk-h { padding: 9px 12px; }
 /* scheda rapida di un campeggio o parcheggio trovato: dove si trova, foto, servizi (23/12/2026) */
 @media (max-width: 350px) { .l-camp .l-camp-a { gap: 5px; } .l-camp .l-camp-a .btn { padding: 3px 7px; } }   /* sugli schermi stretti i pulsanti stanno su una riga */
+.l-camp .m.l-mt, .l-pin .inf.l-mt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .l-srv { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; } .l-srv > span { display: inline-flex; align-items: center; gap: 5px; } .l-srv .i, .l-camp .m .l-srv .i { width: 16px; height: 16px; margin: 0; vertical-align: 0; color: color-mix(in srgb, var(--fg) 72%, var(--muted)); } .l-srv.nm { gap: 6px 13px; }   /* servizi dei campeggi */
 .l-telbox { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; } .l-telbox b { margin-right: auto; font-size: 14px; user-select: text; -webkit-user-select: text; } .l-telbox .btn { display: inline-flex; align-items: center; min-height: 34px; font-size: 12.5px; padding: 3px 10px; gap: 5px; border-radius: 8px; } .l-telbox .btn .i { width: 14px; height: 14px; } .l-pin .l-telbox { margin: 0 0 9px; }
 .l-pinopen { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
 .l-camp-h .l-pinopen { flex: 1; min-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -1528,6 +1529,13 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     van: '<path d="M3 17V8a2 2 0 0 1 2-2h10l5 5v6"/><path d="M3 17h18M15 6v5h5M7 10h4"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
     clip: '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8L15 7.6"/>',
     vote: '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M9.5 13l2 2 3.5-3.5"/>',
+    s_pow: '<path d="M13 3L5 13.5h6L10.5 21 19 10h-6z"/>',
+    s_wat: '<path d="M12 3.5c3.5 4 6 7 6 10.2a6 6 0 0 1-12 0C6 10.5 8.5 7.5 12 3.5z"/>',
+    s_dump: '<path d="M12 3v9M8 8.5l4 4 4-4M3.5 17h17M7.5 21h9"/>',
+    s_shw: '<path d="M3 21V6.5a4 4 0 0 1 8 0v1.3M5.8 13a5.2 5.2 0 0 1 10.4 0zM8.5 16.5L8 20M13.5 16.5l.5 3.5"/>',
+    s_wc: '<path d="M6 3h4.5v8H6zM5 11h14a6 6 0 0 1-6 6h-2.5A5.5 5.5 0 0 1 5 11zM9 17v4h6v-4.3"/>',
+    s_wifi: '<path d="M3 9.5a13 13 0 0 1 18 0M6.3 13a8.3 8.3 0 0 1 11.4 0M9.6 16.4a3.6 3.6 0 0 1 4.8 0M12 19.8v.01"/>',
+    s_dog: '<path d="M12 12c2.8 0 5 2.6 5 5 0 1.8-1.3 2.7-2.7 2.5a13 13 0 0 0-4.6 0C8.3 19.7 7 18.8 7 17c0-2.4 2.2-5 5-5z"/><ellipse cx="9.3" cy="6" rx="1.5" ry="2.1"/><ellipse cx="14.7" cy="6" rx="1.5" ry="2.1"/><ellipse cx="4.9" cy="10.6" rx="1.4" ry="1.9"/><ellipse cx="19.1" cy="10.6" rx="1.4" ry="1.9"/>',
     swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
     history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'
   };
@@ -3750,9 +3758,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function lSafeUrl(u) { u = String(u || "").trim(); if (/^www\./i.test(u)) u = "https://" + u; return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; }
   function lCampInfo(x) {
     var t = x.t, area = t.tourism === "caravan_site";
-    var srv = [["power_supply", "Corrente"], ["drinking_water", "Acqua"], ["sanitary_dump_station", "Scarico"], ["shower", "Docce"], ["toilets", "Bagni"],
-      ["internet_access", "Wi-Fi"], ["dog", "Cani"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; }).map(function (k) { return k[1]; });
-    if (t.fee === "no") srv.unshift("Gratis");
+    // servizi come icone (24/12/2026): nella lista sole, con il nome nella scheda che si apre toccando il campeggio
+    var srv = [["power_supply", "Corrente", "pow"], ["drinking_water", "Acqua", "wat"], ["sanitary_dump_station", "Scarico", "dump"], ["shower", "Docce", "shw"], ["toilets", "Bagni", "wc"],
+      ["internet_access", "Wi-Fi", "wifi"], ["dog", "Cani", "dog"]].filter(function (k) { var v = t[k[0]]; return v && v !== "no"; });
     var web = lSafeUrl(t.website || t["contact:website"] || t.url), tel = String(t.phone || t["contact:phone"] || "").split(";")[0].trim();
     var nav = lNavUrl(tFromCamp(x), L.luoghi[state.conid]);
     // scheda del campeggio in Google Maps (21/12/2026): il nome cercato nel punto esatto apre la sua scheda
@@ -3761,13 +3769,16 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return { t: t, area: area, srv: srv, web: web, tel: /^[+\d][\d\s().\/-]{5,}$/.test(tel) ? tel : "", nav: nav, card: card, meta: meta };
   }
   function telNum(t) { return (/^\s*\+/.test(t) ? "+" : "") + t.replace(/^(\s*\+.*?)\(0\)/, "$1").replace(/\D/g, ""); }   // "+49 (0)30 1" -> +49301: lo zero tra parentesi non si fa dall'estero
+  function lSrv(srv, names) {
+    return srv.length ? '<span class="l-srv' + (names ? " nm" : "") + '">' + srv.map(function (k) { return names ? "<span>" + ico("s_" + k[2]) + k[1] + "</span>" : '<span role="img" title="' + k[1] + '" aria-label="' + k[1] + '">' + ico("s_" + k[2]) + "</span>"; }).join("") + "</span>" : "";
+  }
   function lCampRow(x, i, keys) {   // keys: le tappe della bozza di "Scegli le tappe"; senza, vale il viaggio del luogo
     var o = lCampInfo(x), t = o.t, area = o.area, srv = o.srv, web = o.web, tel = o.tel, nav = o.nav, meta = o.meta, on = keys ? !!keys[tKey(tFromCamp(x))] : tHas(L.luoghi[state.conid], tFromCamp(x)), at = keys ? "ltcamp" : "lqcamp";
     return '<div class="l-camp"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
       '<div class="l-cbody"><div class="l-camp-h"><button type="button" class="t l-pinopen" data-lposto="' + at + ":" + i + '" title="Vedi dove si trova">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</button>" +
       '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
       '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-' + at + '="' + i + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio per la notte") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.name || (area ? "area sosta camper" : "campeggio")) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button></div>" +
-      '<div class="m">' + meta + (srv.length ? " · " + tFree(srv.join(", ")) : "") + "</div>" +
+      '<div class="m l-mt"><span>' + meta + "</span>" + (t.fee === "no" ? '<span class="l-free">Gratis</span>' : "") + lSrv(srv) + "</div>" +
       (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
       (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
@@ -4449,11 +4460,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var a = ref.split(":"), i = +a[1], id = state.conid, p = L.luoghi[id], park = a[0] === "ltpark", c = (park ? LPARK : LCAMP)[id], x = c && c.list && c.list[i]; if (!p || !x || PIN) return;
     var t = park ? tFromPark(x) : tFromCamp(x), o = park ? { srv: [], nav: lNavUrl(t, p), card: x.nm ? tGo(t) : "https://www.google.com/maps/search/?api=1&query=" + x.lat + "," + x.lng } : lCampInfo(x);
     var on = a[0] === "lqcamp" ? tHas(p, t) : lTripDraft(id).list.some(function (q) { return tKey(q) === tKey(t); });
-    var inf = [park ? x.d : o.srv.join(", "), !park && o.t.opening_hours || ""].filter(Boolean).join(" · "), sub = tKmTxt(x.km) + " · " + (park ? "Parcheggio" : [t.d, o.t["addr:city"]].filter(Boolean).join(" · "));
+    var inf = [park ? x.d : "", !park && o.t.opening_hours || ""].filter(Boolean).join(" · "), sub = tKmTxt(x.km) + " · " + (park ? "Parcheggio" : [t.d, o.t["addr:city"]].filter(Boolean).join(" · "));
     var w = document.createElement("div"); w.className = "l-sheetw";
     w.innerHTML = '<div class="l-dim" data-pinx></div><div class="l-sheet l-pin" role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(t.n) + '"><div class="l-shead"><span class="l-cic' + (park ? " park" : o.area ? " area" : "") + '" aria-hidden="true">' + ico(park ? "park" : o.area ? "van" : "tent") +
       '</span><div class="l-sbody"><div class="t">' + esc(t.n) + '</div><div class="m">' + esc(sub) + '</div></div><button type="button" class="l-ib" data-pinx title="Chiudi" aria-label="Chiudi">' + ico("x") + "</button></div>" +
       '<div class="l-pinmap"></div><div class="l-seg" role="group" aria-label="Vista"><button type="button" class="acc" data-pinmap="k">Satellite</button><button type="button" class="acc" data-pinmap="m">Mappa</button></div><div data-pinph></div>' +
+      (o.srv.length || !park && o.t.fee === "no" ? '<div class="inf l-mt">' + (!park && o.t.fee === "no" ? '<span class="l-free">Gratis</span>' : "") + lSrv(o.srv, true) + "</div>" : "") +
       (inf ? '<div class="inf">' + tFree(esc(inf)) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn ghost" href="' + esc(o.card) + '" target="_blank" rel="noopener" data-ext>' + ico("pin") + (park && !x.nm ? "Apri in Maps" : "Foto e recensioni") + "</a>" +
       (o.web ? '<a class="btn ghost" href="' + esc(o.web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
