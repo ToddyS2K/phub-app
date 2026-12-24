@@ -561,10 +561,9 @@ img.l-broken { opacity: .35; }
 @media (hover: hover) { .l-tripttl:hover { border-color: var(--accent); } }
 .l-ttabs button { font-size: 13px; padding: 8px 2px; white-space: nowrap; }
 .l-ttabs .count { margin-left: 5px; font-size: 10.5px; padding: 0 5px; }
-.l-tr { margin: 4px 0 6px; }
 .l-plist { padding: 6px 11px; display: flex; flex-direction: column; }
 .l-pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
-.l-plist > .l-pick:first-child, .l-plist .l-tr + .l-pick { border-top: 0; }
+.l-plist > .l-pick:first-child { border-top: 0; }
 .l-pick .l-sbody { flex: 1; min-width: 0; } .l-pick .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-pick .m { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-tadd { width: 36px; height: 36px; flex: none; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--accent); }
@@ -822,7 +821,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .wks .wk-h { padding: 9px 12px; }
 /* scheda rapida di un campeggio o parcheggio trovato: dove si trova, foto, servizi (23/12/2026) */
 .l-pinopen { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
-.l-pick .l-pinopen { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; } .l-camp-h .l-pinopen { flex: 1; min-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.l-camp-h .l-pinopen { flex: 1; min-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .l-pin { max-height: 92%; overflow-y: auto; overscroll-behavior: contain; } .l-pin .l-shead { margin-bottom: 10px; } .l-pin .l-shead .l-sbody { flex: 1; min-width: 0; } .l-pin .l-shead .l-ib { flex: none; height: 38px; }
 .l-pinmap { position: relative; border-radius: 12px; overflow: hidden; background: var(--track); height: min(36vh, 300px); } .l-pinmap iframe { width: 100%; height: 100%; border: 0; display: block; }
 .l-pin .l-seg { grid-template-columns: 1fr 1fr; margin: 8px 0; } .l-pinph { display: flex; gap: 7px; overflow-x: auto; margin: 4px 0 8px; } .l-pinph img { height: 84px; width: auto; min-width: 60px; max-width: 190px; object-fit: cover; border-radius: 9px; display: block; background: var(--track); }
@@ -3509,15 +3508,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     } catch (e) { if (LPARK[id] && LPARK[id].km === km) LPARK[id] = { km: km, err: e.message || String(e) }; }
     lRefresh(id);
   }
-  function tRadius(attr, rs, cur, busy) {
-    return '<div class="l-seg l-tr" role="group" aria-label="Distanza">' + rs.map(function (r) {
-      return '<button type="button" ' + attr + '="' + r + '" aria-pressed="' + (cur === r) + '" class="acc"' + (busy ? " disabled" : "") + ">" + r + " km</button>"; }).join("") + "</div>";
-  }
   function tLoading(t) { return '<div class="l-load" role="status"><div class="l-bar"><span></span></div><div class="l-busy">' + t + "</div></div>"; }
-  function tErr(msg, attr, km, p, q) {                     // ricerca fallita: riprova o passa a Google Maps
-    return '<div class="msg err">' + esc(msg) + '</div><div class="l-tbtns"><button type="button" class="l-btn ghost" ' + attr + '="' + km + '">' + ico("repeat") + "Riprova</button>" +
-      '<a class="l-btn ghost" href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent(q) + "/@" + p.lat + "," + p.lng + ",12z") + '" target="_blank" rel="noopener" data-ext>' + ico("search") + "Google Maps</a></div>";
-  }
   function tKmTxt(km) { return num(km, km < 10 ? 1 : 0) + " km"; }
   function lTripHead(p, k) {   // testata di "Scegli le tappe" e "Percorso": foto e nome del luogo, si tocca per tornare alla scheda (23/12/2026)
     var dove = [p.citta && p.citta !== p.nome ? p.citta : "", p.regione].filter(Boolean).join(" \u00b7 ");
@@ -3549,30 +3540,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
           '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltsee="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + '">' + ico(on ? "check" : "plus") + "</button></div>";
       }).join("") : '<div class="sub">Nessun luogo d\'interesse su Wikipedia entro 10 km.</div>';
     } else if (tab === "camp") {
-      c = LCAMP[id];
-      rows = tRadius("data-lcampkm", CAMP_R, c ? c.km : state.lcampkm || 25, c && c.busy);
-      if (!c || c.busy) rows += tLoading("Cerco campeggi e aree camper…");
-      else if (c.err) rows += tErr(c.err, "data-lcampkm", c.km, p, "campeggio");
-      else if (c.list) rows += c.list.length ? c.list.map(function (x, i) {
-        var t = tFromCamp(x), on = !!keys[tKey(t)], area = x.t.tourism === "caravan_site";
-        return '<div class="l-pick"><button type="button" class="l-pinopen" data-lposto="ltcamp:' + i + '" title="Vedi dove si trova"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
-          '<span class="l-sbody"><span class="t">' + esc(t.n) + '</span><span class="m">' + tKmTxt(x.km) + " · " + esc(t.d) + "</span></span>" + '<span class="l-sgo" aria-hidden="true">' + ico("pin") + "</span></button>" +
-          '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltcamp="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.n) + '">' + ico(on ? "check" : "plus") + "</button></div>";
-      }).join("") : '<div class="sub">Nessun campeggio entro ' + c.km + " km: prova una distanza maggiore.</div>";
+      rows = lCampCard(id, p, keys);   // la stessa scheda della pagina del luogo (24/12/2026)
     } else {
-      c = LPARK[id];
-      rows = tRadius("data-lparkkm", PARK_R, c ? c.km : 10, c && c.busy);
-      if (!c || c.busy) rows += tLoading("Cerco parcheggi per il camper…");
-      else if (c.err) rows += tErr(c.err, "data-lparkkm", c.km, p, "parcheggio camper");
-      else rows += c.list.length ? c.list.map(function (x, i) {
-        var t = tFromPark(x), on = !!keys[tKey(t)];
-        return '<div class="l-pick"><button type="button" class="l-pinopen" data-lposto="ltpark:' + i + '" title="Vedi dove si trova"><span class="l-cic park" aria-hidden="true">' + ico("park") + "</span>" +
-          '<span class="l-sbody"><span class="t">' + esc(x.n) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + tFree(esc(x.d)) : "") + "</span></span>" + '<span class="l-sgo" aria-hidden="true">' + ico("pin") + "</span></button>" +
-          '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltpark="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.n) + '">' + ico(on ? "check" : "plus") + "</button></div>";
-      }).join("") : '<div class="sub">Nessun parcheggio entro ' + c.km + ' km su OpenStreetMap. <a href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent("parcheggio camper") + "/@" + p.lat + "," + p.lng + ",13z") + '" target="_blank" rel="noopener" data-ext>Cerca su Google Maps</a></div>';
+      rows = lParkCard(id, p, keys);
     }
-    h += '<div class="card l-plist">' + rows + "</div>";
-    h += '<div class="sub l-osm">' + (tab === "see" ? "Dati Wikipedia" : "Dati © OpenStreetMap · distanze in linea d'aria") + "</div></div>";
+    h += (tab === "see" ? '<div class="card l-plist">' + rows + '</div><div class="sub l-osm">Dati Wikipedia</div>' : rows) + "</div>";
     h += '<div class="l-tbar"><div class="sum"><b>' + dr.list.length + (dr.list.length === 1 ? " tappa scelta" : " tappe scelte") + "</b>" + tSum(dr.list) + "</div>" +
       '<button type="button" class="l-btn" data-ltsave' + (state.tripBusy ? " disabled" : "") + ">" + (state.tripBusy ? '<span class="l-spin" aria-hidden="true"></span>Salvo…' : ico("check") + "Fatto") + "</button></div>";
     return h;
@@ -3767,20 +3739,38 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var meta = [area ? "Area camper" : "Campeggio", t.stars ? esc(t.stars) + "★" : "", esc(t["addr:city"] || "")].filter(Boolean).join(" · ");
     return { t: t, area: area, srv: srv, web: web, tel: /^[+\d][\d\s().\/-]{5,}$/.test(tel) ? tel : "", nav: nav, card: card, meta: meta };
   }
-  function lCampRow(x, i) {
-    var o = lCampInfo(x), t = o.t, area = o.area, srv = o.srv, web = o.web, tel = o.tel, nav = o.nav, meta = o.meta, on = tHas(L.luoghi[state.conid], tFromCamp(x));
+  function lCampRow(x, i, keys) {   // keys: le tappe della bozza di "Scegli le tappe"; senza, vale il viaggio del luogo
+    var o = lCampInfo(x), t = o.t, area = o.area, srv = o.srv, web = o.web, tel = o.tel, nav = o.nav, meta = o.meta, on = keys ? !!keys[tKey(tFromCamp(x))] : tHas(L.luoghi[state.conid], tFromCamp(x)), at = keys ? "ltcamp" : "lqcamp";
     return '<div class="l-camp"><span class="l-cic' + (area ? " area" : "") + '" aria-hidden="true">' + ico(area ? "van" : "tent") + "</span>" +
-      '<div class="l-cbody"><div class="l-camp-h"><button type="button" class="t l-pinopen" data-lposto="lqcamp:' + i + '" title="Vedi dove si trova">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</button>" +
+      '<div class="l-cbody"><div class="l-camp-h"><button type="button" class="t l-pinopen" data-lposto="' + at + ":" + i + '" title="Vedi dove si trova">' + esc(t.name || (area ? "Area sosta camper" : "Campeggio")) + "</button>" +
       '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</span>" +
-      '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-lqcamp="' + i + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio per la notte") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.name || (area ? "area sosta camper" : "campeggio")) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button></div>" +
+      '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-' + at + '="' + i + '" aria-pressed="' + on + '" title="' + (on ? "Togli dal viaggio" : "Aggiungi al viaggio per la notte") + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(t.name || (area ? "area sosta camper" : "campeggio")) + ' al viaggio">' + ico(on ? "check" : "plus") + "</button></div>" +
       '<div class="m">' + meta + (srv.length ? " · " + tFree(srv.join(", ")) : "") + "</div>" +
       (t.opening_hours ? '<div class="m">' + ico("clock") + esc(t.opening_hours) + "</div>" : "") +
       '<div class="l-camp-a"><a class="btn" href="' + esc(nav) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a>" +
-      '<button type="button" class="btn ghost" data-lposto="lqcamp:' + i + '" title="Dove si trova e foto">' + ico("pin") + "Vedi</button>" +
+      '<button type="button" class="btn ghost" data-lposto="' + at + ":" + i + '" title="Dove si trova e foto">' + ico("pin") + "Vedi</button>" +
       (web ? '<a class="btn ghost" href="' + esc(web) + '" target="_blank" rel="noopener" data-ext>' + ico("globe2") + "Sito</a>" : "") +
       (tel ? '<a class="btn ghost" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + ico("phone") + "Chiama</a>" : "") + "</div></div></div>";
   }
-  function lCampCard(id, p) {
+  function lParkCard(id, p, keys) {   // parcheggi di "Scegli le tappe", nella stessa forma dei campeggi
+    var c = LPARK[id] || null, km = c ? c.km : 10, n = c && c.list ? c.list.length : 0, busy = !c || c.busy;
+    var h = '<div class="card l-camps">' + head("park", "Parcheggi per il camper") + '<div class="l-csearch"><div class="l-seg" role="group" aria-label="Distanza massima">' + PARK_R.map(function (r) {
+      return '<button type="button" data-lparkkm="' + r + '" aria-pressed="' + (km === r) + '" class="acc"' + (busy ? " disabled" : "") + ">" + r + " km</button>"; }).join("") + "</div>" +
+      '<button type="button" class="l-btn" data-lparkkm="' + km + '"' + (busy ? " disabled" : "") + ">" + (busy ? '<span class="l-spin" aria-hidden="true"></span>Cerco…' : ico("search") + "Cerca") + "</button></div>";
+    if (busy) h += tLoading("Cerco parcheggi entro " + km + " km su OpenStreetMap…");
+    else if (c.err) h += '<div class="msg err">' + esc(c.err) + "</div>";
+    else if (!n) h += '<div class="sub">Nessun parcheggio su OpenStreetMap entro ' + km + " km.</div>";
+    else h += '<div class="l-cres"><b>' + n + "</b> " + (n === 1 ? "parcheggio" : "parcheggi") + " entro " + km + ' km</div><div class="l-camplist">' + c.list.map(function (x, i) {
+      var t = tFromPark(x), on = !!keys[tKey(t)];
+      return '<div class="l-camp"><span class="l-cic park" aria-hidden="true">' + ico("park") + '</span><div class="l-cbody"><div class="l-camp-h"><button type="button" class="t l-pinopen" data-lposto="ltpark:' + i + '" title="Vedi dove si trova">' + esc(x.n) + "</button>" +
+        '<span class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + ' km</span><button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-ltpark="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.n) + '">' + ico(on ? "check" : "plus") + "</button></div>" +
+        (x.d ? '<div class="m">' + tFree(esc(x.d)) + "</div>" : "") +
+        '<div class="l-camp-a"><a class="btn" href="' + esc(lNavUrl(t, p)) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + 'Vai</a><button type="button" class="btn ghost" data-lposto="ltpark:' + i + '" title="Dove si trova e foto">' + ico("pin") + "Vedi</button></div></div></div>";
+    }).join("") + "</div>";
+    return h + '<div class="l-gmaps"><span class="sub">Cerca anche su Google Maps</span><a class="btn ghost" href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent("parcheggio camper") + "/@" + p.lat + "," + p.lng + ",13z") + '" target="_blank" rel="noopener" data-ext>' + ico("park") + "Parcheggi camper</a></div>" +
+      (n ? '<div class="sub l-osm">Distanze in linea d\'aria · dati © OpenStreetMap</div>' : "") + "</div>";
+  }
+  function lCampCard(id, p, keys) {
     var c = LCAMP[id] || null, km = c ? c.km : state.lcampkm || 25;
     var gsearch = function (w) { return "https://www.google.com/maps/search/" + encodeURIComponent(w) + "/@" + p.lat + "," + p.lng + ",12z"; };
     var h = '<div class="card l-camps">' + head("tent", "Campeggi e aree camper") +
@@ -3795,7 +3785,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
         ? (function () {
             var n = c.list.length, shown = Math.min(c.shown || CAMP_PAGE, n), rest = n - shown;
             return '<div class="l-cres"><b>' + n + "</b> " + (n === 1 ? "struttura" : "strutture") + " entro " + km + " km · dalla più vicina</div>" +
-              '<div class="l-camplist">' + c.list.slice(0, shown).map(lCampRow).join("") + "</div>" +
+              '<div class="l-camplist">' + c.list.slice(0, shown).map(function (x, i) { return lCampRow(x, i, keys); }).join("") + "</div>" +
               (n > CAMP_PAGE ? '<div class="l-more"><span class="sub">' + shown + " di " + n + "</span>" +
                 (shown > CAMP_PAGE ? '<button type="button" class="l-link" data-lcampless>Riduci</button>' : "") +
                 (rest ? '<button type="button" class="l-btn ghost" data-lcampmore>' + ico("plus") + "Altre " + Math.min(CAMP_PAGE, rest) + "</button>" : "") + "</div>" : "");
