@@ -561,11 +561,6 @@ img.l-broken { opacity: .35; }
 @media (hover: hover) { .l-tripttl:hover { border-color: var(--accent); } }
 .l-ttabs button { font-size: 13px; padding: 8px 2px; white-space: nowrap; }
 .l-ttabs .count { margin-left: 5px; font-size: 10.5px; padding: 0 5px; }
-.l-plist { padding: 6px 11px; display: flex; flex-direction: column; }
-.l-pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
-.l-plist > .l-pick:first-child { border-top: 0; }
-.l-pick .l-sbody { flex: 1; min-width: 0; } .l-pick .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.l-pick .m { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-tadd { width: 36px; height: 36px; flex: none; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--accent); }
 .l-tadd.on { background: transparent; border: 1.5px solid #F5B301; color: #F5B301; }   /* tappa scelta: spunta e bordo gialli (colore delle stelline), senza riempimento */
 .l-tadd .i { width: 18px; height: 18px; vertical-align: 0; }
@@ -782,7 +777,7 @@ button.chip[aria-pressed="true"], .l-seg button[aria-pressed="true"].acc { color
 button.lnk, .shead .more { min-height: 32px; padding: 4px 11px; border-radius: 8px; } .l-jfold { min-height: 34px; padding: 0 11px; border-radius: 9px; } .l-addhome { min-height: 38px; padding: 4px 13px; border-radius: 10px; }
 .l-rm { width: 30px; height: 30px; }
 .l-country { grid-template-columns: 46px minmax(0, 1fr) auto auto; gap: 9px; }
-.l-tstop .t, .l-sa .t, .l-pick .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }   /* nome su due righe invece che tagliato */
+.l-tstop .t, .l-sa .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }   /* nome su due righe invece che tagliato */
 /* solo da leggere: numeri in riga, etichette piatte */
 .l-jkpi { border: 0; } .l-jkpi > div { padding: 2px 8px; }
 span.chip { border-color: transparent; background: none; padding-left: 0; padding-right: 0; } .l-chips { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; margin-top: 1px; } .l-chips .chip { padding: 0; line-height: inherit; } .chips > span.chip:not(:last-child)::after { content: "\00b7"; margin: 0 5px; } .l-chips .chip { display: inline; white-space: normal; } .l-chips .chip:not(:last-child)::after { content: ", "; }
@@ -792,7 +787,7 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
 @media (max-width: 440px) { .l-ctl { gap: 5px; } .l-ctl .l-seg { gap: 4px; grid-template-columns: auto auto auto; } .l-ctl .l-seg button { font-size: 12.5px; padding: 6px 0; } .l-ib { width: 36px; } }   /* tre scelte e tre icone in una riga */
 @media (max-width: 350px) {
   .l-ib { width: 33px; } .chips { gap: 5px; } button.chip { padding: 3px 9px; font-size: 12.5px; } .l-ctl { gap: 4px; } .l-ctl .l-seg { gap: 4px; } .l-ctl .l-seg button { font-size: 11.5px; padding: 8px 0; }
-  .l-tstop .t, .l-sa .t, .l-pick .t { -webkit-line-clamp: 3; } .l-sr { gap: 5px; }
+  .l-tstop .t, .l-sa .t { -webkit-line-clamp: 3; } .l-sr { gap: 5px; }
 }
 /* ---- voci di Wikipedia lette dentro l'app (23/12/2026) ---- */
 .wk { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; background: var(--bg); opacity: 0; transform: translateY(14px); transition: opacity .16s, transform .16s; } .wk.in { opacity: 1; transform: none; }
@@ -875,7 +870,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 }
 #view .cfoot { margin: 12px -12px 0; padding: 9px 12px 0; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.4; color: var(--muted); }
 /* movimenti crypto (23/12/2026): filtri in una riga, gruppi richiudibili con il totale */
-.km { display: flex; flex-direction: column; gap: 8px; } @media (min-width: 900px) { .km { max-width: 760px; } }
+.km-w { display: flex; flex-direction: column; gap: 8px; } @media (min-width: 900px) { .km-w { max-width: 760px; } }
 .km-f { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .km-s { position: relative; min-width: 0; } .km-s select { appearance: none; -webkit-appearance: none; width: 100%; height: 38px; padding: 0 24px 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-overflow: ellipsis; cursor: pointer; }
 .km-s select.on { border-color: var(--accent); color: var(--accent); font-weight: 600; } .km-s select option { color: var(--fg); background: var(--surface); font-weight: 400; } .km-s .i { position: absolute; right: 8px; top: 12px; width: 13px; height: 13px; transform: rotate(90deg); color: var(--muted); pointer-events: none; }
@@ -2097,7 +2092,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var assets = Object.keys(val).sort(function (a, b) { return val[b] - val[a]; }), kinds = all.map(function (m) { return m.kind; }).filter(function (k, i, l) { return l.indexOf(k) === i; });
     var d0 = kmFrom(f);
     var ms = all.filter(function (m) { return (!f.a || has(m, f.a)) && (!f.k || m.kind === f.k) && m.date >= d0; });
-    var h = '<div class="km">' + kmBar(f, ["crypto", "Per crypto", "grid"], [["a", "Crypto", [["", "Tutte"]].concat(assets.map(function (a) { return [a, a === "EUR" ? "Euro" : a]; }))]].concat(
+    var h = '<div class="km-w">' + kmBar(f, ["crypto", "Per crypto", "grid"], [["a", "Crypto", [["", "Tutte"]].concat(assets.map(function (a) { return [a, a === "EUR" ? "Euro" : a]; }))]].concat(
       kinds.length > 1 ? [["k", "Tipo di movimento", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))]] : []));
     var buy = ksum(ms, "Acquisto"), sold = ksum(ms, "Vendita");
     h += kmSum(f, ms.length, ["movimento", "movimenti"], buy, sold);
@@ -2296,7 +2291,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var val = {}; all.forEach(function (t) { val[t.symbol] = (val[t.symbol] || 0) + trEur([t]); });
     var kinds = ["Acquisto", "Vendita", "Cambio"].filter(function (k) { return all.some(function (t) { return trKind(t) === k; }); }), d0 = kmFrom(f);
     var list = all.filter(function (t) { return (!f.a || t.symbol === f.a) && (!f.k || trKind(t) === f.k) && t.date >= d0; });
-    var h = '<div class="km">' + kmBar(f, ["titolo", "Per titolo", "grid"], [["a", "Titolo", [["", "Tutti"]].concat(Object.keys(val).sort().map(function (a) { return [a, a]; }))]].concat(
+    var h = '<div class="km-w">' + kmBar(f, ["titolo", "Per titolo", "grid"], [["a", "Titolo", [["", "Tutti"]].concat(Object.keys(val).sort().map(function (a) { return [a, a]; }))]].concat(
       kinds.length > 1 ? [["k", "Tipo di operazione", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))]] : [])) + kmSum(f, list.length, ["operazione", "operazioni"], trEur(list, "Acquisto"), trEur(list, "Vendita"));
     if (!list.length) return h + empty("Nessuna operazione con questi filtri.") + "</div>";
     var keys = [], g = {}; list.forEach(function (t) { var k = f.by === "titolo" ? t.symbol : t.date.slice(0, 7); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(t); });
@@ -3213,10 +3208,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     lRefresh(id);
   }
   function lSameSight(x, t) { return t.k === "see" && (tKey(tFromSight(x)) === tKey(t) || x.t.toLowerCase() === String(t.n).toLowerCase()); }   // anche dal nome: le coordinate su Wikipedia possono cambiare
-  function lSightCard(id, p) {
+  function lSightCard(id, p, keys) {   // keys: le tappe della bozza di "Scegli le tappe", dove quelle scelte restano in lista con la spunta
     var c = LSIGHT[id];
     if (!c) setTimeout(function () { lSights(id); }, 0);   // si cerca da solo all'apertura della scheda
-    var free = c && c.list ? c.list.filter(function (x) { return !tStops(p).some(function (t) { return lSameSight(x, t); }); }) : [];   // quelli scelti stanno in "Il mio viaggio qui"
+    var free = c && c.list ? c.list.filter(function (x) { return keys || !tStops(p).some(function (t) { return lSameSight(x, t); }); }) : [];   // quelli scelti stanno in "Il mio viaggio qui"
     var h = '<div class="card l-sights">' + head("landmark", "Da vedere nei dintorni", free.length || null);
     if (!c || c.busy) return h + '<div class="l-load" role="status"><div class="l-bar"><span></span></div><div class="l-busy">Cerco cosa vedere entro 10 km…</div></div></div>';
     if (c.err) return h + '<div class="msg err">' + esc(c.err) + ' <button type="button" class="l-link" data-lsightretry>Riprova</button></div></div>';
@@ -3226,7 +3221,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     h += '<div class="l-slist">' + free.slice(0, shown).map(function (x) {
       var go = "https://www.google.com/maps/search/" + encodeURIComponent(x.t.replace(/\s*\([^)]*\)$/, "")) + "/@" + x.lat + "," + x.lng + ",16z";
       var qi = c.list.indexOf(x);
-      var add = '<button type="button" class="l-tadd sm" data-lqsee="' + qi + '" title="Aggiungi al viaggio" aria-label="Aggiungi ' + esc(x.t) + ' al viaggio">' + ico("plus") + "</button>";
+      var on = !!keys && !!keys[tKey(tFromSight(x))], di = on ? "Togli dal viaggio" : "Aggiungi al viaggio";
+      var add = '<button type="button" class="l-tadd sm' + (on ? " on" : "") + '" data-' + (keys ? 'ltsee="' + qi + '" aria-pressed="' + on : 'lqsee="' + qi) + '" title="' + di + '" aria-label="' + di + ": " + esc(x.t) + '">' + ico(on ? "check" : "plus") + "</button>";
       return '<div class="l-sight"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext>' +
         (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
         '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m"><b class="km num">' + num(x.km, x.km < 10 ? 1 : 0) + " km</b>" + (x.d ? " · " + esc(x.d) : "") + "</span></span></a>" +
@@ -3550,30 +3546,14 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     p.id = id;
     var dr = lTripDraft(id), keys = {}, tab = state.ttab || "see";
     dr.list.forEach(function (x) { keys[tKey(x)] = 1; });
-    if (tab === "see" && !LSIGHT[id]) setTimeout(function () { lSights(id); }, 0);
     if (tab === "camp" && !LCAMP[id]) setTimeout(function () { lCamps(id, state.lcampkm || 25); }, 0);
     if (tab === "park" && !LPARK[id]) setTimeout(function () { lParks(id, 10); }, 0);
     var n = function (c) { return c && c.list ? '<span class="count">' + c.list.length + "</span>" : ""; };
     var h = backBtn() + '<div class="l-tripw">' + lTripHead(p, "Scegli le tappe") +
       '<div class="l-seg l-ttabs" role="group" aria-label="Tipo di tappa">' + [["see", "Da vedere", LSIGHT[id]], ["camp", "Campeggi", LCAMP[id]], ["park", "Parcheggi", LPARK[id]]].map(function (x) {
         return '<button type="button" data-lttab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '" class="acc">' + x[1] + n(x[2]) + "</button>"; }).join("") + "</div>";
-    var rows = "", c;
-    if (tab === "see") {
-      c = LSIGHT[id];
-      if (!c || c.busy) rows = tLoading("Cerco cosa vedere entro 10 km…");
-      else if (c.err) rows = '<div class="msg err">' + esc(c.err) + "</div>";
-      else rows = c.list.length ? c.list.map(function (x, i) {
-        var t = tFromSight(x), on = !!keys[tKey(t)];
-        return '<div class="l-pick"><a class="l-sa" href="' + esc(x.url) + '" target="_blank" rel="noopener" data-ext title="Leggi su Wikipedia">' + (x.img ? '<img class="l-simg" src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="l-simg l-nophoto">' + ico("landmark") + "</span>") +
-          '<span class="l-sbody"><span class="t">' + esc(x.t) + '</span><span class="m">' + tKmTxt(x.km) + (x.d ? " · " + esc(x.d) : "") + "</span></span></a>" +
-          '<button type="button" class="l-tadd' + (on ? " on" : "") + '" data-ltsee="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? "Togli " : "Aggiungi ") + esc(x.t) + '">' + ico(on ? "check" : "plus") + "</button></div>";
-      }).join("") : '<div class="sub">Nessun luogo d\'interesse su Wikipedia entro 10 km.</div>';
-    } else if (tab === "camp") {
-      rows = lCampCard(id, p, keys);   // la stessa scheda della pagina del luogo (24/12/2026)
-    } else {
-      rows = lParkCard(id, p, keys);
-    }
-    h += (tab === "see" ? '<div class="card l-plist">' + rows + '</div><div class="sub l-osm">Dati Wikipedia</div>' : rows) + "</div>";
+    // le stesse schede della pagina del luogo (24/12/2026)
+    h += (tab === "see" ? lSightCard : tab === "camp" ? lCampCard : lParkCard)(id, p, keys) + "</div>";
     h += '<div class="l-tbar"><div class="sum"><b>' + dr.list.length + (dr.list.length === 1 ? " tappa scelta" : " tappe scelte") + "</b>" + tSum(dr.list) + "</div>" +
       '<button type="button" class="l-btn" data-ltsave' + (state.tripBusy ? " disabled" : "") + ">" + (state.tripBusy ? '<span class="l-spin" aria-hidden="true"></span>Salvo…' : ico("check") + "Fatto") + "</button></div>";
     return h;
