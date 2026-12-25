@@ -1114,18 +1114,43 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return encryptBytes(new Uint8Array(z), k);
   }
 
+  async function gistRaw(g, file) {
+    var r = await fetch("https://gist.githubusercontent.com/raw/" + encodeURIComponent(g) + "/" + encodeURIComponent(file), { cache: "no-store" });
+    if (!r.ok) throw new Error("GitHub ha risposto " + r.status);
+    return r.text();
+  }
+  async function gistApi(g, file) {
+    var r = await fetch("https://api.github.com/gists/" + encodeURIComponent(g), { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
+    if (r.status === 403 || r.status === 429) throw new Error("GitHub limita le richieste da questa rete: riprova tra qualche minuto");
+    if (!r.ok) throw new Error(r.status === 404 ? "archivio non trovato su GitHub" : "GitHub ha risposto " + r.status);
+    var j = await r.json(), f = j.files[file] || j.files[Object.keys(j.files)[0]];
+    if (!f) throw new Error("file dell'archivio assente nel gist");
+    return f.truncated ? (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
+  }
   async function load() {
     var p = params();
     if ("demo" in p && inTg) throw new Error("NOLINK");   // dentro Telegram niente dati di prova: chi non ha accesso vede "Accesso riservato"
     if ("demo" in p) { p.u = "demo.txt"; p.k = DEMO_KEY; DEMO = true; }
     if (p.g && p.k) {
-      var r = await fetch("https://api.github.com/gists/" + encodeURIComponent(p.g), { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
-      if (r.status === 403 || r.status === 429) throw new Error("GitHub limita le richieste da questa rete: riprova tra qualche minuto");
-      if (!r.ok) throw new Error(r.status === 404 ? "archivio non trovato su GitHub" : "GitHub ha risposto " + r.status);
-      var j = await r.json(), f = j.files[p.f || "phub_archivio.txt"] || j.files[Object.keys(j.files)[0]];
-      if (!f) throw new Error("file dell'archivio assente nel gist");
-      var content = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
-      return decrypt(content, p.k);
+      // 25/12/2026: l'API di GitHub concede 60 letture l'ora per rete, l'indirizzo diretto del file no (puo' essere indietro di 5
+      // minuti, l'archivio cambia una volta al giorno). Se mancano entrambi, l'ultima copia, sempre cifrata, tenuta sul dispositivo
+      var file = p.f || "phub_archivio.txt", CK = "phub_copia_archivio", err = null, ways = [gistRaw, gistApi];
+      for (var w = 0; w < ways.length; w++) {
+        try {
+          var c = await ways[w](p.g, file), data = await decrypt(c, p.k);
+          try { localStorage.setItem(CK, JSON.stringify({ g: p.g, f: file, t: Date.now(), c: c })); } catch (e) {}
+          return data;
+        } catch (e) { err = e; }
+      }
+      try {
+        var old = JSON.parse(localStorage.getItem(CK));
+        if (old && old.g === p.g && old.f === file) {
+          var od = await decrypt(old.c, p.k), dt = new Date(old.t);
+          toast("GitHub non risponde: dati letti il " + dt.toLocaleDateString("it-IT", { day: "numeric", month: "numeric" }) + " alle " + dt.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }));
+          return od;
+        }
+      } catch (e) {}
+      throw err;
     }
     if (p.u && p.k) return decrypt(await (await fetch(p.u, { cache: "no-store" })).text(), p.k);
     throw new Error("NOLINK");
@@ -2463,11 +2488,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var ICON_OUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
   function setupFullscreen() {
     var b = $("fs");
-    if (IOS) {   // al suo posto la X: nelle pagine interne quella di Telegram diventa "Indietro"
-      b.innerHTML = ico("x"); b.title = "Chiudi PHub"; b.setAttribute("aria-label", b.title); b.hidden = false;
-      b.addEventListener("click", function () { leave(function () { if (COPY_BYE) COPY_BYE(false); else tg.close(); }); });
-      return;
-    }
+    if (IOS) return;   // niente schermo intero: riporterebbe la freccetta che riduce (vedi IOS)
     var tgFs = inTg && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
     var docFs = !inTg && document.fullscreenEnabled && typeof root.requestFullscreen === "function";
     if (!tgFs && !docFs) return;
@@ -4133,7 +4154,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // una sola copia aperta (25/12/2026): Telegram ne apre una in piu' a ogni tocco del link o dell'icona sulla Home, e una pagina
   // non puo' impedirlo. Quella nuova riprende allora la schermata e i testi non salvati di quella vecchia, che poi si chiude da sola.
   // Sull'iPhone una copia ridotta a barretta non puo' chiudersi (Telegram ignora la richiesta): li' si chiude quella nuova, con un avviso.
-  var COPY_BYE = null, RESUME_MS = 2 * 3600000;
+  var RESUME_MS = 2 * 3600000;
   function oneCopy() {
     if (!inTg || !window.BroadcastChannel || !tg.close) return;
     var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0, quiet = false, YK = "phub_ridotta";   // quiet: si sta chiudendo, ma puo' restare viva in memoria: non risponde piu'
@@ -4197,7 +4218,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       say({ t: "preso", to: d.me });
     }
     document.addEventListener("pointerdown", function (e) { moved = true; if (!e.target.closest(".splash")) quiet = false; });   // se la usi ancora, risponde di nuovo
-    document.addEventListener("click", function (e) { if (!e.target.closest("#fs")) act = Date.now(); }, true);
+    document.addEventListener("click", function () { act = Date.now(); }, true);
     ch.onmessage = function (e) {
       var d = e.data || {}; if (d.who && who && d.who !== who || d.me === me || quiet) return;   // dai pulsanti della tastiera Telegram non dice l'utente
       if (d.t === "apro" && shrunk() && !d.forza) { if (Date.now() - d.at < 8000) say({ t: "ridotta", to: d.me }); }
@@ -4207,7 +4228,6 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       else if (d.t === "preso" && d.to === me && giving === d.me) { giving = null; LNOTE = null; bye(false); }
       else if (d.t === "salvato" && !LF) loadLuoghi();
     };
-    COPY_BYE = function (x) { keep(); if (LWRITING || Date.now() - act < 2500) toast("Finisco di salvare e chiudo\u2026"); bye(x); };
     // iPhone: il punto in cui sei resta sul telefono (pagina, scorrimento, nota in corso), cosi' chiudere e riaprire e' come ridurre
     var live = false, resumed = false, PK = "phub_punto";
     function keep() {
