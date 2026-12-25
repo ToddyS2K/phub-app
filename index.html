@@ -4127,25 +4127,27 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // Sull'iPhone una copia ridotta a barretta non puo' chiudersi (Telegram ignora la richiesta): li' si chiude quella nuova, con un avviso.
   function oneCopy() {
     if (!inTg || !window.BroadcastChannel || !tg.close) return;
-    var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0, YK = "phub_ridotta";
+    var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0, quiet = false, YK = "phub_ridotta";   // quiet: si sta chiudendo, ma puo' restare viva in memoria: non risponde piu'
     function say(m) { m.who = who; m.me = me; ch.postMessage(m); }
     function shrunk() { return tg.platform === "ios" && tg.isActive === false; }
-    // rinunce di fila nell'ultimo minuto: alla quarta apertura si apre comunque, cosi' PHub non resta mai chiuso fuori
-    function yields(add) {
+    // rinunce nell'ultimo minuto: dalla terza c'e' anche un pulsante per aprire qui, se la barretta non si trova
+    function yields() {
       try {
         var l = (JSON.parse(localStorage.getItem(YK)) || []).filter(function (t) { return Date.now() - t < 60000; });
-        if (add) { l.push(Date.now()); localStorage.setItem(YK, JSON.stringify(l)); }
+        l.push(Date.now()); localStorage.setItem(YK, JSON.stringify(l));
         return l.length;
-      } catch (e) { return 9; }
+      } catch (e) { return 3; }
     }
     function yieldTo() {
-      taken = true; yields(true);
+      taken = quiet = true;
+      var stuck = yields() >= 3, wait = stuck ? 8000 : 1600;
       var b = document.createElement("div"); b.className = "splash"; b.setAttribute("role", "status");
-      b.innerHTML = '<b style="font-size:19px;color:var(--fg)">PHub \u00e8 gi\u00e0 aperto</b><span style="font-size:15px">Tocca la barretta in basso</span>';
+      b.innerHTML = '<b style="font-size:19px;color:var(--fg)">PHub \u00e8 gi\u00e0 aperto</b><span style="font-size:15px">Tocca la barretta in basso</span>' + (stuck ? '<button type="button" class="l-btn">Non c\u2019\u00e8? Apri qui</button>' : "");
       document.body.appendChild(b);
       try { tg.ready(); } catch (e) {}
-      setTimeout(function () { try { tg.close(); } catch (e) {} }, 1600);
-      setTimeout(function () { b.remove(); }, 5000);   // se Telegram non la chiude, si usa questa
+      var t1 = setTimeout(function () { try { tg.close(); } catch (e) {} }, wait);
+      setTimeout(function () { b.remove(); }, wait + 3400);   // se Telegram non la chiude, si usa questa
+      if (stuck) b.querySelector("button").addEventListener("click", function () { clearTimeout(t1); b.remove(); taken = quiet = moved = false; say({ t: "apro", at: Date.now(), forza: true }); });
     }
     function draft() {
       return !!(LNOTE || state.view === "l-edit" && lFormDirty() || state.trip && state.trip.dirty || LF && !LF.id && (LF.add.length || ["nome", "maps", "paese", "regione", "citta", "periodo", "note", "descr"].some(function (k) { return String(LF[k] || "").trim(); })));
@@ -4162,6 +4164,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     function bye(late) {   // i salvataggi in partenza (partono fino a 1 secondo dopo il tocco, o dopo il tempo per "Annulla") si lasciano finire
       if (LWRITING || Date.now() - act < 2500 || Date.now() - LUNDO_AT < UNDO_MS + 1200) { setTimeout(function () { bye(true); }, 400); return; }
       if (late) say({ t: "salvato" });
+      quiet = true;
       try { tg.close(); } catch (e) {}
     }
     function take(d, n) {   // copia nuova: aspetta i dati, poi riprende da li'
@@ -4180,10 +4183,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       }
       say({ t: "preso", to: d.me });
     }
-    document.addEventListener("pointerdown", function () { moved = true; }, { once: true });
+    document.addEventListener("pointerdown", function (e) { moved = true; if (!e.target.closest(".splash")) quiet = false; });   // se la usi ancora, risponde di nuovo
     document.addEventListener("click", function () { act = Date.now(); }, true);
     ch.onmessage = function (e) {
-      var d = e.data || {}; if (d.who && who && d.who !== who || d.me === me) return;   // dai pulsanti della tastiera Telegram non dice l'utente
+      var d = e.data || {}; if (d.who && who && d.who !== who || d.me === me || quiet) return;   // dai pulsanti della tastiera Telegram non dice l'utente
       if (d.t === "apro" && shrunk() && !d.forza) { if (Date.now() - d.at < 8000) say({ t: "ridotta", to: d.me }); }
       else if (d.t === "ridotta" && d.to === me) { if (!taken && !draft()) yieldTo(); }
       else if (d.t === "apro") { if (giving !== d.me && Date.now() - d.at < 8000) { giving = d.me; give(d.me); } }   // letto tardi (copia sospesa dal telefono): si ignora
@@ -4192,8 +4195,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       else if (d.t === "salvato" && !LF) loadLuoghi();
     };
     try { tg.onEvent("activated", function () { try { localStorage.removeItem(YK); } catch (e) {} }); } catch (e) {}   // barretta riaperta
-    var forza = yields(false) >= 3;
-    [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now(), forza: forza }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
+    [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now() }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
   }
   setTimeout(oneCopy, 0);
   function toast(text, err) {
