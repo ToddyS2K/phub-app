@@ -4122,10 +4122,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     t.querySelector("button").addEventListener("click", function () { kill(); onUndo(); });
     setTimeout(kill, UNDO_MS);
   }
-  // una sola copia aperta sul computer (25/12/2026): Telegram Desktop apre una finestra in piu' a ogni tocco del link, e una pagina
+  // una sola copia aperta (25/12/2026): Telegram ne apre una in piu' a ogni tocco del link o dell'icona sulla Home, e una pagina
   // non puo' impedirlo. Quella nuova riprende allora la schermata e i testi non salvati di quella vecchia, che poi si chiude da sola.
   function oneCopy() {
-    if (!inTg || !window.BroadcastChannel || /^(android|ios)/.test(tg.platform || "") || !tg.close) return;
+    if (!inTg || !window.BroadcastChannel || !tg.close) return;
     var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0;
     function say(m) { m.who = who; m.me = me; ch.postMessage(m); }
     function draft() {
@@ -4165,12 +4165,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     document.addEventListener("click", function () { act = Date.now(); }, true);
     ch.onmessage = function (e) {
       var d = e.data || {}; if (d.who !== who || d.me === me) return;
-      if (d.t === "apro") { giving = d.me; give(d.me); }
+      if (d.t === "apro") { if (giving !== d.me && Date.now() - d.at < 8000) { giving = d.me; give(d.me); } }   // letto tardi (copia sospesa dal telefono): si ignora
       else if (d.t === "passo" && d.to === me) { if (!taken) { taken = true; take(d, 0); } else if (!d.bozza) say({ t: "preso", to: d.me }); }
       else if (d.t === "preso" && d.to === me && giving === d.me) { giving = null; LNOTE = null; bye(false); }
       else if (d.t === "salvato" && !LF) loadLuoghi();
     };
-    say({ t: "apro" });
+    [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now() }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
   }
   setTimeout(oneCopy, 0);
   function toast(text, err) {
