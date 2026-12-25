@@ -155,9 +155,6 @@ footer { font-size: 12px; color: var(--muted); text-align: center; padding-top: 
 .splash.out { opacity: 0; pointer-events: none; }
 @keyframes splash-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .splash .orb { animation: none; } }
-.l-addhomew { display: flex; justify-content: center; margin-top: 14px; }
-.l-addhome { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); background: none; border: 0; padding: 4px 8px; cursor: pointer; }
-.l-addhome .i { width: 13px; height: 13px; }
 .hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .tile { text-align: left; display: flex; flex-direction: column; gap: 6px; width: 100%; position: relative; overflow: hidden; isolation: isolate; }
 .tile > .art { position: absolute; right: -4px; bottom: -4px; width: 64%; height: 82%; z-index: -1; pointer-events: none; opacity: .13;
@@ -751,7 +748,7 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
    Pulsanti: sempre un fondo pieno (azzurro acceso l'azione principale, azzurro tenue le altre, grigio pieno le scelte).
    Dati ed etichette: mai un riquadro col bordo che sembri un pulsante. Regole in fondo, valgono su quelle sopra. */
 :root { --btn: color-mix(in srgb, var(--accent) 17%, var(--surface)); --btn-h: color-mix(in srgb, var(--accent) 28%, var(--surface)); --opt: color-mix(in srgb, var(--muted) 17%, var(--surface)); }
-.btn.ghost, .l-btn.ghost, .l-go.o, .l-tadd, .l-sgo, .l-ib, button.lnk, .shead .more, .back, .chip.icon, .l-jact button, .l-jfold, .l-addhome, .l-toast.undo button {
+.btn.ghost, .l-btn.ghost, .l-go.o, .l-tadd, .l-sgo, .l-ib, button.lnk, .shead .more, .back, .chip.icon, .l-jact button, .l-jfold, .l-toast.undo button {
   background: var(--btn); border: 1px solid transparent; color: var(--accent); font-weight: 600; }
 .back, .chip.icon { color: var(--fg); }
 .l-seg button, button.chip, .l-toggle, .l-star { background: var(--opt); border: 1px solid transparent; color: var(--fg); }
@@ -774,7 +771,7 @@ button.chip[aria-pressed="true"], .l-seg button[aria-pressed="true"].acc { color
 .l-camp-a { gap: 7px; margin-top: 5px; } .l-camp-a button.btn { display: inline-flex; align-items: center; border-radius: 8px; font-weight: 500; } .l-camp-a .btn { min-height: 34px; font-size: 12.5px; padding: 3px 10px; gap: 5px; } .l-camp-a .btn .i { width: 14px; height: 14px; }
 .l-gmaps { gap: 7px; } .l-gmaps .btn { font-size: 13px; min-height: 38px; }
 .l-seg button { min-height: 38px; } button.chip { min-height: 34px; padding: 3px 12px; font-size: 13px; border-radius: 10px; } .chip.icon { min-height: 0; padding: 7px 9px; border-radius: 10px; }
-button.lnk, .shead .more { min-height: 32px; padding: 4px 11px; border-radius: 8px; } .l-jfold { min-height: 34px; padding: 0 11px; border-radius: 9px; } .l-addhome { min-height: 38px; padding: 4px 13px; border-radius: 10px; }
+button.lnk, .shead .more { min-height: 32px; padding: 4px 11px; border-radius: 8px; } .l-jfold { min-height: 34px; padding: 0 11px; border-radius: 9px; }
 .l-rm { width: 30px; height: 30px; }
 .l-country { grid-template-columns: 46px minmax(0, 1fr) auto auto; gap: 9px; }
 .l-tstop .t, .l-sa .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }   /* nome su due righe invece che tagliato */
@@ -950,24 +947,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTg = !!(tg && tg.initData);
   var TG_BACK = inTg && !!tg.BackButton && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.1"));   // c'e' il tasto Indietro di Telegram: niente pulsanti "indietro" nella pagina
-  // icona sulla schermata Home (21/12/2026): Telegram 8.0+ la crea con addToHomeScreen; il pulsante nell'Hub
-  // compare solo se Telegram la supporta e l'icona non c'e' ancora
-  var HOME_OK = inTg && typeof tg.addToHomeScreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0"), HOME_ST = HOME_OK ? "unknown" : "unsupported";
-  if (HOME_OK) {
-    try {
-      tg.checkHomeScreenStatus(function (st) { HOME_ST = st || "unknown"; if (state.view === "hub") render(); });
-      tg.onEvent("homeScreenAdded", function () { HOME_ST = "added"; if (state.view === "hub") render(); });
-    } catch (e) {}
-  }
   var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
-  // 25/12/2026: sull'iPhone niente schermo intero. Solo li' Telegram mostra la freccetta che riduce PHub a barretta, e una copia
-  // ridotta non si puo' chiudere: riaprendo se ne avevano due. Nella finestra normale c'e' la X, e PHub riparte da dov'era.
-  var IOS = inTg && tg.platform === "ios";
   if (inTg) {
     try { tg.expand(); } catch (e) {}   // tg.ready() e' in splashOff(): chiamato qui toglieva subito il launch screen
     // 20/12/2026 (richiesta di Marco, come MacroDesk di FL444): su telefono e tablet (Android, iOS) schermo intero
     // all'apertura; sul computer la finestra di Telegram, con il pulsante dello schermo intero
-    try { if (IOS) { if (tg.isFullscreen) tg.exitFullscreen(); tg.disableVerticalSwipes(); } else if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
+    try { if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
     var setTheme = function () { if (tg.colorScheme) root.setAttribute("data-theme", tg.colorScheme); };
     setTheme();
     try { tg.onEvent("themeChanged", function () { setTheme(); rerender(); }); } catch (e) {}
@@ -1241,7 +1226,6 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     leave(function () { go(v); });
   });
   $("view").addEventListener("click", function (e) {
-    if (e.target.closest("[data-addhome]")) { try { tg.addToHomeScreen(); } catch (err) {} return; }
     var ext = e.target.closest("a[data-ext]");
     if (ext && wkUrl(ext.href) && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); var wn = ext.querySelector(".t"); wkOpen(ext.href, wn ? wn.textContent : ""); return; }   // Wikipedia si legge nell'app
     if (ext && inTg && tg.openLink) { e.preventDefault(); try { tg.openLink(ext.href); } catch (err) { window.open(ext.href, "_blank"); } return; }
@@ -1511,8 +1495,6 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       h += '<button type="button" class="card tile" data-goto="' + sv.view + '">' + art + '<span class="top"><span class="ic ic-' + sv.id + '">' + ICONS[sv.id] + '</span><span class="nm">' + esc(sv.name) + "</span></span>" + sv.tile() + "</button>";
     });
     h += "</div>";
-    if (HOME_OK && HOME_ST !== "added" && HOME_ST !== "unsupported")
-      h += '<div class="l-addhomew"><button type="button" class="l-addhome" data-addhome>' + ico("plus") + "Aggiungi alla schermata Home</button></div>";
     return h;
   }
 
@@ -2488,7 +2470,6 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var ICON_OUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
   function setupFullscreen() {
     var b = $("fs");
-    if (IOS) return;   // niente schermo intero: riporterebbe la freccetta che riduce (vedi IOS)
     var tgFs = inTg && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
     var docFs = !inTg && document.fullscreenEnabled && typeof root.requestFullscreen === "function";
     if (!tgFs && !docFs) return;
@@ -3001,7 +2982,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function lGripFocus(id) { var g = document.querySelector('[data-lgrip="' + id + '"]'); if (g) g.focus({ preventScroll: true }); }
   function lBuzz() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
-  function lSwipes(on) { try { if (on && !IOS) tg.enableVerticalSwipes(); else tg.disableVerticalSwipes(); } catch (e) {} }   // trascinando in giu' Telegram chiuderebbe l'app
+  function lSwipes(on) { try { if (on) tg.enableVerticalSwipes(); else tg.disableVerticalSwipes(); } catch (e) {} }   // trascinando in giu' Telegram chiuderebbe l'app
   function lDragStart(e, grip) {
     if (LDRAG || (e.button != null && e.button > 0) || !lDragPlan()) return;
     var row = grip.closest(".l-jrow"), id = grip.getAttribute("data-lgrip");
@@ -3942,10 +3923,6 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   async function lWriteIndex(change) {                 // rilegge l'elenco piu' recente, applica la modifica, salva (1 nuovo tentativo)
     if (DEMO) { change(L); return; }
-    LWRITING++;
-    try { return await lWriteNow(change); } finally { LWRITING--; }
-  }
-  async function lWriteNow(change) {
     for (var t = 0; t < 2; t++) {
       var j = await lGet("index"), cur = j.content ? await decrypt(j.content, lKey()) : { v: 1, luoghi: {} };
       cur.luoghi = cur.luoghi || {};
@@ -4140,9 +4117,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     });
   }
   // messaggio con "Annulla" (21/12/2026): resta 5 secondi con una barretta che si accorcia
-  var UNDO_MS = 5000, LUNDO_AT = 0, LWRITING = 0;
+  var UNDO_MS = 5000;
   function undoToast(text, onUndo) {
-    LUNDO_AT = Date.now();
     var old = document.querySelector(".l-toast.undo"); if (old) old.remove();
     var t = document.createElement("div"); t.className = "l-toast undo";
     t.innerHTML = '<span class="txt">' + esc(text) + '</span><button type="button">Annulla</button><i style="animation-duration:' + UNDO_MS + 'ms"></i>';
@@ -4151,102 +4127,6 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     t.querySelector("button").addEventListener("click", function () { kill(); onUndo(); });
     setTimeout(kill, UNDO_MS);
   }
-  // una sola copia aperta (25/12/2026): Telegram ne apre una in piu' a ogni tocco del link o dell'icona sulla Home, e una pagina
-  // non puo' impedirlo. Quella nuova riprende allora la schermata e i testi non salvati di quella vecchia, che poi si chiude da sola.
-  // Sull'iPhone una copia ridotta a barretta non puo' chiudersi (Telegram ignora la richiesta): li' si chiude quella nuova, con un avviso.
-  var RESUME_MS = 2 * 3600000;
-  function oneCopy() {
-    if (!inTg || !window.BroadcastChannel || !tg.close) return;
-    var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0, quiet = false, YK = "phub_ridotta";   // quiet: si sta chiudendo, ma puo' restare viva in memoria: non risponde piu'
-    function say(m) { m.who = who; m.me = me; ch.postMessage(m); }
-    function shrunk() { return tg.platform === "ios" && tg.isActive === false; }
-    // rinunce nell'ultimo minuto: dalla terza c'e' anche un pulsante per aprire qui, se la barretta non si trova
-    function yields() {
-      try {
-        var l = (JSON.parse(localStorage.getItem(YK)) || []).filter(function (t) { return Date.now() - t < 60000; });
-        l.push(Date.now()); localStorage.setItem(YK, JSON.stringify(l));
-        return l.length;
-      } catch (e) { return 3; }
-    }
-    function yieldTo() {
-      taken = quiet = true;
-      var stuck = yields() >= 3, wait = stuck ? 8000 : 1600;
-      var b = document.createElement("div"); b.className = "splash"; b.setAttribute("role", "status");
-      b.innerHTML = '<b style="font-size:19px;color:var(--fg)">PHub \u00e8 gi\u00e0 aperto</b><span style="font-size:15px">Tocca la barretta in basso</span>' + (stuck ? '<button type="button" class="l-btn">Non c\u2019\u00e8? Apri qui</button>' : "");
-      document.body.appendChild(b);
-      try { tg.ready(); } catch (e) {}
-      var t1 = setTimeout(function () { try { tg.close(); } catch (e) {} }, wait);
-      setTimeout(function () { b.remove(); }, wait + 3400);   // se Telegram non la chiude, si usa questa
-      if (stuck) b.querySelector("button").addEventListener("click", function () { clearTimeout(t1); b.remove(); taken = quiet = moved = false; say({ t: "apro", at: Date.now(), forza: true }); });
-    }
-    function draft() {
-      return !!(LNOTE || state.view === "l-edit" && lFormDirty() || state.trip && state.trip.dirty || LF && !LF.id && (LF.add.length || ["nome", "maps", "paese", "regione", "citta", "periodo", "note", "descr"].some(function (k) { return String(LF[k] || "").trim(); })));
-    }
-    function give(to) {   // copia vecchia: consegna; durante l'invio di un luogo aspetta la fine
-      if (giving !== to) return;
-      if (LBUSY) { setTimeout(function () { give(to); }, 500); return; }
-      try {
-        var f = LF ? Object.assign({}, LF, { add: LF.add.map(function (x) { return { file: x.file }; }) }) : null;
-        say({ t: "passo", to: to, st: Object.assign({}, state, { tripBusy: false }), lf: f, nota: LNOTE, bozza: draft(), y: Math.round(window.scrollY) });
-      } catch (e) { giving = null; return; }   // non trasferibile: questa copia resta aperta
-      setTimeout(function () { if (giving === to) giving = null; }, 30000);
-    }
-    function bye(late) {   // i salvataggi in partenza (partono fino a 1 secondo dopo il tocco, o dopo il tempo per "Annulla") si lasciano finire
-      if (LWRITING || Date.now() - act < 2500 || Date.now() - LUNDO_AT < UNDO_MS + 1200) { setTimeout(function () { bye(true); }, 400); return; }
-      if (late) say({ t: "salvato" });
-      quiet = true;
-      try { tg.close(); } catch (e) {}
-    }
-    function take(d, n) {   // copia nuova: aspetta i dati, poi riprende da li'
-      if (!D || /^l-/.test(d.st.view) && !L && !LERR) { if (n >= 200) live = true; else setTimeout(function () { take(d, n + 1); }, 100); return; }
-      live = true;
-      if (/^l-/.test(d.st.view) && d.st.conid && d.st.view !== "l-country" && !(L && L.luoghi[d.st.conid])) { d.st.view = "luoghi"; d.st.conid = null; d.nota = null; }   // luogo tolto nel frattempo
-      var same = d.st.view === state.view && (d.st.conid || null) === (state.conid || null);
-      if ((!moved && !(resumed && same)) || d.bozza) {
-        resumed = true;
-        var was = state.view, v = d.st.view, c = d.st.conid || null, tab = d.st.tab || null, step = function (w, k) { history.pushState({ view: w, conid: k, from: state.view, tab: tab }, ""); };
-        Object.assign(state, d.st);
-        if (d.lf) { LF = d.lf; LF.add = LF.add.map(function (x) { return { file: x.file, url: URL.createObjectURL(x.file) }; }); }
-        LNOTE = d.nota;
-        if (v !== "hub") {   // il tasto Indietro ripercorre le pagine sopra
-          if (DETAIL[v] && tab && tab !== was) step(tab, null);
-          if (/^l-(trip|troute|edit)$/.test(v) && c) step("l-place", c);
-          if (v !== was || c) step(v, c);
-        }
-        render(); setTimeout(function () { window.scrollTo(0, d.y || 0); }, 60);
-      }
-      say({ t: "preso", to: d.me });
-    }
-    document.addEventListener("pointerdown", function (e) { moved = true; if (!e.target.closest(".splash")) quiet = false; });   // se la usi ancora, risponde di nuovo
-    document.addEventListener("click", function () { act = Date.now(); }, true);
-    ch.onmessage = function (e) {
-      var d = e.data || {}; if (d.who && who && d.who !== who || d.me === me || quiet) return;   // dai pulsanti della tastiera Telegram non dice l'utente
-      if (d.t === "apro" && shrunk() && !d.forza) { if (Date.now() - d.at < 8000) say({ t: "ridotta", to: d.me }); }
-      else if (d.t === "ridotta" && d.to === me) { if (!taken && !draft()) yieldTo(); }
-      else if (d.t === "apro") { if (giving !== d.me && Date.now() - d.at < 8000) { giving = d.me; give(d.me); } }   // letto tardi (copia sospesa dal telefono): si ignora
-      else if (d.t === "passo" && d.to === me) { if (!taken) { taken = true; take(d, 0); } else if (!d.bozza) say({ t: "preso", to: d.me }); }
-      else if (d.t === "preso" && d.to === me && giving === d.me) { giving = null; LNOTE = null; bye(false); }
-      else if (d.t === "salvato" && !LF) loadLuoghi();
-    };
-    // iPhone: il punto in cui sei resta sul telefono (pagina, scorrimento, nota in corso), cosi' chiudere e riaprire e' come ridurre
-    var live = false, resumed = false, PK = "phub_punto";
-    function keep() {
-      if (!IOS || !live || !D || quiet) return;
-      var st = {}; Object.keys(state).forEach(function (k) { if (/^(string|number|boolean)$/.test(typeof state[k]) && k !== "tripBusy") st[k] = state[k]; });
-      if (st.view === "l-edit") st.view = st.conid ? "l-place" : "luoghi";
-      var v = JSON.stringify({ st: st, nota: LNOTE, y: Math.round(window.scrollY) });
-      try { localStorage.setItem(PK, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
-    }
-    if (IOS) {
-      var old = null; try { old = JSON.parse(localStorage.getItem(PK)); } catch (e) {}
-      if (old && Date.now() - old.t < RESUME_MS && !params().s && opt("avvio") !== "hub") { try { take(Object.assign(JSON.parse(old.v), { me: "" }), 0); } catch (e) { live = true; } } else live = true;
-      setInterval(function () { if (!document.hidden) keep(); }, 1000);
-      document.addEventListener("visibilitychange", keep); window.addEventListener("pagehide", keep);
-    }
-    try { tg.onEvent("activated", function () { try { localStorage.removeItem(YK); } catch (e) {} }); } catch (e) {}   // barretta riaperta
-    [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now() }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
-  }
-  setTimeout(oneCopy, 0);
   function toast(text, err) {
     var t = document.createElement("div"); t.className = "l-toast" + (err ? " err" : ""); t.textContent = text;
     document.body.appendChild(t); setTimeout(function () { t.classList.add("out"); }, 2600); setTimeout(function () { t.remove(); }, 3100);
@@ -4482,7 +4362,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var me = WK; if (!me) return; WK = null;
     me.rest.forEach(function (x) { x.inert = false; }); if (PLAN) { me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200); return; }   // sotto c'e' il piano del viaggio
     document.documentElement.classList.remove("wk-on");
-    if (inTg) lSwipes(true);
+    try { if (inTg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
     me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200);
     if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
   }
@@ -4842,6 +4722,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && PLAN && !WK) history.back(); });
 
   // ---------------------------------------------------------------- avvio
+  try { ["phub_punto", "phub_ridotta"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // resti della prova sulle copie (25/12/2026)
   function start(data) {
     D = data;
     if (!D.summary) throw new Error("archivio senza riepilogo: esegui 'python -m phub run'");
