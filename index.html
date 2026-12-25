@@ -3913,6 +3913,10 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   async function lWriteIndex(change) {                 // rilegge l'elenco piu' recente, applica la modifica, salva (1 nuovo tentativo)
     if (DEMO) { change(L); return; }
+    LWRITING++;
+    try { return await lWriteNow(change); } finally { LWRITING--; }
+  }
+  async function lWriteNow(change) {
     for (var t = 0; t < 2; t++) {
       var j = await lGet("index"), cur = j.content ? await decrypt(j.content, lKey()) : { v: 1, luoghi: {} };
       cur.luoghi = cur.luoghi || {};
@@ -4107,8 +4111,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     });
   }
   // messaggio con "Annulla" (21/12/2026): resta 5 secondi con una barretta che si accorcia
-  var UNDO_MS = 5000;
+  var UNDO_MS = 5000, LUNDO_AT = 0, LWRITING = 0;
   function undoToast(text, onUndo) {
+    LUNDO_AT = Date.now();
     var old = document.querySelector(".l-toast.undo"); if (old) old.remove();
     var t = document.createElement("div"); t.className = "l-toast undo";
     t.innerHTML = '<span class="txt">' + esc(text) + '</span><button type="button">Annulla</button><i style="animation-duration:' + UNDO_MS + 'ms"></i>';
@@ -4117,6 +4122,57 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     t.querySelector("button").addEventListener("click", function () { kill(); onUndo(); });
     setTimeout(kill, UNDO_MS);
   }
+  // una sola copia aperta sul computer (25/12/2026): Telegram Desktop apre una finestra in piu' a ogni tocco del link, e una pagina
+  // non puo' impedirlo. Quella nuova riprende allora la schermata e i testi non salvati di quella vecchia, che poi si chiude da sola.
+  function oneCopy() {
+    if (!inTg || !window.BroadcastChannel || /^(android|ios)/.test(tg.platform || "") || !tg.close) return;
+    var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0;
+    function say(m) { m.who = who; m.me = me; ch.postMessage(m); }
+    function draft() {
+      return !!(LNOTE || state.view === "l-edit" && lFormDirty() || state.trip && state.trip.dirty || LF && !LF.id && (LF.add.length || ["nome", "maps", "paese", "regione", "citta", "periodo", "note", "descr"].some(function (k) { return String(LF[k] || "").trim(); })));
+    }
+    function give(to) {   // copia vecchia: consegna; durante l'invio di un luogo aspetta la fine
+      if (giving !== to) return;
+      if (LBUSY) { setTimeout(function () { give(to); }, 500); return; }
+      try {
+        var f = LF ? Object.assign({}, LF, { add: LF.add.map(function (x) { return { file: x.file }; }) }) : null;
+        say({ t: "passo", to: to, st: Object.assign({}, state, { tripBusy: false }), lf: f, nota: LNOTE, bozza: draft(), y: Math.round(window.scrollY) });
+      } catch (e) { giving = null; return; }   // non trasferibile: questa copia resta aperta
+      setTimeout(function () { if (giving === to) giving = null; }, 30000);
+    }
+    function bye(late) {   // i salvataggi in partenza (partono fino a 1 secondo dopo il tocco, o dopo il tempo per "Annulla") si lasciano finire
+      if (LWRITING || Date.now() - act < 2500 || Date.now() - LUNDO_AT < UNDO_MS + 1200) { setTimeout(function () { bye(true); }, 400); return; }
+      if (late) say({ t: "salvato" });
+      try { tg.close(); } catch (e) {}
+    }
+    function take(d, n) {   // copia nuova: aspetta i dati, poi riprende da li'
+      if (!D || /^l-/.test(d.st.view) && !L && !LERR) { if (n < 200) setTimeout(function () { take(d, n + 1); }, 100); return; }
+      if (!moved || d.bozza) {
+        var was = state.view, v = d.st.view, c = d.st.conid || null, tab = d.st.tab || null, step = function (w, k) { history.pushState({ view: w, conid: k, from: state.view, tab: tab }, ""); };
+        Object.assign(state, d.st);
+        if (d.lf) { LF = d.lf; LF.add = LF.add.map(function (x) { return { file: x.file, url: URL.createObjectURL(x.file) }; }); }
+        LNOTE = d.nota;
+        if (v !== "hub") {   // il tasto Indietro ripercorre le pagine sopra
+          if (DETAIL[v] && tab && tab !== was) step(tab, null);
+          if (/^l-(trip|troute|edit)$/.test(v) && c) step("l-place", c);
+          if (v !== was || c) step(v, c);
+        }
+        render(); setTimeout(function () { window.scrollTo(0, d.y || 0); }, 60);
+      }
+      say({ t: "preso", to: d.me });
+    }
+    document.addEventListener("pointerdown", function () { moved = true; }, { once: true });
+    document.addEventListener("click", function () { act = Date.now(); }, true);
+    ch.onmessage = function (e) {
+      var d = e.data || {}; if (d.who !== who || d.me === me) return;
+      if (d.t === "apro") { giving = d.me; give(d.me); }
+      else if (d.t === "passo" && d.to === me) { if (!taken) { taken = true; take(d, 0); } else if (!d.bozza) say({ t: "preso", to: d.me }); }
+      else if (d.t === "preso" && d.to === me && giving === d.me) { giving = null; LNOTE = null; bye(false); }
+      else if (d.t === "salvato" && !LF) loadLuoghi();
+    };
+    say({ t: "apro" });
+  }
+  setTimeout(oneCopy, 0);
   function toast(text, err) {
     var t = document.createElement("div"); t.className = "l-toast" + (err ? " err" : ""); t.textContent = text;
     document.body.appendChild(t); setTimeout(function () { t.classList.add("out"); }, 2600); setTimeout(function () { t.remove(); }, 3100);
