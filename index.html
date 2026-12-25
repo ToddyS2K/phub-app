@@ -4124,10 +4124,29 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   // una sola copia aperta (25/12/2026): Telegram ne apre una in piu' a ogni tocco del link o dell'icona sulla Home, e una pagina
   // non puo' impedirlo. Quella nuova riprende allora la schermata e i testi non salvati di quella vecchia, che poi si chiude da sola.
+  // Sull'iPhone una copia ridotta a barretta non puo' chiudersi (Telegram ignora la richiesta): li' si chiude quella nuova, con un avviso.
   function oneCopy() {
     if (!inTg || !window.BroadcastChannel || !tg.close) return;
-    var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0;
+    var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0, YK = "phub_ridotta";
     function say(m) { m.who = who; m.me = me; ch.postMessage(m); }
+    function shrunk() { return tg.platform === "ios" && tg.isActive === false; }
+    // rinunce di fila nell'ultimo minuto: alla quarta apertura si apre comunque, cosi' PHub non resta mai chiuso fuori
+    function yields(add) {
+      try {
+        var l = (JSON.parse(localStorage.getItem(YK)) || []).filter(function (t) { return Date.now() - t < 60000; });
+        if (add) { l.push(Date.now()); localStorage.setItem(YK, JSON.stringify(l)); }
+        return l.length;
+      } catch (e) { return 9; }
+    }
+    function yieldTo() {
+      taken = true; yields(true);
+      var b = document.createElement("div"); b.className = "splash"; b.setAttribute("role", "status");
+      b.innerHTML = '<b style="font-size:19px;color:var(--fg)">PHub \u00e8 gi\u00e0 aperto</b><span style="font-size:15px">Tocca la barretta in basso</span>';
+      document.body.appendChild(b);
+      try { tg.ready(); } catch (e) {}
+      setTimeout(function () { try { tg.close(); } catch (e) {} }, 1600);
+      setTimeout(function () { b.remove(); }, 5000);   // se Telegram non la chiude, si usa questa
+    }
     function draft() {
       return !!(LNOTE || state.view === "l-edit" && lFormDirty() || state.trip && state.trip.dirty || LF && !LF.id && (LF.add.length || ["nome", "maps", "paese", "regione", "citta", "periodo", "note", "descr"].some(function (k) { return String(LF[k] || "").trim(); })));
     }
@@ -4164,13 +4183,17 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     document.addEventListener("pointerdown", function () { moved = true; }, { once: true });
     document.addEventListener("click", function () { act = Date.now(); }, true);
     ch.onmessage = function (e) {
-      var d = e.data || {}; if (d.who !== who || d.me === me) return;
-      if (d.t === "apro") { if (giving !== d.me && Date.now() - d.at < 8000) { giving = d.me; give(d.me); } }   // letto tardi (copia sospesa dal telefono): si ignora
+      var d = e.data || {}; if (d.who && who && d.who !== who || d.me === me) return;   // dai pulsanti della tastiera Telegram non dice l'utente
+      if (d.t === "apro" && shrunk() && !d.forza) { if (Date.now() - d.at < 8000) say({ t: "ridotta", to: d.me }); }
+      else if (d.t === "ridotta" && d.to === me) { if (!taken && !draft()) yieldTo(); }
+      else if (d.t === "apro") { if (giving !== d.me && Date.now() - d.at < 8000) { giving = d.me; give(d.me); } }   // letto tardi (copia sospesa dal telefono): si ignora
       else if (d.t === "passo" && d.to === me) { if (!taken) { taken = true; take(d, 0); } else if (!d.bozza) say({ t: "preso", to: d.me }); }
       else if (d.t === "preso" && d.to === me && giving === d.me) { giving = null; LNOTE = null; bye(false); }
       else if (d.t === "salvato" && !LF) loadLuoghi();
     };
-    [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now() }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
+    try { tg.onEvent("activated", function () { try { localStorage.removeItem(YK); } catch (e) {} }); } catch (e) {}   // barretta riaperta
+    var forza = yields(false) >= 3;
+    [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now(), forza: forza }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
   }
   setTimeout(oneCopy, 0);
   function toast(text, err) {
