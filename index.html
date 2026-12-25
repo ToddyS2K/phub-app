@@ -960,11 +960,14 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     } catch (e) {}
   }
   var MOBILE_TG = inTg && /^(android|ios)$/.test(tg.platform || "") && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
+  // 25/12/2026: sull'iPhone niente schermo intero. Solo li' Telegram mostra la freccetta che riduce PHub a barretta, e una copia
+  // ridotta non si puo' chiudere: riaprendo se ne avevano due. Nella finestra normale c'e' la X, e PHub riparte da dov'era.
+  var IOS = inTg && tg.platform === "ios";
   if (inTg) {
     try { tg.expand(); } catch (e) {}   // tg.ready() e' in splashOff(): chiamato qui toglieva subito il launch screen
     // 20/12/2026 (richiesta di Marco, come MacroDesk di FL444): su telefono e tablet (Android, iOS) schermo intero
     // all'apertura; sul computer la finestra di Telegram, con il pulsante dello schermo intero
-    try { if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
+    try { if (IOS) { if (tg.isFullscreen) tg.exitFullscreen(); tg.disableVerticalSwipes(); } else if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
     var setTheme = function () { if (tg.colorScheme) root.setAttribute("data-theme", tg.colorScheme); };
     setTheme();
     try { tg.onEvent("themeChanged", function () { setTheme(); rerender(); }); } catch (e) {}
@@ -2460,6 +2463,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   var ICON_OUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
   function setupFullscreen() {
     var b = $("fs");
+    if (IOS) {   // al suo posto la X: nelle pagine interne quella di Telegram diventa "Indietro"
+      b.innerHTML = ico("x"); b.title = "Chiudi PHub"; b.setAttribute("aria-label", b.title); b.hidden = false;
+      b.addEventListener("click", function () { leave(function () { if (COPY_BYE) COPY_BYE(false); else tg.close(); }); });
+      return;
+    }
     var tgFs = inTg && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
     var docFs = !inTg && document.fullscreenEnabled && typeof root.requestFullscreen === "function";
     if (!tgFs && !docFs) return;
@@ -2972,7 +2980,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function lGripFocus(id) { var g = document.querySelector('[data-lgrip="' + id + '"]'); if (g) g.focus({ preventScroll: true }); }
   function lBuzz() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
-  function lSwipes(on) { try { if (on) tg.enableVerticalSwipes(); else tg.disableVerticalSwipes(); } catch (e) {} }   // trascinando in giu' Telegram chiuderebbe l'app
+  function lSwipes(on) { try { if (on && !IOS) tg.enableVerticalSwipes(); else tg.disableVerticalSwipes(); } catch (e) {} }   // trascinando in giu' Telegram chiuderebbe l'app
   function lDragStart(e, grip) {
     if (LDRAG || (e.button != null && e.button > 0) || !lDragPlan()) return;
     var row = grip.closest(".l-jrow"), id = grip.getAttribute("data-lgrip");
@@ -4125,6 +4133,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // una sola copia aperta (25/12/2026): Telegram ne apre una in piu' a ogni tocco del link o dell'icona sulla Home, e una pagina
   // non puo' impedirlo. Quella nuova riprende allora la schermata e i testi non salvati di quella vecchia, che poi si chiude da sola.
   // Sull'iPhone una copia ridotta a barretta non puo' chiudersi (Telegram ignora la richiesta): li' si chiude quella nuova, con un avviso.
+  var COPY_BYE = null, RESUME_MS = 2 * 3600000;
   function oneCopy() {
     if (!inTg || !window.BroadcastChannel || !tg.close) return;
     var ch = new BroadcastChannel("phub-copia"), me = Math.random().toString(36).slice(2), who = String(((tg.initDataUnsafe || {}).user || {}).id || ""), giving = null, taken = false, moved = false, act = 0, quiet = false, YK = "phub_ridotta";   // quiet: si sta chiudendo, ma puo' restare viva in memoria: non risponde piu'
@@ -4168,8 +4177,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       try { tg.close(); } catch (e) {}
     }
     function take(d, n) {   // copia nuova: aspetta i dati, poi riprende da li'
-      if (!D || /^l-/.test(d.st.view) && !L && !LERR) { if (n < 200) setTimeout(function () { take(d, n + 1); }, 100); return; }
-      if (!moved || d.bozza) {
+      if (!D || /^l-/.test(d.st.view) && !L && !LERR) { if (n >= 200) live = true; else setTimeout(function () { take(d, n + 1); }, 100); return; }
+      live = true;
+      if (/^l-/.test(d.st.view) && d.st.conid && d.st.view !== "l-country" && !(L && L.luoghi[d.st.conid])) { d.st.view = "luoghi"; d.st.conid = null; d.nota = null; }   // luogo tolto nel frattempo
+      var same = d.st.view === state.view && (d.st.conid || null) === (state.conid || null);
+      if ((!moved && !(resumed && same)) || d.bozza) {
+        resumed = true;
         var was = state.view, v = d.st.view, c = d.st.conid || null, tab = d.st.tab || null, step = function (w, k) { history.pushState({ view: w, conid: k, from: state.view, tab: tab }, ""); };
         Object.assign(state, d.st);
         if (d.lf) { LF = d.lf; LF.add = LF.add.map(function (x) { return { file: x.file, url: URL.createObjectURL(x.file) }; }); }
@@ -4184,7 +4197,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       say({ t: "preso", to: d.me });
     }
     document.addEventListener("pointerdown", function (e) { moved = true; if (!e.target.closest(".splash")) quiet = false; });   // se la usi ancora, risponde di nuovo
-    document.addEventListener("click", function () { act = Date.now(); }, true);
+    document.addEventListener("click", function (e) { if (!e.target.closest("#fs")) act = Date.now(); }, true);
     ch.onmessage = function (e) {
       var d = e.data || {}; if (d.who && who && d.who !== who || d.me === me || quiet) return;   // dai pulsanti della tastiera Telegram non dice l'utente
       if (d.t === "apro" && shrunk() && !d.forza) { if (Date.now() - d.at < 8000) say({ t: "ridotta", to: d.me }); }
@@ -4194,6 +4207,22 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       else if (d.t === "preso" && d.to === me && giving === d.me) { giving = null; LNOTE = null; bye(false); }
       else if (d.t === "salvato" && !LF) loadLuoghi();
     };
+    COPY_BYE = function (x) { keep(); if (LWRITING || Date.now() - act < 2500) toast("Finisco di salvare e chiudo\u2026"); bye(x); };
+    // iPhone: il punto in cui sei resta sul telefono (pagina, scorrimento, nota in corso), cosi' chiudere e riaprire e' come ridurre
+    var live = false, resumed = false, PK = "phub_punto";
+    function keep() {
+      if (!IOS || !live || !D || quiet) return;
+      var st = {}; Object.keys(state).forEach(function (k) { if (/^(string|number|boolean)$/.test(typeof state[k]) && k !== "tripBusy") st[k] = state[k]; });
+      if (st.view === "l-edit") st.view = st.conid ? "l-place" : "luoghi";
+      var v = JSON.stringify({ st: st, nota: LNOTE, y: Math.round(window.scrollY) });
+      try { localStorage.setItem(PK, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
+    }
+    if (IOS) {
+      var old = null; try { old = JSON.parse(localStorage.getItem(PK)); } catch (e) {}
+      if (old && Date.now() - old.t < RESUME_MS && !params().s && opt("avvio") !== "hub") { try { take(Object.assign(JSON.parse(old.v), { me: "" }), 0); } catch (e) { live = true; } } else live = true;
+      setInterval(function () { if (!document.hidden) keep(); }, 1000);
+      document.addEventListener("visibilitychange", keep); window.addEventListener("pagehide", keep);
+    }
     try { tg.onEvent("activated", function () { try { localStorage.removeItem(YK); } catch (e) {} }); } catch (e) {}   // barretta riaperta
     [0, 1200, 3500].forEach(function (ms) { setTimeout(function () { if (!taken) say({ t: "apro", at: Date.now() }); }, ms); });   // sul telefono la copia dietro puo' rispondere in ritardo
   }
@@ -4433,7 +4462,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var me = WK; if (!me) return; WK = null;
     me.rest.forEach(function (x) { x.inert = false; }); if (PLAN) { me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200); return; }   // sotto c'e' il piano del viaggio
     document.documentElement.classList.remove("wk-on");
-    try { if (inTg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
+    if (inTg) lSwipes(true);
     me.el.classList.add("out"); setTimeout(function () { me.el.remove(); }, 200);
     if (me.from && me.from.isConnected && me.from !== document.body) me.from.focus({ preventScroll: true });
   }
