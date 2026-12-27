@@ -931,7 +931,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .s-arh { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 600; } .s-arh > .i { width: 17px; height: 17px; vertical-align: 0; } .s-arh b { font-weight: 600; } .s-arh .l-chev { margin-left: auto; } .s-arh .l-chev .i { transition: transform .15s; } .s-arh[aria-expanded="true"] .l-chev .i { transform: rotate(90deg); }
 .s-arn { display: flex; align-items: center; gap: 9px; padding: 6px 6px 6px 12px; color: var(--muted); } .s-arn > span { flex: 1; } .s-arn > .i { width: 18px; height: 18px; }
 @media (max-width: 440px) { #sub { display: none; } }   /* quattro pulsanti nell'Hub: il titolo resta intero */
-@media (max-width: 350px) { .hright { gap: 4px; } .hright .chip.icon { padding-left: 7px; padding-right: 7px; } }
+.hright #addsp:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 9px; min-height: 34px; align-self: stretch; --sp: #A8324A; border-color: color-mix(in srgb, var(--sp) 30%, transparent); background: color-mix(in srgb, var(--sp) 13%, var(--surface)); color: var(--sp); font-size: 14px; font-weight: 650; line-height: 1; white-space: nowrap; }   /* tinta tenue del colore della sezione Spese */
+:root[data-theme="dark"] .hright #addsp:not([hidden]) { --sp: #F2A0AE; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hright #addsp:not([hidden]) { --sp: #F2A0AE; } }
+.hright #addsp .i { width: 20px; height: 20px; color: inherit; vertical-align: 0; }
+@media (hover: hover) { .hright #addsp:hover { background: color-mix(in srgb, var(--sp) 22%, var(--surface)); } }
+@media (max-width: 400px) { .hright { gap: 5px; } .hright .chip.icon { padding-left: 7px; padding-right: 7px; } .hright #addsp:not([hidden]) { padding: 0 9px 0 7px; gap: 5px; } }
+@media (max-width: 350px) { .hright { gap: 4px; } .hright #addsp span { display: none; } .hright #addsp:not([hidden]) { padding: 0 8px; } }
 .s-new { align-self: flex-start; }
 .s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .s-two .l-btn { min-height: 44px; } .l-btn.s-out { background: var(--down); } .l-btn.s-inn { background: var(--up); }
 :root[data-theme="dark"] .l-btn.s-out { background: #C2434F; } :root[data-theme="dark"] .l-btn.s-inn { background: #23855C; }
@@ -1345,7 +1350,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub || !sv.foot() || v === "home" || v === "k-home";   // nelle due Sintesi la data sta in alto, accanto al totale (22/12/2026)
        // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
-    $("addsp").hidden = $("eye").hidden = $("gear").hidden = !hub; if (hub && !$("addsp").firstChild) $("addsp").innerHTML = ico("addsp"); if (hub && !$("gear").firstChild) $("gear").innerHTML = ico("gear");
+    $("addsp").hidden = $("eye").hidden = $("gear").hidden = !hub; if (hub && !$("addsp").firstChild) $("addsp").innerHTML = ico("addsp") + "<span>Spesa</span>"; if (hub && !$("gear").firstChild) $("gear").innerHTML = ico("gear");
     $("find").hidden = !(sv && sv.id === "luoghi" && L && v !== "l-edit" && v !== "l-add"); if (!$("find").hidden && !$("find").firstChild) $("find").innerHTML = ico("search");
     if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
@@ -1616,7 +1621,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
     task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
-    addsp: '<path d="M20 11V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4M4 6.5V18a2 2 0 0 0 2 2h6"/><path d="M18 14v7M14.5 17.5h7" stroke-width="2.2"/>',
+    addsp: '<path d="M20 10V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4M4 6.5V18a2 2 0 0 0 2 2h4.5"/><path d="M17.5 13v8M13.5 17h8" stroke-width="3"/>',
     archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
