@@ -935,6 +935,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .s-acl { padding: 0; overflow: hidden; max-width: 760px; } #view.ln .s-acl > .shead:first-child { margin: 0; padding: 6px 7px 6px 12px; } .s-acl .shead .l-btn { margin-left: auto; min-height: 32px; padding: 3px 12px; font-size: 13px; font-family: inherit; letter-spacing: normal; text-transform: none; } .s-acl .shead .l-btn .i { width: 14px; height: 14px; color: inherit; } .s-none { padding: 14px 12px; }
 .s-acr { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 3px 7px 3px 4px; } .s-acr + .s-acr { border-top: 1px solid var(--line); } .s-acr .st { flex: none; width: 38px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 9px; } .s-acr .st .i { width: 19px; height: 19px; vertical-align: 0; } .s-acr .st.on { color: #E0A100; } .s-acr .st.on .i { fill: currentColor; }
 .s-acr .bd { flex: 1; min-width: 0; min-height: 40px; text-align: left; } .s-acr .bd .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-acr .bd .sub { display: block; font-size: 12px; line-height: 1.3; } .s-acr > b { font-size: 14.5px; font-weight: 600; white-space: nowrap; margin-right: 6px; } .s-acr .l-ib { height: 36px; min-height: 36px; width: 36px; } .s-acr.arch .t, .s-acr.arch > b { color: var(--muted); }
+button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { padding-right: 12px; } .s-gb .ch { flex: none; width: 26px; display: grid; place-items: center; color: var(--accent); } .s-gb .ch .i { width: 17px; height: 17px; transition: transform .15s; } .s-gb[aria-expanded] .ch .i { transform: rotate(90deg); } .s-gb[aria-expanded="true"] .ch .i { transform: rotate(-90deg); }
+.s-gl { padding: 0; overflow: hidden; } .s-gl .s-pl { margin: 0; border: 0; background: none; } .s-add button { font-size: 14px; font-weight: 600; background: color-mix(in srgb, currentColor 13%, var(--surface)); border-color: color-mix(in srgb, currentColor 45%, transparent); } .s-add .fav { color: var(--down); } .s-add .ok { color: var(--up); } .s-add button .i { width: 16px; height: 16px; }
 .s-pk { display: flex; align-items: center; gap: 8px; width: calc(100% + 24px); margin: -12px -12px 0; min-height: 42px; padding: 4px 12px; text-align: left; border-bottom: 1px solid var(--line); border-radius: 11px 11px 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); }
 .s-pk .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 650; } .s-pk .nm > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-pk .i { flex: none; width: 17px; height: 17px; vertical-align: 0; color: var(--accent); } .s-pk .i.st, .s-pl .i.st { width: 14px; height: 14px; color: #E0A100; fill: currentColor; }
 .s-pk .ch { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--accent); } .s-pk .ch .i { width: 15px; height: 15px; transition: transform .15s; } .s-pk[aria-expanded] .ch .i { transform: rotate(90deg); } .s-pk[aria-expanded="true"] .ch .i { transform: rotate(-90deg); }
@@ -1228,7 +1230,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 
   function go(view, conid, push) {
     tripAutosave(view);
-    state.from = state.view; state.spick = false;
+    state.from = state.view; state.spick = false; if (view === "s-gest") { state.scid = state.sday = null; state.sopen = {}; }   // si riparte dal conto predefinito
     state.view = view; state.conid = conid || null;
     state.tab = tabOf(view);
     if (push !== false) history.pushState({ view: view, conid: state.conid, from: state.from, tab: state.tab }, "");
@@ -1307,7 +1309,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!inTg || !tg.BackButton) return;
     try { if (show) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
-  var DETAIL = { settings: "hub", asset: "portfolio", "p-ord": "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi", "s-conto": "spese", "s-edit": "spese", "s-cedit": "spese", "s-kedit": "spese" };   // viste di dettaglio: Indietro torna alla lista
+  var DETAIL = { settings: "hub", asset: "portfolio", "p-ord": "portfolio", "c-com": "condominio", "k-asset": "crypto", "l-country": "luoghi", "l-place": "luoghi", "l-edit": "luoghi", "l-trip": "luoghi", "l-troute": "luoghi", "s-new": "spese", "s-conto": "spese", "s-edit": "spese", "s-cedit": "spese", "s-kedit": "spese" };   // viste di dettaglio: Indietro torna alla lista
   if (inTg && tg.BackButton) { try { tg.BackButton.onClick(function () { if (WK) { wkBack(); return; } if (FV || PIN || PLAN || FIND) { history.back(); return; } leave(function () { if (DETAIL[state.view]) history.back(); else go("hub"); }); }); } catch (e) {} }
 
   function rerender() { if (D) { var ci = 0; Object.keys(catColor).forEach(function (n) { if (!(D.categories[n] || {}).color) catColor[n] = n === "Da assegnare" ? tok("--c8") : tok(COLORS[ci++ % COLORS.length]); }); render(); } }
@@ -1423,7 +1425,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     "l-home": function () { return lHome(); }, "l-next": function () { return lNext(); }, "l-list": function () { return lList(); }, "l-add": function () { return lForm(null); },
     "l-country": function () { return lCountry(state.conid); }, "l-place": function () { return lPlace(state.conid); }, "l-trip": function () { return lTrip(state.conid); },
     "l-troute": function () { return lTripRoute(state.conid); }, "l-edit": function () { return lForm(state.conid); },
-    "s-home": function () { return sHome(); }, "s-cats": function () { return sCatList(); }, "s-new": function () { return sMovForm(null); }, "s-conto": function () { return sConto(state.conid); },
+    "s-gest": function () { return sGest(); }, "s-home": function () { return sHome(); }, "s-cats": function () { return sCatList(); }, "s-new": function () { return sMovForm(null); }, "s-conto": function () { return sConto(state.conid); },
     "s-edit": function () { return sMovForm(state.conid); }, "s-cedit": function () { return sAccForm(state.conid); }, "s-kedit": function () { return sCatForm(state.conid); }
   };
   // ogni servizio ha il suo orario di aggiornamento (meta.updated e' l'ultimo scritto, di qualunque servizio)
@@ -1497,8 +1499,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
           (s.pnl_pct != null ? '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + amt(smoney(s.pnl)) + " (" + pct(s.pnl_pct) + ")</div>" : "") +
           '<div class="sub">Kraken · ' + s.positions.length + (s.positions.length === 1 ? " crypto" : " crypto") + "</div>";
       } },
-    { id: "spese", name: "Spese", view: "s-new",
-      tabs: [["s-new", "Aggiungi", "plus"], ["s-home", "Conti", "wallet"], ["s-cats", "Categorie", "tag"]],
+    { id: "spese", name: "Spese", view: "s-gest",
+      tabs: [["s-gest", "Gestione", "list"], ["s-home", "Conti", "wallet"], ["s-cats", "Categorie", "tag"]],
       sub: function () { return ""; },
       foot: function () { return ""; },
       tile: function () {
@@ -4983,16 +4985,31 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return '<div class="s-g' + (open ? " open" : "") + '" style="--k:' + col + '"><button type="button" class="s-gh" data-sgroup="' + esc(id) + '" aria-expanded="' + open + '">' + sIcon(c.ic, col, !inn) + '<span class="t">' + esc(c.nome) + '</span><span class="q num" aria-label="' + ms.length + (ms.length === 1 ? " voce" : " voci") + '">' + ms.length + '</span><span class="p num">' + (inn ? "" : (pc || "&lt;1") + "%") + '</span><b class="num ' + (inn ? "up" : "") + '">' + (inn ? "+" : "\u2212") + eur(tot) + '</b><span class="l-chev">' + ico("chev") + "</span></button>" +
       (open ? '<div class="s-ml">' + ms.map(sRowM).join("") + "</div>" : "") + "</div>";
   }
+  // movimenti del conto nel periodo scelto: la stessa lista nella pagina del conto e in Gestione
+  function sList(id) {
+    var p = sPer(), ms = sMov(id).filter(sIn(p)), inn = ms.filter(function (m) { return m.t === "in"; }), out = ms.filter(function (m) { return m.t !== "in"; }), ti = sSum(ms, "in"), to = sSum(ms, "out"), by = {};
+    out.forEach(function (m) { var k = S.cat[m.k] ? m.k : "-"; (by[k] = by[k] || []).push(m); });
+    return { ti: ti, to: to, h: sPerBar(p) + (ms.length ? '<div class="card s-gs">' + (inn.length ? sGroup("+", { nome: "Entrate", ic: "inbox" }, inn, ti, 0) : "") +
+      Object.keys(by).map(function (k) { return { k: k, t: sSum(by[k], "out") }; }).sort(function (a, b) { return b.t - a.t; }).map(function (x) { return sGroup(x.k, S.cat[x.k] || SNOCAT, by[x.k], x.t, to); }).join("") + "</div>"
+      : '<div class="msg">Nessun movimento' + (p.k === "t" ? "" : " in questo periodo") + ".</div>") };
+  }
   function sConto(id) {
     var st = sState(); if (st) return st;
     if (!S.conti[id]) return backBtn() + '<div class="msg">Questo conto non c\u2019\u00e8 pi\u00f9.</div>';
-    var p = sPer(), ms = sMov(id).filter(sIn(p)), inn = ms.filter(function (m) { return m.t === "in"; }), out = ms.filter(function (m) { return m.t !== "in"; }), ti = sSum(ms, "in"), to = sSum(ms, "out"), by = {};
-    out.forEach(function (m) { var k = S.cat[m.k] ? m.k : "-"; (by[k] = by[k] || []).push(m); });
-    return backBtn() + sBar(id, ti, to) + sRO() +
-      (S.conti[id].arch ? '<div class="card s-arn">' + ico("archive") + '<span>Conto archiviato</span><button type="button" class="l-btn ghost" data-sunarch>' + ico("repeat") + "Ripristina</button></div>" : "") + sPerBar(p) +
-      (ms.length ? '<div class="card s-gs">' + (inn.length ? sGroup("+", { nome: "Entrate", ic: "inbox" }, inn, ti, 0) : "") +
-        Object.keys(by).map(function (k) { return { k: k, t: sSum(by[k], "out") }; }).sort(function (a, b) { return b.t - a.t; }).map(function (x) { return sGroup(x.k, S.cat[x.k] || SNOCAT, by[x.k], x.t, to); }).join("") + "</div>"
-        : '<div class="msg">Nessun movimento' + (p.k === "t" ? "" : " in questo periodo") + ".</div>");
+    var l = sList(id);
+    return backBtn() + sBar(id, l.ti, l.to) + sRO() +
+      (S.conti[id].arch ? '<div class="card s-arn">' + ico("archive") + '<span>Conto archiviato</span><button type="button" class="l-btn ghost" data-sunarch>' + ico("repeat") + "Ripristina</button></div>" : "") + l.h;
+  }
+  // Gestione (27/12/2026): il conto in testa, che si tocca per cambiarlo, Spesa ed Entrata per aggiungere una voce, sotto i movimenti
+  function sCur() { var c = S.conti[state.scid], l = opt("conto"); return c && !c.arch ? state.scid : sPref() || (S.conti[l] && !S.conti[l].arch ? l : (sAct()[0] || {}).id); }
+  function sGest() {
+    var st = sState(); if (st) return st;
+    var cs = sAct(), id = sCur(); if (!cs.length) return sHome();
+    var l = sList(id), n = cs.length, open = n > 2 && state.spick, tg = n > 1 ? "button" : "div",
+      io = '<span class="s-io"><i>Entrate</i><b class="num up">' + eur(l.ti) + '</b></span><span class="s-io"><i>Uscite</i><b class="num down">' + eur(l.to) + "</b></span>";
+    return "<" + tg + ' class="s-bar s-gb' + (n > 1 ? "" : " one") + '"' + (n > 1 ? ' type="button" data-spk' + (n > 2 ? ' aria-expanded="' + !!open + '"' : "") + ' title="Cambia conto"' : "") + '><span class="nm">' + ico("wallet") + "<span>" + esc(S.conti[id].nome) + "</span></span>" + io + (n > 1 ? '<span class="ch">' + ico(n > 2 ? "chev" : "repeat") + "</span>" : "") + "</" + tg + ">" +
+      (open ? '<div class="card s-gl">' + sPickList(cs, id) + "</div>" : "") + sRO() +
+      '<div class="l-seg l-seg2 s-add">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-snew="' + x[0] + '" class="' + x[3] + '" aria-label="Aggiungi ' + (x[0] === "in" ? "un\u2019entrata" : "una spesa") + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" + l.h;
   }
 
   // ---- movimento
@@ -5001,12 +5018,13 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return m ? { id: id, c: m.c, t: m.t, k: m.k || "", a: sPlain(m.a), d: m.d, n: m.n || "", err: "" }
       : Object.assign({ id: null, nid: rid(), c: sPref() || (S.conti[last] && !S.conti[last].arch ? last : (cs[0] || {}).id), t: "out", k: "", a: "", d: sIso(new Date()), n: "", err: "" }, pre || {});
   }
+  function sPickList(cs, cid) { return '<div class="s-pl" role="group" aria-label="Scegli il conto">' + cs.map(function (c) { return '<button type="button" data-sfc="' + esc(c.id) + '" aria-pressed="' + (c.id === cid) + '"><span>' + esc(c.nome) + "</span>" + (c.id === sPref() ? ico("star", "st") : "") + (c.id === cid ? ico("check", "ok") : "") + "</button>"; }).join("") + "</div>"; }
   // conto in testa al modulo: con due conti un tocco passa all'altro, con tre o piu' apre l'elenco
   function sPick(cs, cid) {
     var n = cs.length, open = n > 2 && state.spick, nm = '<span class="nm">' + ico("wallet") + "<span>" + esc(S.conti[cid].nome) + "</span>" + (cid === sPref() ? ico("star", "st") : "") + "</span>";
     if (n < 2) return '<div class="s-pk">' + nm + "</div>";
     return '<button type="button" class="s-pk" data-spk' + (n > 2 ? ' aria-expanded="' + !!open + '"' : "") + ' aria-label="Conto ' + esc(S.conti[cid].nome) + ': tocca per cambiarlo">' + nm + '<span class="ch">Cambia' + ico(n > 2 ? "chev" : "repeat") + "</span></button>" +
-      (open ? '<div class="s-pl" role="group" aria-label="Scegli il conto">' + cs.map(function (c) { return '<button type="button" data-sfc="' + esc(c.id) + '" aria-pressed="' + (c.id === cid) + '"><span>' + esc(c.nome) + "</span>" + (c.id === sPref() ? ico("star", "st") : "") + (c.id === cid ? ico("check", "ok") : "") + "</button>"; }).join("") + "</div>" : "");
+      (open ? sPickList(cs, cid) : "");
   }
   // categorie del conto: tutte, tranne quelle tolte nelle sue impostazioni (conto.no); una categoria nuova vale subito per tutti
   function sAllow(cid, k) { var c = S.conti[cid]; return !(c && c.no && c.no.indexOf(k) >= 0); }
@@ -5019,7 +5037,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!SF || SF.id !== (id || null)) SF = sNewMov(id);
     if (!cs.some(function (c) { return c.id === SF.c; })) SF.c = sPref() || cs[0].id;
     var f = SF, dis = SBUSY ? " disabled" : "", ek = id && S.mov[id].k;   // la categoria che la voce ha gia' resta tra le scelte
-    return (id ? backBtn() : "") + sRO() + '<div class="card meet l-form s-form">' + sPick(cs, f.c) +
+    return backBtn() + sRO() + '<div class="card meet l-form s-form">' + sPick(cs, f.c) +
       '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" +
       '<div><label for="sf-a">Importo</label><span class="op-i s-amt"><input class="l-in big num" id="sf-a" data-sf="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
       '<div><label for="sf-n">Descrizione (facoltativa)</label><input class="l-in" id="sf-n" data-sf="n" maxlength="120" autocomplete="off" placeholder="' + (f.t === "in" ? "Es. Stipendio" : "Es. Supermercato") + '" value="' + esc(f.n) + '"></div>' +
@@ -5045,8 +5063,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       sBack(f.c);
     });
   }
-  function sOpen(id) { var fr = state.from === "hub" ? "hub" : "s-home"; history.replaceState({ view: "s-conto", conid: id, from: fr, tab: "s-home" }, ""); state.view = "s-conto"; state.conid = id; state.from = fr; state.tab = "s-home"; render(); window.scrollTo(0, 0); }   // il modulo appena salvato non resta tra le pagine indietro
-  function sBack(id) { if (state.from === "s-conto") history.back(); else sOpen(id); }
+  // dopo il salvataggio si torna alla lista da cui si era partiti; dal menu dell'Hub si va in Gestione. Il modulo non resta tra le pagine indietro
+  function sBack(id) {
+    state.scid = id; if (S.conti[id] && S.conti[id].arch) state.scid = null;
+    if (state.from === "s-conto" || state.from === "s-gest") { history.back(); return; }
+    history.replaceState({ view: "s-gest", conid: null, from: "hub", tab: "s-gest" }, ""); state.view = state.tab = "s-gest"; state.conid = null; state.from = "hub"; render(); window.scrollTo(0, 0);
+  }
   async function sMovDel() {
     var id = SF.id, m = S.mov[id]; if (!m || SBUSY) return;
     if (!await lConfirm({ title: m.t === "in" ? "Eliminare l\u2019entrata?" : "Eliminare la spesa?", sub: eur(m.a) + " \u00b7 " + dmy(m.d) + (m.n ? " \u00b7 " + m.n : ""), ok: "Elimina" })) return;
@@ -5078,7 +5100,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (v == null) return sErr(f, "Il saldo iniziale non \u00e8 un importo valido.", "sc-s");
     if (f.no.length && f.no.length >= sCats().length) return sErr(f, "Lascia almeno una categoria.");
     f.err = ""; var now = new Date().toISOString();
-    sDo(function (cur) { cur.conti[id] = { nome: nome, s: v, creato: (cur.conti[id] || {}).creato || now }; if (f.arch) cur.conti[id].arch = 1; if (f.no.length) cur.conti[id].no = f.no; if (f.pref) cur.pref = id; else if (cur.pref === id) delete cur.pref; }, f.id ? "Conto aggiornato" : "Conto creato", function () { SC = null; if (f.id) history.back(); else { opt("conto", id); sOpen(id); } });
+    sDo(function (cur) { cur.conti[id] = { nome: nome, s: v, creato: (cur.conti[id] || {}).creato || now }; if (f.arch) cur.conti[id].arch = 1; if (f.no.length) cur.conti[id].no = f.no; if (f.pref) cur.pref = id; else if (cur.pref === id) delete cur.pref; }, f.id ? "Conto aggiornato" : "Conto creato", function () { SC = null; if (f.id) history.back(); else { opt("conto", id); history.back(); } });
   }
   async function sAccDel() {
     var id = SC.id, c = S.conti[id], n = sMov(id).length; if (!c || SBUSY) return;
@@ -5142,7 +5164,16 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if ((x = at("data-skedit"))) { SK = null; go("s-kedit", x.getAttribute("data-skedit") || null); return; }
     if (at("data-sunarch")) { sUnarch(state.conid); return; }
     if ((x = at("data-spref"))) { var pi = x.getAttribute("data-spref"); if (S.pref !== pi) sDo(function (cur) { if (cur.conti[pi]) cur.pref = pi; }, S.conti[pi].nome + " \u00e8 il conto predefinito", render); return; }
-    if ((x = at("data-sfc"))) { SF.c = x.getAttribute("data-sfc"); sKeep(); state.spick = false; render(); sPkFocus(); return; }
+    if ((x = at("data-sfc"))) { if (state.view === "s-gest") state.scid = x.getAttribute("data-sfc"); else { SF.c = x.getAttribute("data-sfc"); sKeep(); } state.spick = false; render(); sPkFocus(); return; }
+    if ((x = at("data-snew"))) {   // una voce lasciata a meta' si ritrova
+      if (!SF || SF.id || (!SF.a && !SF.n)) SF = sNewMov(null);
+      SF.t = x.getAttribute("data-snew"); SF.c = sCur(); SF.err = ""; sKeep(); state.sfoc = true; go("s-new"); sFocus(); return;
+    }
+    if (at("data-spk") && state.view === "s-gest") {
+      var og = sAct().filter(function (c) { return c.id !== sCur(); });
+      if (og.length === 1) state.scid = og[0].id; else state.spick = !state.spick;
+      render(); sPkFocus(); return;
+    }
     if (at("data-spk")) {
       var ec = SF.id && S.mov[SF.id] && S.mov[SF.id].c, ot = sConti().filter(function (c) { return (!c.arch || c.id === ec) && c.id !== SF.c; });
       if (ot.length === 1) { SF.c = ot[0].id; sKeep(); } else state.spick = !state.spick;
