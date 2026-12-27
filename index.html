@@ -45,7 +45,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
 body { font-family: var(--font-ui); font-size: 15px; line-height: 1.4; -webkit-text-size-adjust: 100%;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-top: calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  padding-top: calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--ctop));
   padding-bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px)); }
 .app { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; min-width: 0; }
@@ -642,7 +642,8 @@ img.l-broken { opacity: .35; }
 :root { --in-h: 36px; --in-f: 14px; --in-hb: 44px; --in-fb: 20px; }
 .l-in { width: 100%; height: var(--in-h); font: inherit; font-size: var(--in-f); line-height: 1.4; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
 .l-in.big { height: var(--in-hb); font-size: var(--in-fb); font-weight: 600; } .l-in::placeholder { color: var(--muted); opacity: .75; }
-input[type="date"].l-in { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; } input[type="date"].l-in::-webkit-date-and-time-value { text-align: left; }
+input[type="date"].l-in { -webkit-appearance: none; appearance: none; display: flex; align-items: center; min-width: 0; padding-right: 36px; text-align: left; } input[type="date"].l-in::-webkit-date-and-time-value { margin: 0; text-align: left; line-height: calc(var(--in-h) - 2px); }   /* flex: su iPhone, come blocco, la data resta in alto */
+.l-dt { position: relative; display: block; } .l-dt > .i { position: absolute; right: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--muted); pointer-events: none; } .l-dt .l-in::-webkit-calendar-picker-indicator { position: absolute; right: 0; top: 0; width: 38px; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
 .l-in:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 textarea.l-in { height: auto; padding: 7px 10px; resize: vertical; min-height: 62px; }
 .l-inrow .l-btn, .l-home .l-btn, .op-r .l-btn { min-height: var(--in-h); height: var(--in-h); padding-top: 0; padding-bottom: 0; font-size: 13px; }
@@ -724,7 +725,9 @@ textarea.l-in { height: auto; padding: 7px 10px; resize: vertical; min-height: 6
 /* ---------------------------------------------------------------- menu di sezione (22/12/2026)
    Una barra sola, come i riquadri della pagina, sempre fissata in alto (a schermo intero sotto la barra di Telegram:
    ::before copre lo spazio sopra, ma solo a titolo scorso via: prima coprirebbe la riga con Hub; ::after e' il fondo della barra). Voce attiva: fondo pieno, icona azzurra, nome in grassetto. */
-nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+/* spazio dei pulsanti di Telegram a schermo intero; a volte su iPhone Telegram non lo comunica (27/12/2026): allora vale la misura solita */
+:root { --ctop: var(--tg-content-safe-area-inset-top, 0px); } :root.tg-gap { --ctop: 46px; }
+nav.tabs { --navtop: calc(var(--tg-safe-area-inset-top, 0px) + var(--ctop));
   position: sticky; top: var(--navtop); z-index: 15; display: flex; gap: 2px; padding: 6px 3px; margin: -4px 0; background: var(--bg); }
 nav.tabs.stuck::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: calc(100% - 2px); height: calc(var(--navtop) + 3px); background: var(--bg); pointer-events: none; }
 nav.tabs::after { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); pointer-events: none; }
@@ -799,7 +802,7 @@ span.chip { border-color: transparent; background: none; padding-left: 0; paddin
 /* ---- voci di Wikipedia lette dentro l'app (23/12/2026) ---- */
 .wk { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; background: var(--bg); opacity: 0; transform: translateY(14px); transition: opacity .16s, transform .16s; } .wk.in { opacity: 1; transform: none; }
 .wk-h { flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); background: var(--surface);
-  padding: calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+  padding: calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--ctop)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
 .wk-h .t { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .wk-h .l-ib { height: 38px; }
 .wk-b { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; }
 .wk-c { max-width: 720px; margin: 0 auto; padding: 12px 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px)); font-size: 15.5px; line-height: 1.58; overflow-wrap: anywhere; }
@@ -819,7 +822,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .lf-x { display: flex; gap: 6px; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .lf-x .i { flex: none; width: 14px; height: 14px; margin-top: 1.5px; } .lf-x .k-see { color: var(--see, #A78BFA); } .lf-x > span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .lf-e { padding: 26px 20px; text-align: center; font-size: 14px; color: var(--muted); } .lf-e b { display: block; margin-bottom: 4px; color: var(--fg); overflow-wrap: anywhere; } .lf-e .l-btn { margin-top: 14px; }
 /* Wikipedia in una finestra dal basso come quella dei parcheggi, alta quasi tutto lo schermo; il piano (.pl) resta a schermo intero */
-.l-sheet.wks { top: calc(34px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); max-width: 780px; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.l-sheet.wks { top: calc(34px + var(--tg-safe-area-inset-top, 0px) + var(--ctop)); max-width: 780px; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .wks .wk-h { padding: 9px 12px; }
 /* scheda rapida di un campeggio o parcheggio trovato: dove si trova, foto, servizi (23/12/2026) */
 @media (max-width: 350px) { .l-camp .l-camp-a { gap: 5px; } .l-camp .l-camp-a .btn { padding: 3px 7px; } }   /* sugli schermi stretti i pulsanti stanno su una riga */
@@ -836,7 +839,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .fv-t { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; } .fv-t::-webkit-scrollbar { display: none; } .fv.zoom .fv-t { overflow: hidden; touch-action: none; }
 .fv-s { flex: none; width: 100%; height: 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; } .fv-s img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; -webkit-touch-callout: none; }
 .fv-h, .fv-f { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 12px; pointer-events: none; transition: opacity .15s; } .fv.zoom .fv-f { opacity: 0; visibility: hidden; } .fv-h > *, .fv-f a { pointer-events: auto; }
-.fv-h { top: 0; justify-content: space-between; padding: calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + env(safe-area-inset-top, 0px)) 14px 10px; }
+.fv-h { top: 0; justify-content: space-between; padding: calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--ctop) + env(safe-area-inset-top, 0px)) 14px 10px; }
 .fv-n { font-size: 13px; font-weight: 600; background: rgba(20,24,30,.72); border-radius: 999px; padding: 4px 11px; } .fv-b { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(32,38,46,.8); color: #fff; display: grid; place-items: center; cursor: pointer; } .fv-b .i { width: 22px; height: 22px; } .fv-b:focus-visible, .fv-f a:focus-visible { outline: 2px solid #5ea8f2; outline-offset: 2px; }
 .fv-f { bottom: 0; align-items: flex-end; padding: 36px 14px calc(14px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0,0,0,.8)); } .fv-c { flex: 1; min-width: 0; } .fv-c div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fv-c .t { font-size: 14px; font-weight: 600; } .fv-c .m { font-size: 12px; color: #b9c3cd; white-space: normal; overflow-wrap: anywhere; }
 .fv-f a[hidden] { display: none; } .fv-f a:not([hidden]) { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; font-size: 12.5px; color: #cfe4fb; text-decoration: none; } .fv-f a .i { width: 13px; height: 13px; }
@@ -1409,8 +1412,10 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var t = $("tabs"), on = !t.hidden && document.querySelector("header").getBoundingClientRect().bottom <= (parseFloat(getComputedStyle(t).top) || 0) + 4;
     if (t.classList.contains("stuck") !== on) { t.classList.toggle("stuck", on); fitHead(); }
   }
+  function topGap() { document.documentElement.classList.toggle("tg-gap", !!(MOBILE_TG && tg.isFullscreen && !(tg.contentSafeAreaInset || {}).top)); stick(); }
+  topGap();
   window.addEventListener("scroll", stick, { passive: true });
-  if (inTg && tg.onEvent) ["safeAreaChanged", "contentSafeAreaChanged"].forEach(function (n) { try { tg.onEvent(n, stick); } catch (e) {} });   // a schermo intero i margini arrivano dopo
+  if (inTg && tg.onEvent) ["safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"].forEach(function (n) { try { tg.onEvent(n, topGap); } catch (e) {} });   // a schermo intero i margini arrivano dopo
   // titolo e schede sempre interi su una riga: si riduce il carattere quanto basta (mai a capo, mai tagliati)
   function cut(el) { return el && el.offsetParent && el.scrollWidth > el.clientWidth; }
   function fitHead() {
@@ -5167,7 +5172,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       '<div><label for="sf-n">Descrizione (facoltativa)</label><input class="l-in" id="sf-n" data-sf="n" maxlength="120" autocomplete="off" placeholder="' + (f.t === "in" ? "Es. Stipendio" : "Es. Supermercato") + '" value="' + esc(f.n) + '"></div>' +
       (f.t === "out" ? '<div><label id="sf-kl">Categoria</label><div class="s-cats" role="group" aria-labelledby="sf-kl">' + sCatsRec().filter(function (c) { return sAllow(f.c, c.id) || (ek === c.id && f.c === ec); }).map(function (c) { return sTile(c, "data-sfk", f.k === c.id); }).join("") +
         "</div></div>" : "") +
-      '<div><label for="sf-d">Data' + (id && sPers(S.mov[id]) ? '<span class="s-by">inserita da <b>' + esc(sPers(S.mov[id])) + "</b></span>" : "") + "</label>" + '<input class="l-in" id="sf-d" data-sf="d" type="date" value="' + esc(f.d) + '"></div>' +
+      '<div><label for="sf-d">Data' + (id && sPers(S.mov[id]) ? '<span class="s-by">inserita da <b>' + esc(sPers(S.mov[id])) + "</b></span>" : "") + "</label>" + '<span class="l-dt"><input class="l-in" id="sf-d" data-sf="d" type="date" value="' + esc(f.d) + '">' + ico("calendar") + "</span></div>" +
       (f.err ? '<div class="msg err" role="alert">' + esc(f.err) + "</div>" : "") +
       '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-sfdel title="Elimina" aria-label="Elimina il movimento"' + dis + ">" + ico("trash") + "</button>" : "") +
       '<button type="button" class="l-btn" data-sfsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : f.t === "in" ? "Salva l\u2019entrata" : "Salva la spesa") + "</button></div></div>";
