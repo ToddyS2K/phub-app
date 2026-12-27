@@ -961,7 +961,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
 .s-bar .s-io { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; } .s-io i { font-style: normal; font-size: 11px; color: var(--muted); } .s-bar .s-io b { font-size: 14.5px; font-weight: 600; } .s-bar .s-io + .s-io { padding-left: 10px; border-left: 1px solid var(--line); }
 .s-tio { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--muted); } .s-tio b { font-weight: 600; }
 .s-gs { padding: 0; overflow: hidden; } .s-g + .s-g { border-top: 1px solid var(--line); } .s-gh { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 9px 4px 10px; text-align: left; }
-.s-gh .cic { width: 28px; height: 28px; border-radius: 8px; } .s-gh .cic .i { width: 16px; height: 16px; } .s-gh .t { min-width: 0; font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cic.ct { color: #1D1D22; background: var(--k); } .s-c .b { min-width: 0; } .s-c .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .sub { font-size: 12.5px; line-height: 1.3; }
+.s-gh .cic { width: 34px; height: 34px; border-radius: 9px; } .s-gh .cic .i { width: 21px; height: 21px; } .s-gh .t { min-width: 0; font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cic.ct { color: #1D1D22; background: var(--k); } .s-c .b { min-width: 0; } .s-c .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .sub { font-size: 12.5px; line-height: 1.3; }
 .s-gh .q { flex: none; min-width: 19px; padding: 0 5px; border-radius: 9px; background: var(--track); color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 18px; text-align: center; } .s-gh .p { margin-left: auto; font-size: 12.5px; color: var(--muted); } .s-gh > b { min-width: 86px; text-align: right; font-size: 14.5px; font-weight: 600; white-space: nowrap; } .s-gh .l-chev .i { display: block; width: 15px; height: 15px; transition: transform .15s; } .s-g.open .s-gh .l-chev .i { transform: rotate(90deg); }
 .s-g.open .s-gh { background: color-mix(in srgb, var(--k) 14%, transparent); } .s-ml { padding: 2px 0; background: var(--bg); box-shadow: inset 3px 0 0 var(--k); }
 .s-m { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 32px 3px 14px; text-align: left; font-size: 13.5px; line-height: 1.25; } .s-m + .s-m { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--line) 60%, transparent); }
@@ -5001,7 +5001,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       (ar.length ? '<button type="button" class="s-arh" data-sarch aria-expanded="' + !!state.sarch + '">' + ico("archive") + "<span>Archiviati</span><b>" + ar.length + '</b><span class="l-chev">' + ico("chev") + "</span></button>" + (state.sarch ? ar.map(row).join("") : "") : "") + "</div>";
   }
   // periodo mostrato: mese, anno o tutto; il saldo in alto resta sempre quello complessivo
-  function sPer() { var now = sIso(new Date()); return { k: state.sper || "m", d: state.sday || now.slice(0, 7), now: now.slice(0, 7) }; }
+  /* la pagina di un conto parte da Tutto, Gestione dal mese: ognuna ricorda il suo filtro */ function sPer() { var now = sIso(new Date()); return { k: state.view === "s-conto" ? state.sperc || "t" : state.sper || "m", d: state.sday || now.slice(0, 7), now: now.slice(0, 7) }; }
   function sIn(p) { return function (m) { return p.k === "t" || (p.k === "a" ? m.d.slice(0, 4) === p.d.slice(0, 4) : m.d.slice(0, 7) === p.d); }; }
   function sPerBar(p) {
     var last = p.k === "a" ? p.d.slice(0, 4) >= p.now.slice(0, 4) : p.d >= p.now, lab = p.k === "a" ? p.d.slice(0, 4) : MONTHS[+p.d.slice(5, 7) - 1] + " " + p.d.slice(0, 4);
@@ -5194,7 +5194,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var x;
     if (at("data-sretry")) { SERR = ""; render(); loadSpese(); return; }
     if (SBUSY) return;
-    if ((x = at("data-sconto"))) { state.sopen = {}; state.sday = null; go("s-conto", x.getAttribute("data-sconto")); return; }
+    if ((x = at("data-sconto"))) { state.sopen = {}; state.sday = state.sperc = null; go("s-conto", x.getAttribute("data-sconto")); return; }
     if ((x = at("data-scedit"))) { SC = null; go("s-cedit", x.getAttribute("data-scedit") || null); return; }
     if ((x = at("data-skedit"))) { SK = null; go("s-kedit", x.getAttribute("data-skedit") || null); return; }
     if (at("data-sunarch")) { sUnarch(state.conid); return; }
@@ -5223,7 +5223,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if ((x = at("data-sct"))) { var ck = x.getAttribute("data-sct"); SC[ck] = !SC[ck]; if (SC[ck]) SC[ck === "pref" ? "arch" : "pref"] = false; render(); var cb = document.querySelector('[data-sct="' + ck + '"]'); if (cb) cb.focus({ preventScroll: true }); return; }   // un conto archiviato non puo' essere il predefinito
     if ((x = at("data-smov"))) { SF = null; go("s-edit", x.getAttribute("data-smov")); return; }
     if ((x = at("data-sgroup"))) { var g = x.getAttribute("data-sgroup"), o = Object.assign({}, state.sopen); o[g] = !o[g]; state.sopen = o; render(); [].forEach.call(document.querySelectorAll("[data-sgroup]"), function (b) { if (b.getAttribute("data-sgroup") === g) b.focus({ preventScroll: true }); }); return; }
-    if ((x = at("data-sper"))) { state.sper = x.getAttribute("data-sper"); render(); return; }
+    if ((x = at("data-sper"))) { state[state.view === "s-conto" ? "sperc" : "sper"] = x.getAttribute("data-sper"); render(); return; }
     if ((x = at("data-sstep"))) { var p = sPer(), n = +x.getAttribute("data-sstep"), dt = new Date(+p.d.slice(0, 4) + (p.k === "a" ? n : 0), +p.d.slice(5, 7) - 1 + (p.k === "a" ? 0 : n), 1); state.sday = sIso(dt).slice(0, 7); render(); return; }
     if ((x = at("data-sft"))) { SF.t = x.getAttribute("data-sft"); SF.err = ""; render(); return; }
     if ((x = at("data-sfk"))) { SF.k = x.getAttribute("data-sfk"); SF.err = ""; render(); return; }
