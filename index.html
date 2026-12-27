@@ -927,6 +927,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .s-bar .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; } .s-bar .nm > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-bar .nm .i { width: 18px; height: 18px; flex: none; vertical-align: 0; color: var(--accent); }
 .s-bar b { font-size: 21px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .s-bar .l-ib { height: 36px; min-height: 36px; width: 36px; }
 .s-acc > b { font-size: 16px; font-weight: 600; white-space: nowrap; } .s-acc { grid-template-columns: 34px minmax(0, 1fr) auto auto; min-height: 54px; } .s-acc .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-acc .sub { font-size: 12.5px; }
+.s-acc .l-staric { width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; } .s-acc.arch .t, .s-acc.arch > b { color: var(--muted); }
+.s-arh { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 600; } .s-arh > .i { width: 17px; height: 17px; vertical-align: 0; } .s-arh b { font-weight: 600; } .s-arh .l-chev { margin-left: auto; } .s-arh .l-chev .i { transition: transform .15s; } .s-arh[aria-expanded="true"] .l-chev .i { transform: rotate(90deg); }
+.s-arn { display: flex; align-items: center; gap: 9px; padding: 6px 6px 6px 12px; color: var(--muted); } .s-arn > span { flex: 1; } .s-arn > .i { width: 18px; height: 18px; }
+@media (max-width: 440px) { #sub { display: none; } }   /* quattro pulsanti nell'Hub: il titolo resta intero */
+@media (max-width: 350px) { .hright { gap: 4px; } .hright .chip.icon { padding-left: 7px; padding-right: 7px; } }
 .s-new { align-self: flex-start; }
 .s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .s-two .l-btn { min-height: 44px; } .l-btn.s-out { background: var(--down); } .l-btn.s-inn { background: var(--up); }
 :root[data-theme="dark"] .l-btn.s-out { background: #C2434F; } :root[data-theme="dark"] .l-btn.s-inn { background: #23855C; }
@@ -961,7 +966,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 <div class="app">
   <header>
     <div class="hleft"><button type="button" class="back crumb" id="crumb" hidden>Tutti i servizi</button><h1 id="title">Personal HUB</h1></div>
-    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="find" title="Cerca nei luoghi" aria-label="Cerca nei luoghi" hidden></button><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="gear" title="Impostazioni" aria-label="Impostazioni" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
+    <span class="hright"><span class="sub" id="sub"></span><button type="button" class="chip icon" id="find" title="Cerca nei luoghi" aria-label="Cerca nei luoghi" hidden></button><button type="button" class="chip icon" id="addsp" title="Nuova spesa" aria-label="Nuova spesa" hidden></button><button type="button" class="chip icon" id="eye" hidden></button><button type="button" class="chip icon" id="gear" title="Impostazioni" aria-label="Impostazioni" hidden></button><button type="button" class="chip icon" id="fs" hidden></button></span>
   </header>
   <div class="msg" id="msg" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Sezioni" hidden>
@@ -1198,6 +1203,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (e.target.closest("[data-svhome]")) { var sv = serviceOf(state.view), first = sv && sv.tabs[0][0]; if (first && state.view !== first) leave(function () { go(first); }); else window.scrollTo(0, 0); }
   });
   $("gear").addEventListener("click", function () { go("settings"); });
+  $("addsp").addEventListener("click", function () { SF = null; state.sfoc = true; go("s-new"); sFocus(); });   // spesa al volo sul conto predefinito (27/12/2026)
   $("eye").addEventListener("click", function () { SHOW_AMT = !SHOW_AMT; render(); });
 
   function go(view, conid, push) {
@@ -1206,9 +1212,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     state.view = view; state.conid = conid || null;
     state.tab = tabOf(view);
     if (push !== false) history.pushState({ view: view, conid: state.conid, from: state.from, tab: state.tab }, "");
+    state.sauto = view === "s-home" && !/^s-c(onto|edit)$/.test(state.from);   // dal conto si torna all'elenco, da altrove si apre il predefinito
     render();
     window.scrollTo(0, 0);
     viewFocus();
+    sAuto();
   }
   // voce del menu da evidenziare: la scheda stessa oppure, nei dettagli, quella da cui si e' arrivati (22/12/2026)
   function tabOf(v) {
@@ -1254,7 +1262,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (s.wiki && D) { wkShow(s.wiki); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     else if (WK) { wkClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }   // sotto c'e' ancora la stessa schermata
     tripAutosave(s.view);
-    state.view = s.view; state.conid = s.conid || null; state.from = s.from || null; state.tab = s.tab || null; state.tab = tabOf(s.view);
+    state.view = s.view; state.conid = s.conid || null; state.from = s.from || null; state.tab = s.tab || null; state.tab = tabOf(s.view); state.sauto = false;
     if (D) { render(); viewFocus(); }
   });
   $("tabs").addEventListener("click", function (e) {
@@ -1337,7 +1345,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
     $("foot").hidden = hub || !sv.foot() || v === "home" || v === "k-home";   // nelle due Sintesi la data sta in alto, accanto al totale (22/12/2026)
        // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
-    $("eye").hidden = $("gear").hidden = !hub; if (hub && !$("gear").firstChild) $("gear").innerHTML = ico("gear");
+    $("addsp").hidden = $("eye").hidden = $("gear").hidden = !hub; if (hub && !$("addsp").firstChild) $("addsp").innerHTML = ico("addsp"); if (hub && !$("gear").firstChild) $("gear").innerHTML = ico("gear");
     $("find").hidden = !(sv && sv.id === "luoghi" && L && v !== "l-edit" && v !== "l-add"); if (!$("find").hidden && !$("find").firstChild) $("find").innerHTML = ico("search");
     if (hub) { $("eye").innerHTML = ico(SHOW_AMT ? "eyeoff" : "eye"); $("eye").title = SHOW_AMT ? "Nascondi gli importi" : "Mostra gli importi"; $("eye").setAttribute("aria-label", $("eye").title); }
     if (hub) $("title").innerHTML = '<span class="logo">' + logoImg() + "</span><span>Personal HUB</span>";
@@ -1415,7 +1423,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // ---------------------------------------------------------------- home del PHub: un riquadro per servizio
   // Per aggiungere un servizio: una voce in SERVICES (qui), la sua vista, e il pulsante in phub/services.py.
   var ICONS = {
-    spese: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.500 2.500 2.500 0 0 1 6.500 4H17v4"/><path d="M20 12h-4a2 2 0 0 0 0 4h4"/></svg>',
+    spese: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4"/><path d="M20 12h-4a2 2 0 0 0 0 4h4"/></svg>',
     luoghi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21"/></svg>',
     portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="14" width="3" height="3.5" rx=".5"/><rect x="10.5" y="12" width="3" height="5.5" rx=".5"/><rect x="16" y="10.5" width="3" height="7" rx=".5"/><path d="M4.5 9l4.5-3.5 4 2.5 6.5-5"/><path d="M16.5 3H19.5v3"/></svg>',
     condominio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M15 9.5h3a1 1 0 0 1 1 1V21"/><path d="M8 8h.5M11.5 8h.5M8 11.5h.5M11.5 11.5h.5M8 15h.5M11.5 15h.5"/><path d="M9 21v-2.5h3V21"/></svg>',
@@ -1477,8 +1485,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       foot: function () { return ""; },
       tile: function () {
         if (!S) return '<div class="sub">' + (SERR ? "Non raggiungibili: " + esc(SERR) : "Carico le spese\u2026") + "</div>";
-        var cs = sConti(); if (!cs.length) return '<div class="sub">Crea il primo conto e segna spese ed entrate.</div>';
-        var ms = sMov(), v = sSaldo(), mm = sIso(new Date()).slice(0, 7), mo = ms.filter(function (m) { return m.d.slice(0, 7) === mm; });
+        var cs = sAct(); if (!cs.length) return '<div class="sub">Crea il primo conto e segna spese ed entrate.</div>';
+        var ms = sMov().filter(function (m) { return !S.conti[m.c].arch; }), v = sSaldo(), mm = sIso(new Date()).slice(0, 7), mo = ms.filter(function (m) { return m.d.slice(0, 7) === mm; });
         return '<div class="big num ' + (SHOW_AMT && v < 0 ? "down" : "") + '">' + amt(eur(v)) + "</div>" +
           '<div class="num">' + (SHOW_AMT ? "Uscite di " + MONTHS_L[+mm.slice(5) - 1] + " " + eur(sSum(mo, "out")) : '<span class="masked-l">Uscite del mese <span class="masked" aria-label="nascosto">\u2022\u2022\u2022\u2022</span></span>') + "</div>" +
           '<div class="sub">' + cs.length + (cs.length === 1 ? " conto" : " conti") + (ms.length ? " \u00b7 ultimo movimento " + dm(ms[0].d) : "") + "</div>";
@@ -1608,6 +1616,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
     task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
+    addsp: '<path d="M20 11V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4M4 6.5V18a2 2 0 0 0 2 2h6"/><path d="M18 14v7M14.5 17.5h7" stroke-width="2.2"/>',
+    archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
@@ -4780,25 +4790,25 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // ---------------------------------------------------------------- Spese (27/12/2026, richiesta di Marco)
   // Conti con un nome, categorie con icona e colore, movimenti in uscita e in entrata. I dati stanno, cifrati dalla pagina,
   // in spese.txt nello stesso repository privato dei Luoghi (stessa funzione, stessa firma di Telegram per scrivere).
-  // Gli importi sono centesimi interi. conto.s = saldo iniziale; mov: c conto, t "out"/"in", k categoria, a importo, d data, n descrizione.
+  // Gli importi sono centesimi interi. conto.s = saldo iniziale, conto.arch = archiviato; pref = conto predefinito; mov: c conto, t "out"/"in", k categoria, a importo, d data, n descrizione.
   var SW = 0, S = null, SERR = "", SSHA, SBUSY = false, SF = null, SC = null, SK = null, SKBACK = false;
   var SICO = {
     cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2.5 4H5l2.4 11.5h10.8L20.5 8H6"/>',
     home: 0, bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>', drop: '<path d="M12 3.5s6 6.4 6 10.7a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/>',
     wifi: '<path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.6 8.6 0 0 1 12 0M9 16.4a4.3 4.3 0 0 1 6 0M12 19.8h.01"/>', phone: 0,
     fork: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-2.8-2-2.8-5.2C14.2 5 15.5 3 17 3z"/>',
-    coffee: '<path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10.500h1.500a2.5 2.5 0 0 1 0 5H17M8.5 3v2.500M12.5 3v2.5"/>',
-    car: '<path d="M4 16v-3.500l2-5.500h12l2 5.500V16z"/><path d="M4 12.500h16M6 16v2.500M18 16v2.500M7.5 14.300h.01M16.5 14.300h.01"/>',
-    fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3.5 21h12M5 10h9"/><path d="M14 12h2a1.5 1.5 0 0 1 1.5 1.500V16a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
-    bus: '<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 17v2.500M16 17v2.500M8.5 14h.01M15.5 14h.01"/>', van: 0,
-    plane: '<path d="M21 4c-1-1-2.6-.7-3.6.3L14 7.7 5.5 5.5 4 7l7 3.7-3.4 3.4-2.6-.4L4 14.700l3.3 2 2 3.3 1-1-.4-2.6 3.4-3.4 3.7 7 1.5-1.500L16.3 10l3.4-3.400C20.7 5.6 22 5 21 4z"/>',
+    coffee: '<path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 3v2.5M12.5 3v2.5"/>',
+    car: '<path d="M4 16v-3.5l2-5.5h12l2 5.5V16z"/><path d="M4 12.5h16M6 16v2.5M18 16v2.5M7.5 14.300h.01M16.5 14.300h.01"/>',
+    fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3.5 21h12M5 10h9"/><path d="M14 12h2a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+    bus: '<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 17v2.5M16 17v2.5M8.5 14h.01M15.5 14h.01"/>', van: 0,
+    plane: '<path d="M21 4c-1-1-2.6-.7-3.6.3L14 7.7 5.5 5.5 4 7l7 3.7-3.4 3.4-2.6-.4L4 14.700l3.3 2 2 3.3 1-1-.4-2.6 3.4-3.4 3.7 7 1.5-1.5L16.3 10l3.4-3.400C20.7 5.6 22 5 21 4z"/>',
     tent: 0, shirt: '<path d="M8.5 4L3.5 7l2 4L8 10v10h8V10l2.5 1 2-4-5-3a3.5 3.5 0 0 1-7 0z"/>',
-    pill: '<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.500l5 5"/>', heart: 0,
-    dumb: '<path d="M7 7v10M4 9.500v5M17 7v10M20 9.500v5M7 12h10"/>', film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>',
-    gift: '<rect x="4" y="11" width="16" height="9.5" rx="1"/><path d="M3 7.500h18V11H3zM12 7.500v13M12 7.500S7 7.5 7 5a2 2 0 0 1 2-2c2.5 0 3 4.5 3 4.500zM12 7.500s5 0 5-2.500a2 2 0 0 0-2-2c-2.5 0-3 4.5-3 4.500z"/>',
-    paw: '<circle cx="7" cy="9.5" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="15.5" cy="6.8" r="1.6"/><circle cx="18" cy="11" r="1.6"/><path d="M8.5 17.500c0-3 2-5 4.2-5s4 2 4 4.500c0 2-1.5 2.6-3 2.3-1.7-.4-2 .5-3.2.5s-2-1-2-2.300z"/>',
+    pill: '<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>', heart: 0,
+    dumb: '<path d="M7 7v10M4 9.5v5M17 7v10M20 9.5v5M7 12h10"/>', film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>',
+    gift: '<rect x="4" y="11" width="16" height="9.5" rx="1"/><path d="M3 7.5h18V11H3zM12 7.5v13M12 7.5S7 7.5 7 5a2 2 0 0 1 2-2c2.5 0 3 4.5 3 4.5zM12 7.5s5 0 5-2.5a2 2 0 0 0-2-2c-2.5 0-3 4.5-3 4.5z"/>',
+    paw: '<circle cx="7" cy="9.5" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="15.5" cy="6.8" r="1.6"/><circle cx="18" cy="11" r="1.6"/><path d="M8.5 17.5c0-3 2-5 4.2-5s4 2 4 4.5c0 2-1.5 2.6-3 2.3-1.7-.4-2 .5-3.2.5s-2-1-2-2.300z"/>',
     users: 0, laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/>', book: 0, tool: 0, leaf: 0, bank: 0, doc: 0, star: 0,
-    wallet: '<path d="M4 7.500V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.500A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4"/><path d="M20 12h-4a2 2 0 0 0 0 4h4"/>',
+    wallet: '<path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4"/><path d="M20 12h-4a2 2 0 0 0 0 4h4"/>',
     tag: '<path d="M4 4h8l8.5 8.5-8 8L4 12z"/><circle cx="8.3" cy="8.3" r="1.2"/>'
   };
   Object.keys(SICO).forEach(function (k) { if (SICO[k]) IC[k] = SICO[k]; });
@@ -4812,7 +4822,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return { v: 1, conti: {}, cat: cat, mov: {} };
   }
   function sDemo() {
-    var d = sEmpty(), n = 0; d.conti = { famiglia: { nome: "Famiglia", s: 125000, creato: "1" }, camper: { nome: "Camper", s: 40000, creato: "2" } };
+    var d = sEmpty(), n = 0; d.pref = "famiglia"; d.conti = { famiglia: { nome: "Famiglia", s: 125000, creato: "1" }, camper: { nome: "Camper", s: 40000, creato: "2" }, casa: { nome: "Casa vecchia", s: 15000, creato: "0", arch: 1 } };
     function add(c, t, k, a, back, txt) { var x = new Date(); x.setDate(x.getDate() - back); d.mov["m" + (++n)] = { c: c, t: t, k: k, a: a, d: sIso(x), n: txt || "", x: String(100 - n) }; }
     add("famiglia", "in", "", 185000, 18, "Stipendio"); add("famiglia", "out", "spesa", 8640, 1, "Supermercato"); add("famiglia", "out", "spesa", 3215, 6); add("famiglia", "out", "spesa", 10490, 12, "Spesa grande");
     add("famiglia", "out", "bollette", 9830, 9, "Luce"); add("famiglia", "out", "bollette", 2990, 15, "Internet"); add("famiglia", "out", "ristoranti", 5400, 3, "Pizza con amici"); add("famiglia", "out", "salute", 2250, 8, "Farmacia");
@@ -4829,7 +4839,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       try { var w = SW, x = await sRead(); if (w === SW) { S = x.d; SSHA = x.sha; } SERR = ""; }   // se intanto si e' salvato, vale il salvataggio
       catch (e) { SERR = e && e.message ? e.message : String(e); }
     }
+    if (sAuto()) return;
     if ((state.view === "hub" || /^s-/.test(state.view)) && !typing()) render();
+    sFocus();
   }
   // salva: parte dall'ultima versione letta; se nel frattempo e' cambiata (409) la rilegge e riapplica la modifica
   async function sWrite(change) {
@@ -4853,8 +4865,12 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function eur(c) { return money(c / 100, "EUR"); }
   function sConti() { return Object.keys(S.conti).map(function (id) { return Object.assign({ id: id }, S.conti[id]); }).sort(function (a, b) { return String(a.creato).localeCompare(String(b.creato)); }); }
   function sMov(cid) { return Object.keys(S.mov).map(function (id) { return Object.assign({ id: id }, S.mov[id]); }).filter(function (m) { return S.conti[m.c] && (!cid || m.c === cid); }).sort(function (a, b) { return b.d.localeCompare(a.d) || String(b.x).localeCompare(String(a.x)); }); }
+  function sAct() { return sConti().filter(function (c) { return !c.arch; }); }
+  function sPref() { return S && S.pref && S.conti[S.pref] && !S.conti[S.pref].arch ? S.pref : null; }   // il conto che si apre da solo
+  function sAuto() { if (!state.sauto || state.view !== "s-home" || !sPref()) return false; state.sauto = false; state.sopen = {}; state.sday = null; go("s-conto", sPref()); return true; }
+  function sFocus() { if (!S || !state.sfoc) return; state.sfoc = false; var a = state.view === "s-new" && $("sf-a"); if (a) a.focus(); }
   function sSum(ms, t) { return ms.reduce(function (n, m) { return n + (m.t === t ? m.a : 0); }, 0); }
-  function sSaldo(cid) { var ms = sMov(cid); return sConti().reduce(function (n, c) { return n + (!cid || c.id === cid ? c.s || 0 : 0); }, 0) + sSum(ms, "in") - sSum(ms, "out"); }
+  function sSaldo(cid) { return (cid ? [cid] : sAct().map(function (c) { return c.id; })).reduce(function (n, id) { var ms = sMov(id); return n + (S.conti[id].s || 0) + sSum(ms, "in") - sSum(ms, "out"); }, 0); }   // il totale non conta gli archiviati
   function sCats() { return Object.keys(S.cat).map(function (id) { return Object.assign({ id: id }, S.cat[id]); }).sort(function (a, b) { return a.nome.localeCompare(b.nome, "it"); }); }
   function sCol(c) { return SCOL[c] || "var(--c8)"; }
   function sIcon(ic, col) { return '<span class="cic" style="--k:' + col + '">' + ico(IC[ic] ? ic : "tag") + "</span>"; }
@@ -4882,14 +4898,16 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function sHome() {
     var st = sState(); if (st) return st;
-    var cs = sConti();
-    if (!cs.length) return sRO() + '<div class="card meet">' + head("wallet", "Crea il primo conto") + '<div class="sub">Un conto raccoglie le sue spese e le sue entrate: per esempio Famiglia, Camper o Contanti.</div>' +
-      '<button type="button" class="l-btn" data-scedit="">' + ico("plus") + "Nuovo conto</button></div>";
-    return sBar(null) + '<div class="stack cgrid">' + cs.map(function (c) {
+    var cs = sAct(), ar = sConti().filter(function (c) { return c.arch; }), pr = sPref();
+    function row(c) {
       var ms = sMov(c.id), v = sSaldo(c.id);
-      return '<button type="button" class="card l-country s-acc" data-sconto="' + esc(c.id) + '">' + sIcon("wallet", "var(--accent)") + '<span><span class="t">' + esc(c.nome) + '</span><span class="sub">' +
+      return '<button type="button" class="card l-country s-acc' + (c.arch ? " arch" : "") + '" data-sconto="' + esc(c.id) + '">' + sIcon(c.arch ? "archive" : "wallet", c.arch ? "var(--c8)" : "var(--accent)") + '<span><span class="t">' + esc(c.nome) + (c.id === pr ? ico("star", "l-staric") : "") + '</span><span class="sub">' +
         (ms.length ? ms.length + (ms.length === 1 ? " movimento" : " movimenti") + " \u00b7 ultimo " + dm(ms[0].d) : "nessun movimento") + '</span></span><b class="num ' + (v < 0 ? "down" : "") + '">' + eur(v) + '</b><span class="l-chev">' + ico("chev") + "</span></button>";
-    }).join("") + '</div><button type="button" class="l-btn ghost s-new" data-scedit="">' + ico("plus") + "Nuovo conto</button>";
+    }
+    return (cs.length ? sBar(null) + '<div class="stack cgrid">' + cs.map(row).join("") + '</div><button type="button" class="l-btn ghost s-new" data-scedit="">' + ico("plus") + "Nuovo conto</button>"
+      : sRO() + '<div class="card meet">' + head("wallet", ar.length ? "Nessun conto attivo" : "Crea il primo conto") + '<div class="sub">Un conto raccoglie le sue spese e le sue entrate: per esempio Famiglia, Camper o Contanti.</div>' +
+        '<button type="button" class="l-btn" data-scedit="">' + ico("plus") + "Nuovo conto</button></div>") +
+      (ar.length ? '<button type="button" class="s-arh" data-sarch aria-expanded="' + !!state.sarch + '">' + ico("archive") + "<span>Conti archiviati</span><b>" + ar.length + '</b><span class="l-chev">' + ico("chev") + "</span></button>" + (state.sarch ? '<div class="stack cgrid">' + ar.map(row).join("") + "</div>" : "") : "");
   }
   // periodo mostrato: mese, anno o tutto; il saldo in alto resta sempre quello complessivo
   function sPer() { var now = sIso(new Date()); return { k: state.sper || "m", d: state.sday || now.slice(0, 7), now: now.slice(0, 7) }; }
@@ -4915,7 +4933,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var p = sPer(), ms = sMov(id).filter(sIn(p)), inn = ms.filter(function (m) { return m.t === "in"; }), out = ms.filter(function (m) { return m.t !== "in"; }), ti = sSum(ms, "in"), to = sSum(ms, "out"), by = {};
     out.forEach(function (m) { var k = S.cat[m.k] ? m.k : "-"; (by[k] = by[k] || []).push(m); });
     return backBtn() + sBar(id, true) + sRO() +
-      '<div class="s-two"><button type="button" class="l-btn s-out" data-sadd="out">' + ico("minus") + 'Spesa</button><button type="button" class="l-btn s-inn" data-sadd="in">' + ico("plus") + "Entrata</button></div>" + sPerBar(p) +
+      (S.conti[id].arch ? '<div class="card s-arn">' + ico("archive") + '<span>Conto archiviato</span><button type="button" class="l-btn ghost" data-sunarch>' + ico("repeat") + "Ripristina</button></div>" : '<div class="s-two"><button type="button" class="l-btn s-out" data-sadd="out">' + ico("minus") + 'Spesa</button><button type="button" class="l-btn s-inn" data-sadd="in">' + ico("plus") + "Entrata</button></div>") + sPerBar(p) +
       (ms.length ? '<div class="s-tot"><span>Entrate <b class="num up">' + eur(ti) + '</b></span><span>Uscite <b class="num">' + eur(to) + "</b></span></div>" +
         '<div class="stack cgrid s-gs">' + (inn.length ? sGroup("+", { nome: "Entrate", ic: "inbox" }, inn, ti, 0) : "") +
         Object.keys(by).map(function (k) { return { k: k, t: sSum(by[k], "out") }; }).sort(function (a, b) { return b.t - a.t; }).map(function (x) { return sGroup(x.k, S.cat[x.k] || SNOCAT, by[x.k], x.t, to); }).join("") + "</div>"
@@ -4924,16 +4942,16 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 
   // ---- movimento
   function sNewMov(id, pre) {
-    var m = id && S.mov[id], cs = sConti(), last = opt("conto");
+    var m = id && S.mov[id], cs = sAct(), last = opt("conto");
     return m ? { id: id, c: m.c, t: m.t, k: m.k || "", a: sPlain(m.a), d: m.d, n: m.n || "", err: "" }
-      : Object.assign({ id: null, nid: rid(), c: S.conti[last] ? last : (cs[0] || {}).id, t: "out", k: "", a: "", d: sIso(new Date()), n: "", err: "" }, pre || {});
+      : Object.assign({ id: null, nid: rid(), c: sPref() || (S.conti[last] && !S.conti[last].arch ? last : (cs[0] || {}).id), t: "out", k: "", a: "", d: sIso(new Date()), n: "", err: "" }, pre || {});
   }
   function sMovForm(id) {
     var st = sState(); if (st) return st;
-    var cs = sConti(); if (!cs.length) return sHome();
+    var ec = id && S.mov[id] && S.mov[id].c, cs = sConti().filter(function (c) { return !c.arch || c.id === ec; }); if (!cs.length) return sHome();
     if (id && !S.mov[id]) return backBtn() + '<div class="msg">Questo movimento non c\u2019\u00e8 pi\u00f9.</div>';
     if (!SF || SF.id !== (id || null)) SF = sNewMov(id);
-    if (!S.conti[SF.c]) SF.c = cs[0].id;
+    if (!cs.some(function (c) { return c.id === SF.c; })) SF.c = sPref() || cs[0].id;
     var f = SF, dis = SBUSY ? " disabled" : "";
     return (id ? backBtn() : "") + sBar(f.c) + sRO() + '<div class="card meet l-form s-form">' +
       '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" +
@@ -4963,7 +4981,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       sBack(f.c);
     });
   }
-  function sOpen(id) { history.replaceState({ view: "s-conto", conid: id, from: "s-home", tab: "s-home" }, ""); state.view = "s-conto"; state.conid = id; state.from = state.tab = "s-home"; render(); window.scrollTo(0, 0); }   // il modulo appena salvato non resta tra le pagine indietro
+  function sOpen(id) { var fr = state.from === "hub" ? "hub" : "s-home"; history.replaceState({ view: "s-conto", conid: id, from: fr, tab: "s-home" }, ""); state.view = "s-conto"; state.conid = id; state.from = fr; state.tab = "s-home"; render(); window.scrollTo(0, 0); }   // il modulo appena salvato non resta tra le pagine indietro
   function sBack(id) { if (state.from === "s-conto") history.back(); else sOpen(id); }
   async function sMovDel() {
     var id = SF.id, m = S.mov[id]; if (!m || SBUSY) return;
@@ -4972,14 +4990,16 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
 
   // ---- conto: nome e saldo iniziale
+  function sTog(k, ic, t, m, on) { return '<button type="button" class="l-toggle" role="switch" data-sct="' + k + '" aria-checked="' + !!on + '">' + ico(ic) + '<span class="l-sbody"><span class="t">' + t + '</span><span class="m">' + m + '</span></span><span class="l-sw" aria-hidden="true"></span></button>'; }
   function sAccForm(id) {
     var st = sState(); if (st) return st;
     id = id || null; var c = id && S.conti[id];
-    if (!SC || SC.id !== id) SC = { id: id, nid: rid(), nome: c ? c.nome : "", s: c && c.s ? sPlain(c.s) : "", err: "" };
+    if (!SC || SC.id !== id) SC = { id: id, nid: rid(), nome: c ? c.nome : "", s: c && c.s ? sPlain(c.s) : "", pref: id ? S.pref === id : !sPref(), arch: !!(c && c.arch), err: "" };
     var dis = SBUSY ? " disabled" : "";
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + head("wallet", id ? "Modifica il conto" : "Nuovo conto") +
       '<div><label for="sc-nome">Nome</label><input class="l-in" id="sc-nome" data-sc="nome" maxlength="40" autocomplete="off" placeholder="Es. Famiglia" value="' + esc(SC.nome) + '"></div>' +
       '<div><label for="sc-s">Saldo iniziale (facoltativo)</label><span class="op-i"><input class="l-in num" id="sc-s" data-sc="s" type="text" inputmode="text" autocomplete="off" placeholder="0,00" value="' + esc(SC.s) + '"><i>\u20ac</i></span></div>' +
+      sTog("pref", "star", "Predefinito", "si apre subito entrando in Spese", SC.pref) + (id ? sTog("arch", "archive", "Archiviato", "fuori dall\u2019elenco e dal saldo totale", SC.arch) : "") +
       (SC.err ? '<div class="msg err" role="alert">' + esc(SC.err) + "</div>" : "") + '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-scdel title="Elimina" aria-label="Elimina il conto"' + dis + ">" + ico("trash") + "</button>" : "") +
       '<button type="button" class="l-btn" data-scsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : "Crea il conto") + "</button></div></div>";
   }
@@ -4990,13 +5010,15 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (sSame(S.conti, id, nome)) return sErr(f, "C\u2019\u00e8 gi\u00e0 un conto con questo nome.", "sc-nome");
     if (v == null) return sErr(f, "Il saldo iniziale non \u00e8 un importo valido.", "sc-s");
     f.err = ""; var now = new Date().toISOString();
-    sDo(function (cur) { cur.conti[id] = { nome: nome, s: v, creato: (cur.conti[id] || {}).creato || now }; }, f.id ? "Conto aggiornato" : "Conto creato", function () { SC = null; if (f.id) history.back(); else { opt("conto", id); sOpen(id); } });
+    sDo(function (cur) { cur.conti[id] = { nome: nome, s: v, creato: (cur.conti[id] || {}).creato || now }; if (f.arch) cur.conti[id].arch = 1; if (f.pref) cur.pref = id; else if (cur.pref === id) delete cur.pref; }, f.id ? "Conto aggiornato" : "Conto creato", function () { SC = null; if (f.id) history.back(); else { opt("conto", id); sOpen(id); } });
   }
   async function sAccDel() {
     var id = SC.id, c = S.conti[id], n = sMov(id).length; if (!c || SBUSY) return;
     if (!await lConfirm({ title: "Eliminare il conto " + c.nome + "?", sub: "Saldo " + eur(sSaldo(id)), warn: (n ? "Si cancell" + (n === 1 ? "a anche il suo movimento. " : "ano anche i suoi " + n + " movimenti. ") : "") + "Non si pu\u00f2 annullare.", ok: "Elimina" })) return;
-    sDo(function (cur) { delete cur.conti[id]; Object.keys(cur.mov).forEach(function (k) { if (cur.mov[k].c === id) delete cur.mov[k]; }); }, "Conto eliminato", function () { SC = SF = null; go("s-home"); });
+    sDo(function (cur) { delete cur.conti[id]; if (cur.pref === id) delete cur.pref; Object.keys(cur.mov).forEach(function (k) { if (cur.mov[k].c === id) delete cur.mov[k]; }); }, "Conto eliminato", function () { SC = SF = null; go("s-home"); });
   }
+
+  function sUnarch(id) { sDo(function (cur) { if (cur.conti[id]) delete cur.conti[id].arch; }, "Conto ripristinato", render); }
 
   // ---- categorie
   function sCatList() {
@@ -5036,7 +5058,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var v = state.view, o;
     if (!S) return false;
     if (v === "s-edit" && SF && SF.id && S.mov[SF.id]) { o = sNewMov(SF.id); return ["c", "t", "k", "a", "d", "n"].some(function (k) { return SF[k] !== o[k]; }); }
-    if (v === "s-cedit" && SC) { o = S.conti[SC.id] || { nome: "", s: 0 }; return SC.nome !== o.nome || SC.s !== (o.s ? sPlain(o.s) : ""); }
+    if (v === "s-cedit" && SC) { o = S.conti[SC.id] || { nome: "", s: 0 }; return (SC.id && (SC.pref !== (S.pref === SC.id) || SC.arch !== !!o.arch)) || SC.nome !== o.nome || SC.s !== (o.s ? sPlain(o.s) : ""); }
     if (v === "s-kedit" && SK) { o = S.cat[SK.id]; return o ? SK.nome !== o.nome || SK.ic !== o.ic || SK.c !== o.c : !!SK.nome.trim(); }
     return false;
   }
@@ -5051,6 +5073,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if ((x = at("data-scedit"))) { SC = null; go("s-cedit", x.getAttribute("data-scedit") || null); return; }
     if ((x = at("data-skedit"))) { SK = null; SKBACK = x.hasAttribute("data-forform"); go("s-kedit", x.getAttribute("data-skedit") || null); return; }
     if ((x = at("data-sadd"))) { SF = sNewMov(null, { t: x.getAttribute("data-sadd"), c: state.conid }); go("s-new"); var a = $("sf-a"); if (a) a.focus(); return; }
+    if (at("data-sunarch")) { sUnarch(state.conid); return; }
+    if (at("data-sarch")) { state.sarch = !state.sarch; render(); var ah = document.querySelector("[data-sarch]"); if (ah) ah.focus({ preventScroll: true }); return; }
+    if ((x = at("data-sct"))) { var ck = x.getAttribute("data-sct"); SC[ck] = !SC[ck]; if (SC[ck]) SC[ck === "pref" ? "arch" : "pref"] = false; render(); var cb = document.querySelector('[data-sct="' + ck + '"]'); if (cb) cb.focus({ preventScroll: true }); return; }   // un conto archiviato non puo' essere il predefinito
     if ((x = at("data-smov"))) { SF = null; go("s-edit", x.getAttribute("data-smov")); return; }
     if ((x = at("data-sgroup"))) { var g = x.getAttribute("data-sgroup"), o = Object.assign({}, state.sopen); o[g] = !o[g]; state.sopen = o; render(); [].forEach.call(document.querySelectorAll("[data-sgroup]"), function (b) { if (b.getAttribute("data-sgroup") === g) b.focus({ preventScroll: true }); }); return; }
     if ((x = at("data-sper"))) { state.sper = x.getAttribute("data-sper"); render(); return; }
@@ -5088,6 +5113,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     history.replaceState({ view: "hub" }, "");
     if (sv) { state.from = "hub"; state.view = sv.view; state.tab = tabOf(sv.view); history.pushState({ view: sv.view, conid: null, from: "hub", tab: state.tab }, ""); }
     else state.view = "hub";
+    state.sauto = state.view === "s-home";
     render();
     splashOff();
     setupFullscreen();
