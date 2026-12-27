@@ -956,24 +956,24 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .s-bar .s-io { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; } .s-io i { font-style: normal; font-size: 11px; color: var(--muted); } .s-bar .s-io b { font-size: 14.5px; font-weight: 600; } .s-bar .s-io + .s-io { padding-left: 10px; border-left: 1px solid var(--line); }
 .s-tio { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--muted); } .s-tio b { font-weight: 600; }
 .s-gs { padding: 0; overflow: hidden; } .s-g + .s-g { border-top: 1px solid var(--line); } .s-gh { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 9px 4px 10px; text-align: left; }
-.s-gh .cic { width: 28px; height: 28px; border-radius: 8px; } .s-gh .cic .i { width: 16px; height: 16px; } .s-gh .t { min-width: 0; font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .b { min-width: 0; } .s-c .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .sub { font-size: 12.5px; line-height: 1.3; }
+.s-gh .cic { width: 28px; height: 28px; border-radius: 8px; } .s-gh .cic .i { width: 16px; height: 16px; } .s-gh .t { min-width: 0; font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cic.ct { color: #1D1D22; background: var(--k); } .s-c .b { min-width: 0; } .s-c .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .sub { font-size: 12.5px; line-height: 1.3; }
 .s-gh .q { flex: none; min-width: 19px; padding: 0 5px; border-radius: 9px; background: var(--track); color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 18px; text-align: center; } .s-gh .p { margin-left: auto; font-size: 12.5px; color: var(--muted); } .s-gh > b { min-width: 86px; text-align: right; font-size: 14.5px; font-weight: 600; white-space: nowrap; } .s-gh .l-chev .i { display: block; width: 15px; height: 15px; transition: transform .15s; } .s-g.open .s-gh .l-chev .i { transform: rotate(90deg); }
-.s-g.open .s-gh { background: color-mix(in srgb, var(--k) 9%, transparent); } .s-ml { padding: 2px 0; background: var(--bg); box-shadow: inset 3px 0 0 var(--k); }
+.s-g.open .s-gh { background: color-mix(in srgb, var(--k) 14%, transparent); } .s-ml { padding: 2px 0; background: var(--bg); box-shadow: inset 3px 0 0 var(--k); }
 .s-m { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 32px 3px 14px; text-align: left; font-size: 13.5px; line-height: 1.25; } .s-m + .s-m { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--line) 60%, transparent); }
-.s-m .d { flex: none; min-width: 74px; font-size: 12.5px; color: var(--muted); white-space: nowrap; } .s-m .d i { display: inline-block; width: 27px; font-style: normal; opacity: .75; } .s-m .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-m b { font-weight: 500; white-space: nowrap; }
+.s-m .d { flex: none; min-width: 74px; font-size: 12.5px; color: var(--muted); white-space: nowrap; } .s-m .d i { display: inline-block; width: 30px; font-style: normal; opacity: .75; } .s-m .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-m b { font-weight: 500; white-space: nowrap; min-width: 62px; text-align: right; } .s-m .w { flex: none; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--muted); } .s-by { float: right; font-weight: 400; } .s-by b { font-weight: 600; color: var(--fg); }
 @media (hover: hover) { .s-gh:hover, .s-m:hover { background: var(--track); } }
 .s-form { display: flex; flex-direction: column; gap: 10px; } #view.ln .s-form > .shead:first-child { margin-bottom: 0; }
 .s-amt i { font-size: 17px; }
 .s-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .s-cats button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 7px 3px 5px; border-radius: 10px; border: 1px solid transparent; background: var(--opt); font-size: 12px; line-height: 1.2; }
-.s-cats button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-cats button[aria-pressed="true"] { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--surface)); font-weight: 600; box-shadow: inset 0 0 0 1px var(--k); } .s-cats .new { border: 1px dashed var(--line); background: none; }
+.s-cats button > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; line-height: 1.15; } .s-kh { display: flex; align-items: center; justify-content: space-between; } .s-kh label b { color: var(--fg); font-weight: 600; } .s-kh button { font-size: 12.5px; font-weight: 600; color: var(--accent); padding: 4px 2px 6px 12px; } .s-pickk [aria-pressed="false"] { opacity: .42; background: none; border-color: var(--line); } .s-pickk [aria-pressed="false"] .cic { filter: grayscale(1); } .s-cats .long { font-size: 10px; letter-spacing: -.03em; } .s-cats button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent); }
 @media (max-width: 440px) { .s-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* le ultime 4 scelte in prima riga */
 .s-act { display: flex; gap: 8px; } .s-act .l-btn { flex: 1; min-height: 44px; } .s-act .l-ib { width: 46px; }
 .s-prev { display: flex; gap: 8px; align-items: center; } .s-prev .cic { width: var(--in-h); height: var(--in-h); } .s-prev .cic .i { width: 20px; height: 20px; } .s-prev .l-in { flex: 1; min-width: 0; }
-.s-cols { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 460px; } .s-cols button { aspect-ratio: 1; border-radius: 50%; background: var(--k); border: 3px solid var(--surface); } .s-cols button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
-.s-ics { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; } .s-ics button { height: 42px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: var(--opt); } .s-ics .i { width: 20px; height: 20px; vertical-align: 0; } .s-ics button[aria-pressed="true"] { color: var(--k); border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--surface)); }
+.s-cols { display: grid; grid-template-columns: repeat(6, 30px); justify-content: space-between; gap: 8px 6px; max-width: 320px; } .s-cols button { height: 30px; border-radius: 50%; background: var(--k); border: 3px solid var(--surface); } .s-cols button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
+.s-ics { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; } .s-ics button { height: 42px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: var(--opt); } .s-ics .i { width: 20px; height: 20px; vertical-align: 0; } .s-ics button[aria-pressed="true"] { color: #1D1D22; background: var(--k); box-shadow: 0 0 0 2px var(--accent); }
 .s-cl { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; } .s-c { display: grid; grid-template-columns: 34px minmax(0, 1fr) 15px; gap: 9px; align-items: center; padding: 8px 10px; text-align: left; } .s-c > .i { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
 @media (max-width: 400px) { .s-bar { gap: 8px; } .s-bar .s-io + .s-io { padding-left: 8px; } }
-@media (max-width: 350px) { .s-bar .nm .i { display: none; } .s-gh .p { display: none; } .s-gh > b { margin-left: auto; } .s-bar .s-io b { font-size: 13px; } .s-cats button { font-size: 11px; padding-left: 1px; padding-right: 1px; } }
+@media (max-width: 350px) { .s-bar .nm .i { display: none; } .s-gh .p { display: none; } .s-gh > b { margin-left: auto; } .s-bar .s-io b { font-size: 13px; } .s-cats button { font-size: 11px; padding-left: 1px; padding-right: 1px; } .s-cats .long { font-size: 8.5px; } }
 </style>
 </head>
 <body>
@@ -4808,7 +4808,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   // Conti con un nome, categorie con icona e colore, movimenti in uscita e in entrata. I dati stanno, cifrati dalla pagina,
   // in spese.txt nello stesso repository privato dei Luoghi (stessa funzione, stessa firma di Telegram per scrivere).
   // Gli importi sono centesimi interi. conto.s = saldo iniziale, conto.arch = archiviato; pref = conto predefinito; mov: c conto, t "out"/"in", k categoria, a importo, d data, n descrizione.
-  var SW = 0, S = null, SERR = "", SSHA, SBUSY = false, SF = null, SC = null, SK = null, SKBACK = false;
+  var SW = 0, S = null, SERR = "", SSHA, SBUSY = false, SF = null, SC = null, SK = null;
   var SICO = {
     cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2.5 4H5l2.4 11.5h10.8L20.5 8H6"/>',
     home: 0, bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>', drop: '<path d="M12 3.5s6 6.4 6 10.7a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/>',
@@ -4825,29 +4825,59 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     gift: '<rect x="4" y="11" width="16" height="9.5" rx="1"/><path d="M3 7.5h18V11H3zM12 7.5v13M12 7.5S7 7.5 7 5a2 2 0 0 1 2-2c2.5 0 3 4.5 3 4.5zM12 7.5s5 0 5-2.5a2 2 0 0 0-2-2c-2.5 0-3 4.5-3 4.5z"/>',
     paw: '<circle cx="7" cy="9.5" r="1.6"/><circle cx="11" cy="6" r="1.6"/><circle cx="15.5" cy="6.8" r="1.6"/><circle cx="18" cy="11" r="1.6"/><path d="M8.5 17.5c0-3 2-5 4.2-5s4 2 4 4.5c0 2-1.5 2.6-3 2.3-1.7-.4-2 .5-3.2.5s-2-1-2-2.300z"/>',
     users: 0, laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/>', book: 0, tool: 0, leaf: 0, bank: 0, doc: 0, star: 0,
+    glass: '<path d="M7.5 3h9l-.6 6.2a3.9 3.9 0 0 1-7.800 0zM12 13v7.5M8.5 20.5h7M7.3 7.5h9.4"/>',
+    flame: '<path d="M12.5 3c.5 3 5.5 5.5 5.5 11a6 6 0 0 1-12 0c0-2.6 1.3-4.3 2.6-5.7.4 1.5 1 2.2 1.9 2.7-.2-3 .4-5.800 2-8z"/><path d="M12 20a2.7 2.7 0 0 1-2.7-2.7c0-1.7 1.5-2.3 2.7-4 1.2 1.7 2.7 2.3 2.7 4A2.7 2.7 0 0 1 12 20z"/>',
+    shower: '<path d="M4 21V7.5a4 4 0 0 1 6-3.4"/><path d="M8.5 11L15 4.5M10 9.500a3.600 3.600 0 0 1 0-5 3.600 3.600 0 0 1 5 0"/><path d="M13.5 11h.01M17 7.5h.01M15.5 14h.01M18.5 11h.01M20.5 8h.01M18.5 15.500h.01M21 13h.01" stroke-width="2.4"/>',
+    shades: '<path d="M3 14l2-7.500 2-.8M21 14l-2-7.500-2-.8M10 14.500c1.200-.8 2.800-.8 4 0"/><path d="M3 13.5h7v2a3.5 3.5 0 0 1-7 0zM14 13.5h7v2a3.5 3.5 0 0 1-7 0z" fill="currentColor"/>',
     wallet: '<path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.5A1.5 1.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4H17v4"/><path d="M20 12h-4a2 2 0 0 0 0 4h4"/>',
     tag: '<path d="M4 4h8l8.5 8.5-8 8L4 12z"/><circle cx="8.3" cy="8.3" r="1.2"/>'
   };
   Object.keys(SICO).forEach(function (k) { if (SICO[k]) IC[k] = SICO[k]; });
   var SPICK = Object.keys(SICO).filter(function (k) { return k !== "wallet"; });
-  var SCOL = ["var(--c1)", "var(--c7)", "var(--c2)", "#7CA82B", "var(--c5)", "var(--c3)", "var(--c6)", "#D6579B", "var(--c4)", "#A1745A"], SCOLN = ["Blu", "Turchese", "Verde", "Lime", "Giallo", "Arancio", "Rosso", "Rosa", "Viola", "Marrone"];
+  // colori pastello con l'icona scura (27/12/2026, categorie indicate da Marco)
+  var SCOL = ["#F7C793", "#B897F0", "#F0EBBD", "#EFBBBB", "#8BC1EC", "#D5E1ED", "#9FDEDD", "#F5EBDD", "#E2DDED", "#958CF9", "#A5D9A7", "#F08F8A"], SCOLN = ["Arancio", "Viola", "Giallo", "Rosa", "Blu", "Celeste", "Turchese", "Crema", "Lavanda", "Indaco", "Verde", "Rosso"];
+  var SBASE = [["spesa", "Spesa", "cart", 0], ["bar", "Bar", "glass", 1], ["animali", "Animali", "paw", 2], ["ristoranti", "Ristorante", "fork", 3], ["carburante", "Carburante", "fuel", 4], ["gas", "Gas", "flame", 5],
+    ["vestiti", "Vestiti", "shirt", 6], ["persona", "Cura personale", "shower", 7], ["varie", "Varie", "shades", 8], ["camper", "Camper", "van", 9]];
   var SNOCAT = { nome: "Senza categoria", ic: "tag", c: -1 };
   function sEmpty() {
-    var cat = {};
-    [["spesa", "Spesa", "cart", 2], ["casa", "Casa", "home", 0], ["bollette", "Bollette", "bolt", 4], ["auto", "Auto", "car", 1], ["ristoranti", "Ristoranti", "fork", 5], ["salute", "Salute", "pill", 6],
-     ["svago", "Svago", "film", 8], ["viaggi", "Viaggi", "van", 7]].forEach(function (x) { cat[x[0]] = { nome: x[1], ic: x[2], c: x[3] }; });
-    return { v: 1, conti: {}, cat: cat, mov: {} };
+    var cat = {}; SBASE.forEach(function (x) { cat[x[0]] = { nome: x[1], ic: x[2], c: x[3] }; });
+    return { v: 2, conti: {}, cat: cat, mov: {}, pers: {} };
+  }
+  // dalle categorie di partenza del 27/12/2026 mattina a quelle nuove: le vecchie usate da una spesa restano, le altre lasciano il posto
+  function sUpgrade(d) {
+    var was = { spesa: "Spesa", casa: "Casa", bollette: "Bollette", auto: "Auto", ristoranti: "Ristoranti", salute: "Salute", svago: "Svago", viaggi: "Viaggi" }, used = {};
+    Object.keys(d.mov).forEach(function (id) { used[d.mov[id].k] = 1; });
+    Object.keys(d.cat).forEach(function (id) {
+      var c = d.cat[id];
+      if (was[id] === c.nome && !used[id]) delete d.cat[id]; else c.c = [4, 6, 10, 10, 2, 0, 11, 3, 1, 7][c.c] || 0;
+    });
+    SBASE.forEach(function (x) {
+      var same = Object.keys(d.cat).filter(function (id) { var n = d.cat[id].nome.toLowerCase(); return n === x[1].toLowerCase() || (id === x[0] && n === (was[id] || "").toLowerCase()); })[0], c = d.cat[same || x[0]] = d.cat[same || x[0]] || {};
+      c.nome = x[1]; c.ic = x[2]; c.c = x[3];
+    });
+    d.v = 2; return d;
   }
   function sDemo() {
-    var d = sEmpty(), n = 0; d.pref = "famiglia"; d.conti = { famiglia: { nome: "Famiglia", s: 125000, creato: "1" }, camper: { nome: "Camper", s: 40000, creato: "2" }, casa: { nome: "Casa vecchia", s: 15000, creato: "0", arch: 1 } };
-    function add(c, t, k, a, back, txt) { var x = new Date(); x.setDate(x.getDate() - back); d.mov["m" + (++n)] = { c: c, t: t, k: k, a: a, d: sIso(x), n: txt || "", x: sIso(x) + "T" + String(100 - n) }; }
+    var d = sEmpty(), n = 0; d.pref = "famiglia"; d.pers = { marco: { nome: "Marco", tg: "1" }, paola: { nome: "Paola" } }; d.conti = { famiglia: { nome: "Famiglia", s: 125000, creato: "1" }, camper: { nome: "Camper", s: 40000, creato: "2" }, casa: { nome: "Casa vecchia", s: 15000, creato: "0", arch: 1 } };
+    function add(c, t, k, a, back, txt) { var x = new Date(); x.setDate(x.getDate() - back); d.mov["m" + (++n)] = { c: c, t: t, k: k, a: a, d: sIso(x), n: txt || "", p: n % 4 === 3 ? "paola" : "marco", x: sIso(x) + "T" + String(100 - n) }; }
     add("famiglia", "in", "", 185000, 18, "Stipendio"); add("famiglia", "out", "spesa", 8640, 1, "Supermercato"); add("famiglia", "out", "spesa", 3215, 6); add("famiglia", "out", "spesa", 10490, 12, "Spesa grande");
-    add("famiglia", "out", "bollette", 9830, 9, "Luce"); add("famiglia", "out", "bollette", 2990, 15, "Internet"); add("famiglia", "out", "ristoranti", 5400, 3, "Pizza con amici"); add("famiglia", "out", "salute", 2250, 8, "Farmacia");
-    add("famiglia", "out", "casa", 62000, 20, "Rata"); add("famiglia", "out", "svago", 1800, 40, "Cinema"); add("camper", "out", "auto", 9000, 5, "Gasolio"); add("camper", "out", "viaggi", 2800, 4, "Area di sosta"); add("camper", "in", "", 20000, 10, "Versamento");
+    add("famiglia", "out", "gas", 9830, 9, "Bombola e bolletta"); add("famiglia", "out", "gas", 2990, 15); add("famiglia", "out", "ristoranti", 5400, 3, "Pizza con amici"); add("famiglia", "out", "persona", 2250, 8, "Parrucchiere");
+    add("famiglia", "out", "varie", 12000, 20, "Regalo"); add("famiglia", "out", "bar", 1800, 40, "Aperitivo"); add("camper", "out", "carburante", 9000, 5, "Gasolio"); add("camper", "out", "camper", 2800, 4, "Area di sosta"); add("camper", "in", "", 20000, 10, "Versamento");
     return d;
   }
   function sIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  function sFix(d) { ["conti", "cat", "mov"].forEach(function (k) { d[k] = d[k] || {}; }); return d; }
+  // chi inserisce la voce: l'utente di Telegram che ha aperto l'app. Una persona importata, ancora senza account, viene riconosciuta dal nome
+  function sMe() { var u = DEMO ? { id: 1, first_name: "Marco" } : inTg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && u.id ? { tg: String(u.id), nome: String(u.first_name || u.username || "Utente").trim() } : null; }
+  function sWho(d) {
+    var me = sMe(); if (!me) return "";
+    function first(n) { return String(n).trim().split(/\s+/)[0].toLowerCase(); }
+    d.pers = d.pers || {};
+    var ids = Object.keys(d.pers), id = ids.filter(function (k) { return d.pers[k].tg === me.tg; })[0] || ids.filter(function (k) { return !d.pers[k].tg && first(d.pers[k].nome) === first(me.nome); })[0];
+    if (!id) { id = "t" + me.tg; d.pers[id] = { nome: me.nome }; }
+    d.pers[id].tg = me.tg; return id;
+  }
+  function sPers(m) { var x = m && m.p && S.pers && S.pers[m.p]; return x ? x.nome.split(/\s+/)[0] : ""; }
+  function sFix(d) { ["conti", "cat", "mov", "pers"].forEach(function (k) { d[k] = d[k] || {}; }); return (d.v || 1) < 2 ? sUpgrade(d) : d; }
   async function sRead() { var j = await lGet("spese"); return { sha: j.sha || null, d: j.content ? sFix(await decrypt(j.content, lKey())) : sEmpty() }; }
   async function loadSpese() {
     if (DEMO) { S = S || sDemo(); SERR = ""; }
@@ -4894,7 +4924,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return sCats().sort(function (a, b) { var x = k(a), y = k(b); return x < y ? 1 : x > y ? -1 : 0; });
   }
   function sCol(c) { return SCOL[c] || "var(--c8)"; }
-  function sIcon(ic, col) { return '<span class="cic" style="--k:' + col + '">' + ico(IC[ic] ? ic : "tag") + "</span>"; }
+  function sIcon(ic, col, full) { return '<span class="cic' + (full ? " ct" : "") + '" style="--k:' + col + '">' + ico(IC[ic] ? ic : "tag") + "</span>"; }
   // "12,50", "1.234,56", "1234.5" -> centesimi; null se non e' un importo
   function sCents(v, neg) {
     var s = String(v == null ? "" : v).replace(/[\s\u20ac']/g, "").replace(/^\u2212/, "-"), m = /^-/.test(s); if (m) { if (!neg) return null; s = s.slice(1); }
@@ -4942,11 +4972,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function sRowM(m) {
     var d = new Date(+m.d.slice(0, 4), +m.d.slice(5, 7) - 1, +m.d.slice(8, 10)), wd = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"][d.getDay()], yr = sPer().k === "t" ? " " + m.d.slice(2, 4) : "";
-    return '<button type="button" class="s-m" data-smov="' + esc(m.id) + '"><span class="d num"><i>' + wd + "</i>" + dm(m.d).replace(/^0/, "") + yr + '</span><span class="n">' + esc(m.n || "") + '</span><b class="num">' + eur(m.a) + "</b></button>";
+    return '<button type="button" class="s-m" data-smov="' + esc(m.id) + '"><span class="d num"><i>' + wd + "</i>" + dm(m.d).replace(/^0/, "") + yr + '</span><span class="n">' + esc(m.n || "") + "</span>" + (sPers(m) ? '<span class="w">' + esc(sPers(m)) + "</span>" : "") + '<b class="num">' + eur(m.a) + "</b></button>";
   }
   function sGroup(id, c, ms, tot, all) {
     var open = !!(state.sopen || {})[id], inn = id === "+", col = inn ? "var(--up)" : sCol(c.c), pc = all ? Math.round(100 * tot / all) : 0;
-    return '<div class="s-g' + (open ? " open" : "") + '" style="--k:' + col + '"><button type="button" class="s-gh" data-sgroup="' + esc(id) + '" aria-expanded="' + open + '">' + sIcon(c.ic, col) + '<span class="t">' + esc(c.nome) + '</span><span class="q num" aria-label="' + ms.length + (ms.length === 1 ? " voce" : " voci") + '">' + ms.length + '</span><span class="p num">' + (inn ? "" : (pc || "&lt;1") + "%") + '</span><b class="num ' + (inn ? "up" : "") + '">' + (inn ? "+" : "\u2212") + eur(tot) + '</b><span class="l-chev">' + ico("chev") + "</span></button>" +
+    return '<div class="s-g' + (open ? " open" : "") + '" style="--k:' + col + '"><button type="button" class="s-gh" data-sgroup="' + esc(id) + '" aria-expanded="' + open + '">' + sIcon(c.ic, col, !inn) + '<span class="t">' + esc(c.nome) + '</span><span class="q num" aria-label="' + ms.length + (ms.length === 1 ? " voce" : " voci") + '">' + ms.length + '</span><span class="p num">' + (inn ? "" : (pc || "&lt;1") + "%") + '</span><b class="num ' + (inn ? "up" : "") + '">' + (inn ? "+" : "\u2212") + eur(tot) + '</b><span class="l-chev">' + ico("chev") + "</span></button>" +
       (open ? '<div class="s-ml">' + ms.map(sRowM).join("") + "</div>" : "") + "</div>";
   }
   function sConto(id) {
@@ -4974,21 +5004,24 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return '<button type="button" class="s-pk" data-spk' + (n > 2 ? ' aria-expanded="' + !!open + '"' : "") + ' aria-label="Conto ' + esc(S.conti[cid].nome) + ': tocca per cambiarlo">' + nm + '<span class="ch">Cambia' + ico(n > 2 ? "chev" : "repeat") + "</span></button>" +
       (open ? '<div class="s-pl" role="group" aria-label="Scegli il conto">' + cs.map(function (c) { return '<button type="button" data-sfc="' + esc(c.id) + '" aria-pressed="' + (c.id === cid) + '"><span>' + esc(c.nome) + "</span>" + (c.id === sPref() ? ico("star", "st") : "") + (c.id === cid ? ico("check", "ok") : "") + "</button>"; }).join("") + "</div>" : "");
   }
+  // categorie del conto: tutte, tranne quelle tolte nelle sue impostazioni (conto.no); una categoria nuova vale subito per tutti
+  function sAllow(cid, k) { var c = S.conti[cid]; return !(c && c.no && c.no.indexOf(k) >= 0); }
+  function sTile(c, at, on) { return '<button type="button" ' + at + '="' + esc(c.id) + '" aria-pressed="' + on + '" style="--k:' + sCol(c.c) + '">' + sIcon(c.ic, sCol(c.c), true) + "<span" + (c.nome.split(" ").some(function (w) { return w.length > 11; }) ? ' class="long"' : "") + ">" + esc(c.nome) + "</span></button>"; }
+  function sKeep() { if (SF.k && !sAllow(SF.c, SF.k)) SF.k = ""; }   // cambiando conto si lascia la categoria che li' non c'e'
   function sMovForm(id) {
     var st = sState(); if (st) return st;
     var ec = id && S.mov[id] && S.mov[id].c, cs = sConti().filter(function (c) { return !c.arch || c.id === ec; }); if (!cs.length) return sHome();
     if (id && !S.mov[id]) return backBtn() + '<div class="msg">Questo movimento non c\u2019\u00e8 pi\u00f9.</div>';
     if (!SF || SF.id !== (id || null)) SF = sNewMov(id);
     if (!cs.some(function (c) { return c.id === SF.c; })) SF.c = sPref() || cs[0].id;
-    var f = SF, dis = SBUSY ? " disabled" : "";
+    var f = SF, dis = SBUSY ? " disabled" : "", ek = id && S.mov[id].k;   // la categoria che la voce ha gia' resta tra le scelte
     return (id ? backBtn() : "") + sRO() + '<div class="card meet l-form s-form">' + sPick(cs, f.c) +
       '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" +
       '<div><label for="sf-a">Importo</label><span class="op-i s-amt"><input class="l-in big num" id="sf-a" data-sf="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
       '<div><label for="sf-n">Descrizione (facoltativa)</label><input class="l-in" id="sf-n" data-sf="n" maxlength="120" autocomplete="off" placeholder="' + (f.t === "in" ? "Es. Stipendio" : "Es. Supermercato") + '" value="' + esc(f.n) + '"></div>' +
-      (f.t === "out" ? '<div><label id="sf-kl">Categoria</label><div class="s-cats" role="group" aria-labelledby="sf-kl">' + sCatsRec().map(function (c) {
-        return '<button type="button" data-sfk="' + esc(c.id) + '" aria-pressed="' + (f.k === c.id) + '" style="--k:' + sCol(c.c) + '">' + sIcon(c.ic, sCol(c.c)) + "<span>" + esc(c.nome) + "</span></button>"; }).join("") +
-        '<button type="button" class="new" data-skedit="" data-forform>' + sIcon("plus", "var(--accent)") + "<span>Nuova</span></button></div></div>" : "") +
-      '<div><label for="sf-d">Data</label><input class="l-in" id="sf-d" data-sf="d" type="date" value="' + esc(f.d) + '"></div>' +
+      (f.t === "out" ? '<div><label id="sf-kl">Categoria</label><div class="s-cats" role="group" aria-labelledby="sf-kl">' + sCatsRec().filter(function (c) { return sAllow(f.c, c.id) || (ek === c.id && f.c === ec); }).map(function (c) { return sTile(c, "data-sfk", f.k === c.id); }).join("") +
+        "</div></div>" : "") +
+      '<div><label for="sf-d">Data' + (id && sPers(S.mov[id]) ? '<span class="s-by">inserita da <b>' + esc(sPers(S.mov[id])) + "</b></span>" : "") + "</label>" + '<input class="l-in" id="sf-d" data-sf="d" type="date" value="' + esc(f.d) + '"></div>' +
       (f.err ? '<div class="msg err" role="alert">' + esc(f.err) + "</div>" : "") +
       '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-sfdel title="Elimina" aria-label="Elimina il movimento"' + dis + ">" + ico("trash") + "</button>" : "") +
       '<button type="button" class="l-btn" data-sfsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : f.t === "in" ? "Salva l\u2019entrata" : "Salva la spesa") + "</button></div></div>";
@@ -5002,7 +5035,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.d)) return sErr(f, "Scegli una data.", "sf-d");
     f.err = "";
     var id = f.id || f.nid, now = new Date().toISOString(), rec = { c: f.c, t: f.t, k: f.t === "out" ? f.k : "", a: a, d: f.d, n: f.n.trim() };
-    sDo(function (cur) { var old = cur.mov[id] || {}; rec.x = old.x || now; if (rec.k && rec.k !== old.k && cur.cat[rec.k]) cur.cat[rec.k].u = now; cur.mov[id] = rec; }, f.id ? "Modifiche salvate" : f.t === "in" ? "Entrata salvata" : "Spesa salvata", function () {
+    sDo(function (cur) { var old = cur.mov[id] || {}; rec.x = old.x || now; var who = f.id ? old.p : sWho(cur); if (who) rec.p = who; if (rec.k && rec.k !== old.k && cur.cat[rec.k]) cur.cat[rec.k].u = now; cur.mov[id] = rec; }, f.id ? "Modifiche salvate" : f.t === "in" ? "Entrata salvata" : "Spesa salvata", function () {
       opt("conto", f.c); SF = null;
       if (!f.id && (state.sper || "m") !== "t") state.sday = f.d.slice(0, 7);   // si apre sul mese della voce appena aggiunta
       sBack(f.c);
@@ -5018,15 +5051,18 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 
   // ---- conto: nome e saldo iniziale
   function sTog(k, ic, t, m, on) { return '<button type="button" class="l-toggle" role="switch" data-sct="' + k + '" aria-checked="' + !!on + '">' + ico(ic) + '<span class="l-sbody"><span class="t">' + t + '</span><span class="m">' + m + '</span></span><span class="l-sw" aria-hidden="true"></span></button>'; }
+  function sNo(c) { return (c && c.no || []).filter(function (k) { return S.cat[k]; }).sort(); }
   function sAccForm(id) {
     var st = sState(); if (st) return st;
     id = id || null; var c = id && S.conti[id];
-    if (!SC || SC.id !== id) SC = { id: id, nid: rid(), nome: c ? c.nome : "", s: c && c.s ? sPlain(c.s) : "", pref: id ? S.pref === id : !sPref(), arch: !!(c && c.arch), err: "" };
+    if (!SC || SC.id !== id) SC = { id: id, nid: rid(), nome: c ? c.nome : "", s: c && c.s ? sPlain(c.s) : "", pref: id ? S.pref === id : !sPref(), arch: !!(c && c.arch), no: sNo(c), err: "" };
     var dis = SBUSY ? " disabled" : "";
+    var all = sCats();
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + head("wallet", id ? "Modifica il conto" : "Nuovo conto") +
       '<div><label for="sc-nome">Nome</label><input class="l-in" id="sc-nome" data-sc="nome" maxlength="40" autocomplete="off" placeholder="Es. Famiglia" value="' + esc(SC.nome) + '"></div>' +
       '<div><label for="sc-s">Saldo iniziale (facoltativo)</label><span class="op-i"><input class="l-in num" id="sc-s" data-sc="s" type="text" inputmode="text" autocomplete="off" placeholder="0,00" value="' + esc(SC.s) + '"><i>\u20ac</i></span></div>' +
       sTog("pref", "star", "Predefinito", "gi\u00e0 scelto quando aggiungi una voce", SC.pref) + (id ? sTog("arch", "archive", "Archiviato", "spostato tra i conti archiviati", SC.arch) : "") +
+      '<div><div class="s-kh"><label id="sc-kl">Categorie <b>' + (all.length - SC.no.length) + " di " + all.length + '</b></label><button type="button" data-scall>' + (SC.no.length ? "Tutte" : "Nessuna") + '</button></div><div class="s-cats s-pickk" role="group" aria-labelledby="sc-kl">' + all.map(function (c) { return sTile(c, "data-sck", SC.no.indexOf(c.id) < 0); }).join("") + "</div></div>" +
       (SC.err ? '<div class="msg err" role="alert">' + esc(SC.err) + "</div>" : "") + '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-scdel title="Elimina" aria-label="Elimina il conto"' + dis + ">" + ico("trash") + "</button>" : "") +
       '<button type="button" class="l-btn" data-scsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : "Crea il conto") + "</button></div></div>";
   }
@@ -5036,8 +5072,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!nome) return sErr(f, "Scrivi il nome del conto.", "sc-nome");
     if (sSame(S.conti, id, nome)) return sErr(f, "C\u2019\u00e8 gi\u00e0 un conto con questo nome.", "sc-nome");
     if (v == null) return sErr(f, "Il saldo iniziale non \u00e8 un importo valido.", "sc-s");
+    if (f.no.length && f.no.length >= sCats().length) return sErr(f, "Lascia almeno una categoria.");
     f.err = ""; var now = new Date().toISOString();
-    sDo(function (cur) { cur.conti[id] = { nome: nome, s: v, creato: (cur.conti[id] || {}).creato || now }; if (f.arch) cur.conti[id].arch = 1; if (f.pref) cur.pref = id; else if (cur.pref === id) delete cur.pref; }, f.id ? "Conto aggiornato" : "Conto creato", function () { SC = null; if (f.id) history.back(); else { opt("conto", id); sOpen(id); } });
+    sDo(function (cur) { cur.conti[id] = { nome: nome, s: v, creato: (cur.conti[id] || {}).creato || now }; if (f.arch) cur.conti[id].arch = 1; if (f.no.length) cur.conti[id].no = f.no; if (f.pref) cur.pref = id; else if (cur.pref === id) delete cur.pref; }, f.id ? "Conto aggiornato" : "Conto creato", function () { SC = null; if (f.id) history.back(); else { opt("conto", id); sOpen(id); } });
   }
   async function sAccDel() {
     var id = SC.id, c = S.conti[id], n = sMov(id).length; if (!c || SBUSY) return;
@@ -5052,7 +5089,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var st = sState(); if (st) return st;
     var n = {}; sMov().forEach(function (m) { if (m.t !== "in") n[m.k] = (n[m.k] || 0) + 1; });
     return sRO() + '<div class="s-cl">' + sCats().map(function (c) {
-      return '<button type="button" class="card s-c" data-skedit="' + esc(c.id) + '">' + sIcon(c.ic, sCol(c.c)) + '<span class="b"><span class="t">' + esc(c.nome) + '</span><span class="sub">' + (n[c.id] ? n[c.id] + (n[c.id] === 1 ? " spesa" : " spese") : "non usata") + "</span></span>" + ico("edit") + "</button>";
+      return '<button type="button" class="card s-c" data-skedit="' + esc(c.id) + '">' + sIcon(c.ic, sCol(c.c), true) + '<span class="b"><span class="t">' + esc(c.nome) + '</span><span class="sub">' + (n[c.id] ? n[c.id] + (n[c.id] === 1 ? " spesa" : " spese") : "non usata") + "</span></span>" + ico("edit") + "</button>";
     }).join("") + '</div><button type="button" class="l-btn ghost s-new" data-skedit="">' + ico("plus") + "Nuova categoria</button>";
   }
   function sCatForm(id) {
@@ -5061,7 +5098,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!SK || SK.id !== id) SK = { id: id, nid: rid(), nome: c ? c.nome : "", ic: c ? c.ic : "tag", c: c ? c.c : sFree(), err: "" };
     var f = SK, dis = SBUSY ? " disabled" : "";
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + head("tag", id ? "Modifica la categoria" : "Nuova categoria") +
-      '<div><label for="sk-nome">Nome</label><div class="s-prev">' + sIcon(f.ic, sCol(f.c)) + '<input class="l-in" id="sk-nome" data-sk="nome" maxlength="24" autocomplete="off" placeholder="Es. Benzina" value="' + esc(f.nome) + '"></div></div>' +
+      '<div><label for="sk-nome">Nome</label><div class="s-prev">' + sIcon(f.ic, sCol(f.c), true) + '<input class="l-in" id="sk-nome" data-sk="nome" maxlength="24" autocomplete="off" placeholder="Es. Benzina" value="' + esc(f.nome) + '"></div></div>' +
       '<div><label id="sk-cl">Colore</label><div class="s-cols" role="group" aria-labelledby="sk-cl">' + SCOL.map(function (x, i) { return '<button type="button" data-skc="' + i + '" aria-pressed="' + (f.c === i) + '" aria-label="' + SCOLN[i] + '" style="--k:' + x + '"></button>'; }).join("") + "</div></div>" +
       '<div><label id="sk-il">Icona</label><div class="s-ics" role="group" aria-labelledby="sk-il" style="--k:' + sCol(f.c) + '">' + SPICK.map(function (x, i) { return '<button type="button" data-ski="' + x + '" aria-pressed="' + (f.ic === x) + '" aria-label="Icona ' + (i + 1) + '">' + ico(x) + "</button>"; }).join("") + "</div></div>" +
       (f.err ? '<div class="msg err" role="alert">' + esc(f.err) + "</div>" : "") + '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-skdel title="Elimina" aria-label="Elimina la categoria"' + dis + ">" + ico("trash") + "</button>" : "") +
@@ -5073,7 +5110,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!nome) return sErr(f, "Scrivi il nome della categoria.", "sk-nome");
     if (sSame(S.cat, id, nome)) return sErr(f, "C\u2019\u00e8 gi\u00e0 una categoria con questo nome.", "sk-nome");
     f.err = "";
-    sDo(function (cur) { var u = f.id ? (cur.cat[id] || {}).u : new Date().toISOString(); cur.cat[id] = { nome: nome, ic: f.ic, c: f.c }; if (u) cur.cat[id].u = u; }, f.id ? "Categoria aggiornata" : "Categoria creata", function () { SK = null; if (SKBACK && SF) SF.k = id; SKBACK = false; history.back(); });
+    sDo(function (cur) { var u = f.id ? (cur.cat[id] || {}).u : new Date().toISOString(); cur.cat[id] = { nome: nome, ic: f.ic, c: f.c }; if (u) cur.cat[id].u = u; }, f.id ? "Categoria aggiornata" : "Categoria creata", function () { SK = null; history.back(); });
   }
   async function sCatDel() {
     var id = SK.id, c = S.cat[id], n = sMov().filter(function (m) { return m.k === id; }).length; if (!c || SBUSY) return;
@@ -5085,11 +5122,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     var v = state.view, o;
     if (!S) return false;
     if (v === "s-edit" && SF && SF.id && S.mov[SF.id]) { o = sNewMov(SF.id); return ["c", "t", "k", "a", "d", "n"].some(function (k) { return SF[k] !== o[k]; }); }
-    if (v === "s-cedit" && SC) { o = S.conti[SC.id] || { nome: "", s: 0 }; return (SC.id && (SC.pref !== (S.pref === SC.id) || SC.arch !== !!o.arch)) || SC.nome !== o.nome || SC.s !== (o.s ? sPlain(o.s) : ""); }
+    if (v === "s-cedit" && SC) { o = S.conti[SC.id] || { nome: "", s: 0 }; return (SC.id && (SC.pref !== (S.pref === SC.id) || SC.arch !== !!o.arch)) || SC.nome !== o.nome || SC.s !== (o.s ? sPlain(o.s) : "") || SC.no.join() !== sNo(o).join(); }
     if (v === "s-kedit" && SK) { o = S.cat[SK.id]; return o ? SK.nome !== o.nome || SK.ic !== o.ic || SK.c !== o.c : !!SK.nome.trim(); }
     return false;
   }
-  function sDrop() { var v = state.view; if (v === "s-edit" || (v === "s-new" && SF && !SF.a && !SF.n)) SF = null; if (v === "s-cedit") SC = null; if (v === "s-kedit") { SK = null; SKBACK = false; } }
+  function sDrop() { var v = state.view; if (v === "s-edit" || (v === "s-new" && SF && !SF.a && !SF.n)) SF = null; if (v === "s-cedit") SC = null; if (v === "s-kedit") SK = null; }
   $("view").addEventListener("click", function (e) {
     if (!/^s-/.test(state.view)) return;
     function at(n) { var x = e.target.closest("[" + n + "]"); return x && !x.disabled ? x : null; }
@@ -5098,16 +5135,21 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (SBUSY) return;
     if ((x = at("data-sconto"))) { state.sopen = {}; state.sday = null; go("s-conto", x.getAttribute("data-sconto")); return; }
     if ((x = at("data-scedit"))) { SC = null; go("s-cedit", x.getAttribute("data-scedit") || null); return; }
-    if ((x = at("data-skedit"))) { SK = null; SKBACK = x.hasAttribute("data-forform"); go("s-kedit", x.getAttribute("data-skedit") || null); return; }
+    if ((x = at("data-skedit"))) { SK = null; go("s-kedit", x.getAttribute("data-skedit") || null); return; }
     if (at("data-sunarch")) { sUnarch(state.conid); return; }
     if ((x = at("data-spref"))) { var pi = x.getAttribute("data-spref"); if (S.pref !== pi) sDo(function (cur) { if (cur.conti[pi]) cur.pref = pi; }, S.conti[pi].nome + " \u00e8 il conto predefinito", render); return; }
-    if ((x = at("data-sfc"))) { SF.c = x.getAttribute("data-sfc"); state.spick = false; render(); sPkFocus(); return; }
+    if ((x = at("data-sfc"))) { SF.c = x.getAttribute("data-sfc"); sKeep(); state.spick = false; render(); sPkFocus(); return; }
     if (at("data-spk")) {
       var ec = SF.id && S.mov[SF.id] && S.mov[SF.id].c, ot = sConti().filter(function (c) { return (!c.arch || c.id === ec) && c.id !== SF.c; });
-      if (ot.length === 1) SF.c = ot[0].id; else state.spick = !state.spick;
+      if (ot.length === 1) { SF.c = ot[0].id; sKeep(); } else state.spick = !state.spick;
       render(); sPkFocus(); return;
     }
     if (at("data-sarch")) { state.sarch = !state.sarch; render(); var ah = document.querySelector("[data-sarch]"); if (ah) ah.focus({ preventScroll: true }); return; }
+    if (at("data-scall")) { SC.no = SC.no.length ? [] : sCats().map(function (c) { return c.id; }).sort(); SC.err = ""; render(); return; }
+    if ((x = at("data-sck"))) {
+      var kk = x.getAttribute("data-sck"), ki = SC.no.indexOf(kk); if (ki < 0) SC.no.push(kk); else SC.no.splice(ki, 1); SC.no.sort(); SC.err = ""; render();
+      var kb = document.querySelector('[data-sck="' + kk + '"]'); if (kb) kb.focus({ preventScroll: true }); return;
+    }
     if ((x = at("data-sct"))) { var ck = x.getAttribute("data-sct"); SC[ck] = !SC[ck]; if (SC[ck]) SC[ck === "pref" ? "arch" : "pref"] = false; render(); var cb = document.querySelector('[data-sct="' + ck + '"]'); if (cb) cb.focus({ preventScroll: true }); return; }   // un conto archiviato non puo' essere il predefinito
     if ((x = at("data-smov"))) { SF = null; go("s-edit", x.getAttribute("data-smov")); return; }
     if ((x = at("data-sgroup"))) { var g = x.getAttribute("data-sgroup"), o = Object.assign({}, state.sopen); o[g] = !o[g]; state.sopen = o; render(); [].forEach.call(document.querySelectorAll("[data-sgroup]"), function (b) { if (b.getAttribute("data-sgroup") === g) b.focus({ preventScroll: true }); }); return; }
