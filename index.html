@@ -183,12 +183,15 @@ button.tile:hover { border-color: var(--accent); }
 .tile .big { font-size: 24px; font-weight: 500; }
 .tile.soon { color: var(--muted); border-style: dashed; }
 .tile.soon .ic { background: var(--track); color: var(--muted); box-shadow: none; border: 1px dashed var(--line); }
+.tile > .tm { display: none; }
 /* sul telefono i riquadri dell'Hub sono piu' bassi (23/12/2026): il numero grande sta accanto al titolo */
 @media (max-width: 559px) {
   .hub { gap: 9px; }
   .tile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 9px 12px; font-size: 14px; line-height: 1.4; }
   .tile > :not(.art) { grid-column: 1 / -1; min-width: 0; } .tile > .top:not(.art) { grid-column: 1; margin-bottom: 4px; }
   .tile > .big:not(.art) { grid-column: 2; grid-row: 1; margin-bottom: 4px; text-align: right; font-size: 21px; line-height: 1.2; white-space: nowrap; }
+  .tile.has-m > :not(.art):not(.top):not(.big):not(.tm) { display: none; }
+  .tile > .tm:not(.art) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tile > .tm1:not(.art) { display: flex; gap: 14px; } .tm1 > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .tm1 b { font-weight: 600; } .tm1 small { font-size: 12px; }
   .tile .ic { width: 34px; height: 34px; border-radius: 10px; } .tile .ic svg { width: 19px; height: 19px; }
 }
 .hright { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
@@ -932,7 +935,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 .s-bar .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; } .s-bar .nm > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-bar .nm .i { width: 18px; height: 18px; flex: none; vertical-align: 0; color: var(--accent); }
 .s-bar b { white-space: nowrap; font-variant-numeric: tabular-nums; } .s-bar .l-ib { height: 34px; min-height: 34px; width: 36px; } 
 
-.s-acl { padding: 0; overflow: hidden; max-width: 760px; } #view.ln .s-acl > .shead:first-child { margin: 0; padding: 6px 7px 6px 12px; } .s-acl .shead .l-btn { margin-left: auto; min-height: 32px; padding: 3px 12px; font-size: 13px; font-family: inherit; letter-spacing: normal; text-transform: none; } .s-acl .shead .l-btn .i { width: 14px; height: 14px; color: inherit; } .s-none { padding: 14px 12px; }
+.s-acl { padding: 0; overflow: hidden; } #view.ln .s-acl > .shead:first-child { margin: 0; padding: 6px 7px 6px 12px; } .s-acl .shead .l-btn { margin-left: auto; min-height: 32px; padding: 3px 12px; font-size: 13px; font-family: inherit; letter-spacing: normal; text-transform: none; } .s-acl .shead .l-btn .i { width: 14px; height: 14px; color: inherit; } .s-none { padding: 14px 12px; }
 .s-acr { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 3px 7px 3px 4px; } .s-acr + .s-acr { border-top: 1px solid var(--line); } .s-acr .st { flex: none; width: 38px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 9px; } .s-acr .st .i { width: 19px; height: 19px; vertical-align: 0; } .s-acr .st.on { color: #E0A100; } .s-acr .st.on .i { fill: currentColor; }
 .s-acr .bd { flex: 1; min-width: 0; min-height: 40px; text-align: left; } .s-acr .bd .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-acr .bd .sub { display: block; font-size: 12px; line-height: 1.3; } .s-acr > b { font-size: 14.5px; font-weight: 600; white-space: nowrap; margin-right: 6px; } .s-acr .l-ib { height: 36px; min-height: 36px; width: 36px; } .s-acr.arch .t, .s-acr.arch > b { color: var(--muted); }
 button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { padding-right: 12px; } .s-gb .ch { flex: none; width: 26px; display: grid; place-items: center; color: var(--accent); } .s-gb .ch .i { width: 17px; height: 17px; transition: transform .15s; } .s-gb[aria-expanded] .ch .i { transform: rotate(90deg); } .s-gb[aria-expanded="true"] .ch .i { transform: rotate(-90deg); }
@@ -975,7 +978,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
 .s-ics { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; } .s-ics button { height: 42px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: var(--opt); } .s-ics .i { width: 20px; height: 20px; vertical-align: 0; } .s-ics button[aria-pressed="true"] { color: #1D1D22; background: var(--k); box-shadow: 0 0 0 2px var(--accent); }
 .s-cl { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; } .s-c { display: grid; grid-template-columns: 34px minmax(0, 1fr) 15px; gap: 9px; align-items: center; padding: 8px 10px; text-align: left; } .s-c > .i { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
 @media (max-width: 400px) { .s-bar { gap: 8px; } .s-bar .s-io + .s-io { padding-left: 8px; } }
-@media (max-width: 350px) { .s-bar .nm .i { display: none; } .s-gh .p { display: none; } .s-gh > b { margin-left: auto; } .s-bar .s-io b { font-size: 13px; } .s-cats button { font-size: 11px; padding-left: 1px; padding-right: 1px; } .s-cats .long { font-size: 8.5px; } }
+@media (max-width: 350px) { .tm1 small { display: none; } .s-bar .nm .i { display: none; } .s-gh .p { display: none; } .s-gh > b { margin-left: auto; } .s-bar .s-io b { font-size: 13px; } .s-cats button { font-size: 11px; padding-left: 1px; padding-right: 1px; } .s-cats .long { font-size: 8.5px; } }
 </style>
 </head>
 <body>
@@ -1459,11 +1462,21 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     crypto: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 26 L58 14" stroke-width="1.8" stroke-opacity=".6"/><path d="M18 26 L40 58" stroke-width="1.8" stroke-opacity=".6"/><path d="M58 14 L92 34" stroke-width="1.8" stroke-opacity=".6"/><path d="M40 58 L92 34" stroke-width="1.8" stroke-opacity=".6"/><path d="M58 14 L40 58" stroke-width="1.8" stroke-opacity=".6"/><circle cx="18" cy="26" r="5" fill="black" fill-opacity=".5"/><circle cx="58" cy="14" r="5" fill="black" fill-opacity=".5"/><circle cx="40" cy="58" r="5" fill="black" fill-opacity=".5"/><circle cx="92" cy="34" r="5" fill="black" fill-opacity=".5"/><circle cx="150" cy="70" r="40" fill="black" fill-opacity=".16"/><circle cx="150" cy="70" r="31" stroke-width="2"/><path d="M141 52 V88 M141 52 H154 A8.5 8.5 0 0 1 154 69 H141 M141 69 H156 A9.5 9.5 0 0 1 156 88 H141 M147 46 V52 M147 88 V94" stroke-width="4"/><circle cx="88" cy="96" r="22" fill="black" fill-opacity=".12"/><circle cx="88" cy="96" r="16" stroke-width="2"/><path d="M83 88 H94 M83 96 H93 M83 104 H94 M86 88 V104" stroke-width="2.5"/></svg>',
     luoghi: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="26" r="13" fill="black" fill-opacity=".35" stroke="none"/><path d="M0 120 L46 62 L70 86 L112 34 L158 92 L180 74 L200 92 V120z" fill="black" fill-opacity=".2"/><path d="M104 44 L112 34 L121 46" stroke-width="2.5"/><path d="M12 112 C44 100 52 116 84 104 S128 84 146 92" stroke-dasharray="2 8" stroke-width="3.5"/><path d="M146 92 c-9 -9 -13 -15 -13 -21 a13 13 0 0 1 26 0 c0 6 -4 12 -13 21z" fill="black" fill-opacity=".55"/><circle cx="146" cy="71" r="4.5" fill="black" stroke="none"/></svg>'
   };
+  // sul telefono ogni riquadro ha due righe (27/12/2026): mini() da' i dati della prima e la seconda, sempre con la data dell'ultimo aggiornamento
+  function hidden() { return '<span class="masked" aria-label="nascosto">\u2022\u2022\u2022\u2022</span>'; }
+  function miniAmt(t, v, p) { return t + " " + (SHOW_AMT ? '<b class="num ' + cls(v) + '">' + amt(smoney(v)) + '</b><small class="num ' + cls(v) + '"> ' + pct(p, 1) + "</small>" : hidden()); }
+  function miniCap(s) { return s ? [].concat(s.day_change != null ? miniAmt("Giorno", s.day_change, s.day_change_pct) : [], s.pnl_pct != null ? miniAmt("P&amp;L", s.pnl, s.pnl_pct) : []) : []; }
+  function dayOf(iso) { var d = new Date(iso); return isNaN(d) ? String(iso).slice(0, 10) : sIso(d); }
+  function lUpd() { return lAll().reduce(function (m, p) { var x = p.aggiornato || p.creato || ""; return x > m ? x : m; }, ""); }
+  function sUpd() { return Object.keys(S.mov).reduce(function (m, id) { var x = String(S.mov[id].x || ""); return x > m ? x : m; }, ""); }
   var SERVICES = [
     { id: "portfolio", name: "Portafoglio", view: "home",
       tabs: [["home", "Panoramica", "chart"], ["assets", "Titoli", "list"], ["pac", "PAC", "repeat"], ["trades", "Operazioni", "swap"], ["history", "Storico", "history"]],
       sub: function () { return "dati al " + dmy(D.summary.date); },
       foot: function () { return "Aggiornato il " + updated((D.meta || {}).updated_portfolio || (D.meta || {}).updated); },
+      mini: function () {
+        var s = D.summary; return [miniCap(s), pfLate() ? '<span style="color:var(--c3)">' + ico("alert") + " Dati fermi al " + dmy(s.date) + "</span>" : "Dati al " + dmy(s.date) + " \u00b7 Interactive Brokers"];
+      },
       tile: function () {
         var s = D.summary;
         if (!SHOW_AMT) return maskTile(s.day_change != null, true, pfLate() ? "Dati fermi al " + dmy(s.date) : "Interactive Brokers · dati al " + dmy(s.date));
@@ -1477,6 +1490,11 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
              ["c-spese", "Quote e spese", "euro"], ["c-norme", "Regolamento", "book"]],
       sub: function () { return "Coto Real" + (C().meta.last_delivery ? " · aggiornato il " + dmy(C().meta.last_delivery) : ""); },
       foot: function () { return ""; },
+      mini: function () {
+        var s = C().summary, n = s && s.next_deadline; if (!s) return null;
+        return [[n ? "Scade il <b>" + dmy(n.scadenza) + "</b> \u00b7 " + esc(n.oggetto || "") : "Nessuna scadenza in arrivo"],
+          (s.last_delivery ? "Aggiornato il " + dmy(s.last_delivery) + " \u00b7 " : "") + s.to_read + " da leggere \u00b7 " + s.open_cases + (s.open_cases === 1 ? " pratica" : " pratiche")];
+      },
       tile: function () {
         var s = C().summary;
         if (!s) return '<div class="sub">In attesa della prima consegna della routine.</div>';
@@ -1490,30 +1508,44 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       tabs: [["k-home", "Panoramica", "chart"], ["k-moves", "Movimenti", "swap"], ["k-hist", "Storico", "history"]],
       sub: function () { var s = K().summary; return s ? "dati al " + dmy(s.date) : ""; },
       foot: function () { return (K().meta || {}).updated ? "Aggiornato il " + updated(K().meta.updated) : ""; },
+      mini: function () {
+        var s = K().summary; if (!s) return null; return [miniCap(s), "Dati al " + dmy(s.date) + " \u00b7 Kraken \u00b7 " + s.positions.length + " crypto"];
+      },
       tile: function () {
         var s = K().summary;
         if (!s) return '<div class="sub">In attesa del primo aggiornamento da Kraken.</div>';
-        if (!SHOW_AMT) return maskTile(s.day_change != null, s.pnl_pct != null, "Kraken · " + s.positions.length + " crypto");
+        if (!SHOW_AMT) return maskTile(s.day_change != null, s.pnl_pct != null, "Kraken · " + s.positions.length + " crypto · dati al " + dmy(s.date));
         return '<div class="big num">' + amt(money(s.total)) + "</div>" +
           (s.day_change != null ? '<div class="num ' + cls(s.day_change) + '">' + amt(smoney(s.day_change)) + " (" + pct(s.day_change_pct) + ") ultimo giorno</div>" : "") +
           (s.pnl_pct != null ? '<div class="num ' + cls(s.pnl) + '">P&amp;L ' + amt(smoney(s.pnl)) + " (" + pct(s.pnl_pct) + ")</div>" : "") +
-          '<div class="sub">Kraken · ' + s.positions.length + (s.positions.length === 1 ? " crypto" : " crypto") + "</div>";
+          '<div class="sub">Kraken · ' + s.positions.length + " crypto · dati al " + dmy(s.date) + "</div>";
       } },
     { id: "spese", name: "Spese", view: "s-gest",
       tabs: [["s-gest", "Gestione", "list"], ["s-home", "Conti", "wallet"], ["s-cats", "Categorie", "tag"]],
       sub: function () { return ""; },
       foot: function () { return ""; },
+      mini: function () {
+        var pr = S && sPref(), mm = sIso(new Date()).slice(0, 7), n = S ? sAct().length : 0, up = S && sUpd(); if (!n) return null;
+        var mo = pr ? sMov(pr).filter(function (m) { return m.d.slice(0, 7) === mm; }) : [];
+        return [pr ? [["Entrate", "in", "up"], ["Uscite", "out", "down"]].map(function (x) { return x[0] + " " + (SHOW_AMT ? '<b class="num ' + x[2] + '">' + eur(sSum(mo, x[1])) + "</b>" : hidden()); }) : [n + (n === 1 ? " conto" : " conti")],
+          (up ? "Aggiornato il " + dmy(dayOf(up)) : "Nessun movimento") + (pr ? " \u00b7 " + esc(S.conti[pr].nome) + ", " + MONTHS_L[+mm.slice(5) - 1] : "")];
+      },
       tile: function () {
         if (!S) return '<div class="sub">' + (SERR ? "Non raggiungibili: " + esc(SERR) : "Carico le spese\u2026") + "</div>";
         var cs = sAct(); if (!cs.length) return '<div class="sub">Crea il primo conto e segna spese ed entrate.</div>';
         var pr = sPref(), ms = sMov().filter(function (m) { return !S.conti[m.c].arch; }), mm = sIso(new Date()).slice(0, 7), mo = pr ? sMov(pr).filter(function (m) { return m.d.slice(0, 7) === mm; }) : [], hid = '<span class="masked" aria-label="nascosto">\u2022\u2022\u2022\u2022</span>';
         return (pr ? "<div>" + esc(S.conti[pr].nome) + " \u00b7 " + MONTHS_L[+mm.slice(5) - 1] + '</div><div class="s-tio">' + [["Entrate", "in", "up"], ["Uscite", "out", "down"]].map(function (x) { return "<span>" + x[0] + " " + (SHOW_AMT ? '<b class="num ' + x[2] + '">' + eur(sSum(mo, x[1])) + "</b>" : hid) + "</span>"; }).join("") + "</div>" : "") +
-          '<div class="sub">' + cs.length + (cs.length === 1 ? " conto" : " conti") + (ms.length ? " \u00b7 ultimo movimento " + dm(ms[0].d) : "") + "</div>";
+          '<div class="sub">' + cs.length + (cs.length === 1 ? " conto" : " conti") + (ms.length ? " \u00b7 aggiornato il " + dmy(dayOf(sUpd())) : "") + "</div>";
       } },
     { id: "luoghi", name: "Luoghi", view: "l-home",
       tabs: [["l-home", "Paesi", "globe"], ["l-next", "Viaggio", "van", function () { return L ? lAll().filter(function (p) { return p.prossimo && !p.salta; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
       sub: function () { return "Archivio dei posti da visitare"; },
       foot: function () { return ""; },
+      mini: function () {
+        if (LERR || !L) return null; var s = lStats(), up = lUpd(); if (!s.n) return null;
+        return [[s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " \u00b7 " + (s.n - s.ok) + " da visitare" + (s.next ? " \u00b7 " + s.next + " nel viaggio" : "")],
+          (up ? "Aggiornato il " + dmy(dayOf(up)) + " \u00b7 " : "") + "ultimo: " + esc(s.last.nome)];
+      },
       tile: function () {
         if (LERR) return '<div class="sub">Non raggiungibile: ' + esc(LERR) + "</div>";
         if (!L) return '<div class="sub">Carico i luoghi…</div>';
@@ -1522,7 +1554,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
         return '<div class="big num">' + s.n + ' <span style="font-size:15px;font-weight:400">' + (s.n === 1 ? "luogo" : "luoghi") + "</span></div>" +
           "<div>" + s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " · " + s.ok + (s.ok === 1 ? " visitato" : " visitati") + " · " + (s.n - s.ok) + " da visitare</div>" +
           (s.next ? "<div>" + ico("van", "l-staric") + s.next + " nel viaggio</div>" : "") +
-          (s.last ? '<div class="sub">Ultimo aggiunto: ' + esc(s.last.nome) + "</div>" : "");
+          (s.last ? '<div class="sub">' + (lUpd() ? "Aggiornato il " + dmy(dayOf(lUpd())) + " \u00b7 " : "") + "ultimo: " + esc(s.last.nome) + "</div>" : "");
       } }
   ];
   // l'ultima sezione usata su questo dispositivo viene per prima; le altre restano nel loro ordine (22/12/2026)
@@ -1575,7 +1607,8 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var h = '<div class="hub">', last = lastUsed();
     SERVICES.slice().sort(function (a, b) { return (b.id === last) - (a.id === last); }).forEach(function (sv) {
       var art = ART[sv.id] ? '<span class="art art-' + sv.id + '" aria-hidden="true" style="--art:url(&quot;data:image/svg+xml,' + encodeURIComponent(ART[sv.id]) + '&quot;)"></span>' : "";
-      h += '<button type="button" class="card tile" data-goto="' + sv.view + '">' + art + '<span class="top"><span class="ic ic-' + sv.id + '">' + ICONS[sv.id] + '</span><span class="nm">' + esc(sv.name) + "</span></span>" + sv.tile() + "</button>";
+      var m = sv.mini && sv.mini();
+      h += '<button type="button" class="card tile' + (m ? " has-m" : "") + '" data-goto="' + sv.view + '">' + art + '<span class="top"><span class="ic ic-' + sv.id + '">' + ICONS[sv.id] + '</span><span class="nm">' + esc(sv.name) + "</span></span>" + sv.tile() + (m ? '<div class="tm tm1">' + m[0].map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div><div class="tm sub">' + m[1] + "</div>" : "") + "</button>";
     });
     h += "</div>";
     return h;
@@ -5029,6 +5062,8 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   // categorie del conto: tutte, tranne quelle tolte nelle sue impostazioni (conto.no); una categoria nuova vale subito per tutti
   function sAllow(cid, k) { var c = S.conti[cid]; return !(c && c.no && c.no.indexOf(k) >= 0); }
   function sTile(c, at, on) { return '<button type="button" ' + at + '="' + esc(c.id) + '" aria-pressed="' + on + '" style="--k:' + sCol(c.c) + '">' + sIcon(c.ic, sCol(c.c), true) + "<span" + (c.nome.split(" ").some(function (w) { return w.length > 11; }) ? ' class="long"' : "") + ">" + esc(c.nome) + "</span></button>"; }
+  // modulo aperto da Gestione: scelto un altro conto si torna ai suoi movimenti, con Spesa ed Entrata. Quanto gia' scritto si ritrova
+  function sToList() { if (state.view !== "s-new" || state.from !== "s-gest") return false; state.scid = SF.c; state.spick = false; history.back(); return true; }
   function sKeep() { if (SF.k && !sAllow(SF.c, SF.k)) SF.k = ""; }   // cambiando conto si lascia la categoria che li' non c'e'
   function sMovForm(id) {
     var st = sState(); if (st) return st;
@@ -5164,7 +5199,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if ((x = at("data-skedit"))) { SK = null; go("s-kedit", x.getAttribute("data-skedit") || null); return; }
     if (at("data-sunarch")) { sUnarch(state.conid); return; }
     if ((x = at("data-spref"))) { var pi = x.getAttribute("data-spref"); if (S.pref !== pi) sDo(function (cur) { if (cur.conti[pi]) cur.pref = pi; }, S.conti[pi].nome + " \u00e8 il conto predefinito", render); return; }
-    if ((x = at("data-sfc"))) { if (state.view === "s-gest") state.scid = x.getAttribute("data-sfc"); else { SF.c = x.getAttribute("data-sfc"); sKeep(); } state.spick = false; render(); sPkFocus(); return; }
+    if ((x = at("data-sfc"))) { if (state.view === "s-gest") state.scid = x.getAttribute("data-sfc"); else { SF.c = x.getAttribute("data-sfc"); sKeep(); if (sToList()) return; } state.spick = false; render(); sPkFocus(); return; }
     if ((x = at("data-snew"))) {   // una voce lasciata a meta' si ritrova
       if (!SF || SF.id || (!SF.a && !SF.n)) SF = sNewMov(null);
       SF.t = x.getAttribute("data-snew"); SF.c = sCur(); SF.err = ""; sKeep(); state.sfoc = true; go("s-new"); sFocus(); return;
@@ -5176,7 +5211,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     }
     if (at("data-spk")) {
       var ec = SF.id && S.mov[SF.id] && S.mov[SF.id].c, ot = sConti().filter(function (c) { return (!c.arch || c.id === ec) && c.id !== SF.c; });
-      if (ot.length === 1) { SF.c = ot[0].id; sKeep(); } else state.spick = !state.spick;
+      if (ot.length === 1) { SF.c = ot[0].id; sKeep(); if (sToList()) return; } else state.spick = !state.spick;
       render(); sPkFocus(); return;
     }
     if (at("data-sarch")) { state.sarch = !state.sarch; render(); var ah = document.querySelector("[data-sarch]"); if (ah) ah.focus({ preventScroll: true }); return; }
