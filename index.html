@@ -921,11 +921,11 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 #view[data-sv="hub"] { --font-num: var(--font-ui); }
 @media (min-width: 351px) and (max-width: 430px) { #view .alloc { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; justify-items: stretch; } #view .donut { width: 112px; height: 112px; } #view .legend { gap: 6px; } #view .lg { font-size: 13px; } }
 /* Spese (27/12/2026) */
-.s-bar { position: sticky; top: var(--tabb, 0px); z-index: 12; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 12px; }
+.s-bar { position: sticky; top: var(--tabb, 0px); z-index: 12; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 5px 3px 12px; }
 .s-bar::before { content: ""; position: absolute; z-index: -2; inset: 0 -2px 50%; background: var(--bg); }   /* copre gli angoli quando e' agganciato */
 .s-bar::after { content: ""; position: absolute; z-index: -1; inset: 0; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), color-mix(in srgb, var(--accent) 8%, var(--surface))); box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .5); }
 .s-bar .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; } .s-bar .nm > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-bar .nm .i { width: 18px; height: 18px; flex: none; vertical-align: 0; color: var(--accent); }
-.s-bar b { font-size: 21px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .s-bar .l-ib { height: 36px; min-height: 36px; width: 36px; }
+.s-bar b { font-size: 21px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .s-bar .l-ib { height: 34px; min-height: 34px; width: 36px; } .s-bar > b:last-child { margin-right: 7px; }
 .s-acc > b { font-size: 16px; font-weight: 600; white-space: nowrap; } .s-acc { grid-template-columns: 34px minmax(0, 1fr) auto auto; min-height: 54px; } .s-acc .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-acc .sub { font-size: 12.5px; }
 .s-acc .l-staric { width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; } .s-acc.arch .t, .s-acc.arch > b { color: var(--muted); }
 .s-arh { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 600; } .s-arh > .i { width: 17px; height: 17px; vertical-align: 0; } .s-arh b { font-weight: 600; } .s-arh .l-chev { margin-left: auto; } .s-arh .l-chev .i { transition: transform .15s; } .s-arh[aria-expanded="true"] .l-chev .i { transform: rotate(90deg); }
@@ -938,27 +938,31 @@ html.wk-on, html.wk-on body { overflow: hidden; }
 @media (max-width: 400px) { .hright { gap: 5px; } .hright .chip.icon { padding-left: 7px; padding-right: 7px; } .hright #addsp:not([hidden]) { padding: 0 9px 0 7px; gap: 5px; } }
 @media (max-width: 350px) { .hright { gap: 4px; } .hright #addsp span { display: none; } .hright #addsp:not([hidden]) { padding: 0 8px; } }
 .s-new { align-self: flex-start; }
-.s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .s-two .l-btn { min-height: 44px; } .l-btn.s-out { background: var(--down); } .l-btn.s-inn { background: var(--up); }
+.s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .s-two .l-btn { min-height: 40px; padding-top: 6px; padding-bottom: 6px; } .l-btn.s-out { background: var(--down); } .l-btn.s-inn { background: var(--up); }
 :root[data-theme="dark"] .l-btn.s-out { background: #C2434F; } :root[data-theme="dark"] .l-btn.s-inn { background: #23855C; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .l-btn.s-out { background: #C2434F; } :root:not([data-theme="light"]) .l-btn.s-inn { background: #23855C; } }
-.s-per { display: flex; gap: 8px; max-width: 620px; } .s-per .l-seg { flex: 1 1 0; min-width: 0; gap: 4px; } .s-step { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; } .s-step b { flex: 1; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; } .s-step b::first-letter { text-transform: uppercase; } .s-step .l-ib { height: 38px; width: 36px; } .s-step .l-ib[disabled] { opacity: .35; }
+.s-per { display: flex; gap: 8px; max-width: 520px; } .s-seg, .s-step { height: 34px; min-width: 0; display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.s-seg { flex: 1.1 1 0; padding: 2px; } .s-seg button { flex: 1; min-width: 0; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); } .s-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--accent); font-weight: 650; }
+.s-step { flex: 1 1 0; align-items: center; } .s-step b { flex: 1; text-align: center; font-size: 13px; font-weight: 600; white-space: nowrap; text-transform: capitalize; } .s-step button { width: 34px; height: 100%; display: grid; place-items: center; color: var(--accent); } .s-step button .i { width: 16px; height: 16px; vertical-align: 0; } .s-step .prev .i { transform: rotate(180deg); } .s-step button[disabled] { opacity: .3; }
 .s-tot { display: flex; justify-content: space-between; gap: 10px; padding: 0 2px; font-size: 13px; color: var(--muted); } .s-tot b { margin-left: 4px; font-size: 15px; font-weight: 600; color: var(--fg); } .s-tot b.up { color: var(--up); }
-.s-gs { gap: 8px; } .s-g { padding: 0; overflow: hidden; } .s-gh { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 16px; gap: 10px; align-items: center; width: 100%; padding: 8px 11px; text-align: left; }
-.s-gh .b, .s-c .b { min-width: 0; } .s-gh .t, .s-c .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-gh .sub, .s-c .sub { font-size: 12.5px; line-height: 1.3; }
-.s-gh > b { font-size: 15.5px; font-weight: 600; white-space: nowrap; } .s-gh .l-chev .i { transition: transform .15s; } .s-g.open .s-gh .l-chev .i { transform: rotate(90deg); }
-.s-pc { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: var(--track); overflow: hidden; } .s-pc i { display: block; height: 100%; border-radius: 2px; background: var(--k); }
-.s-ml { border-top: 1px solid var(--line); background: var(--bg); } .s-m { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 16px; gap: 10px; align-items: center; width: 100%; min-height: 42px; padding: 5px 11px; text-align: left; font-size: 14px; } .s-m + .s-m { border-top: 1px solid var(--line); }
-.s-m .d { font-size: 12.5px; color: var(--muted); white-space: nowrap; } .s-m .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-m .n.no { color: var(--muted); } .s-m b { font-weight: 500; white-space: nowrap; }
+.s-gs { padding: 0; overflow: hidden; } .s-g + .s-g { border-top: 1px solid var(--line); } .s-gh { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 9px 4px 10px; text-align: left; }
+.s-gh .cic { width: 28px; height: 28px; border-radius: 8px; } .s-gh .cic .i { width: 16px; height: 16px; } .s-gh .t { min-width: 0; font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .b { min-width: 0; } .s-c .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-c .sub { font-size: 12.5px; line-height: 1.3; }
+.s-gh .q { flex: none; min-width: 19px; padding: 0 5px; border-radius: 9px; background: var(--track); color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 18px; text-align: center; } .s-gh .p { margin-left: auto; font-size: 12.5px; color: var(--muted); } .s-gh > b { min-width: 86px; text-align: right; font-size: 14.5px; font-weight: 600; white-space: nowrap; } .s-gh .l-chev .i { display: block; width: 15px; height: 15px; transition: transform .15s; } .s-g.open .s-gh .l-chev .i { transform: rotate(90deg); }
+.s-g.open .s-gh { background: color-mix(in srgb, var(--k) 9%, transparent); } .s-ml { padding: 2px 0; background: var(--bg); box-shadow: inset 3px 0 0 var(--k); }
+.s-m { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 32px 3px 14px; text-align: left; font-size: 13.5px; line-height: 1.25; } .s-m + .s-m { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--line) 60%, transparent); }
+.s-m .d { flex: none; min-width: 74px; font-size: 12.5px; color: var(--muted); white-space: nowrap; } .s-m .d i { display: inline-block; width: 27px; font-style: normal; opacity: .75; } .s-m .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-m b { font-weight: 500; white-space: nowrap; }
+@media (hover: hover) { .s-gh:hover, .s-m:hover { background: var(--track); } }
 .s-form { display: flex; flex-direction: column; gap: 12px; } #view.ln .s-form > .shead:first-child { margin-bottom: 0; } .s-form .l-in { height: 44px; font-size: 16px; } .s-form input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; }
 .s-form .s-amt .l-in { height: 50px; font-size: 24px; font-weight: 600; } .s-amt i { font-size: 20px; }
 .s-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .s-cats button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 7px 3px 5px; border-radius: 10px; border: 1px solid transparent; background: var(--opt); font-size: 12px; line-height: 1.2; }
 .s-cats button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-cats button[aria-pressed="true"] { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--surface)); font-weight: 600; box-shadow: inset 0 0 0 1px var(--k); } .s-cats .new { border: 1px dashed var(--line); background: none; }
-.s-form .l-two { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .s-act { display: flex; gap: 8px; } .s-act .l-btn { flex: 1; min-height: 44px; } .s-act .l-ib { width: 46px; }
+.s-form .l-two { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } @media (max-width: 440px) { .s-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* le ultime 4 scelte in prima riga */
+.s-act { display: flex; gap: 8px; } .s-act .l-btn { flex: 1; min-height: 44px; } .s-act .l-ib { width: 46px; }
 .s-prev { display: flex; gap: 8px; align-items: center; } .s-prev .cic { width: 42px; height: 42px; } .s-prev .cic .i { width: 22px; height: 22px; } .s-prev .l-in { flex: 1; min-width: 0; }
 .s-cols { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 460px; } .s-cols button { aspect-ratio: 1; border-radius: 50%; background: var(--k); border: 3px solid var(--surface); } .s-cols button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
 .s-ics { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; } .s-ics button { height: 42px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: var(--opt); } .s-ics .i { width: 20px; height: 20px; vertical-align: 0; } .s-ics button[aria-pressed="true"] { color: var(--k); border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--surface)); }
 .s-cl { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; } .s-c { display: grid; grid-template-columns: 34px minmax(0, 1fr) 15px; gap: 9px; align-items: center; padding: 8px 10px; text-align: left; } .s-c > .i { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
-@media (max-width: 350px) { .s-bar b { font-size: 18px; } .s-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 350px) { .s-bar b { font-size: 18px; } .s-cats button { font-size: 11px; padding-left: 1px; padding-right: 1px; } }
 </style>
 </head>
 <body>
@@ -1491,9 +1495,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       tile: function () {
         if (!S) return '<div class="sub">' + (SERR ? "Non raggiungibili: " + esc(SERR) : "Carico le spese\u2026") + "</div>";
         var cs = sAct(); if (!cs.length) return '<div class="sub">Crea il primo conto e segna spese ed entrate.</div>';
-        var ms = sMov().filter(function (m) { return !S.conti[m.c].arch; }), v = sSaldo(), mm = sIso(new Date()).slice(0, 7), mo = ms.filter(function (m) { return m.d.slice(0, 7) === mm; });
-        return '<div class="big num ' + (SHOW_AMT && v < 0 ? "down" : "") + '">' + amt(eur(v)) + "</div>" +
-          '<div class="num">' + (SHOW_AMT ? "Uscite di " + MONTHS_L[+mm.slice(5) - 1] + " " + eur(sSum(mo, "out")) : '<span class="masked-l">Uscite del mese <span class="masked" aria-label="nascosto">\u2022\u2022\u2022\u2022</span></span>') + "</div>" +
+        var pr = sPref(), ms = sMov().filter(function (m) { return !S.conti[m.c].arch; }), v = pr ? sSaldo(pr) : 0;
+        return (pr ? '<div class="big num ' + (SHOW_AMT && v < 0 ? "down" : "") + '">' + amt(eur(v)) + "</div><div>" + esc(S.conti[pr].nome) + "</div>" : "") +
           '<div class="sub">' + cs.length + (cs.length === 1 ? " conto" : " conti") + (ms.length ? " \u00b7 ultimo movimento " + dm(ms[0].d) : "") + "</div>";
       } },
     { id: "luoghi", name: "Luoghi", view: "l-home",
@@ -4828,7 +4831,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   }
   function sDemo() {
     var d = sEmpty(), n = 0; d.pref = "famiglia"; d.conti = { famiglia: { nome: "Famiglia", s: 125000, creato: "1" }, camper: { nome: "Camper", s: 40000, creato: "2" }, casa: { nome: "Casa vecchia", s: 15000, creato: "0", arch: 1 } };
-    function add(c, t, k, a, back, txt) { var x = new Date(); x.setDate(x.getDate() - back); d.mov["m" + (++n)] = { c: c, t: t, k: k, a: a, d: sIso(x), n: txt || "", x: String(100 - n) }; }
+    function add(c, t, k, a, back, txt) { var x = new Date(); x.setDate(x.getDate() - back); d.mov["m" + (++n)] = { c: c, t: t, k: k, a: a, d: sIso(x), n: txt || "", x: sIso(x) + "T" + String(100 - n) }; }
     add("famiglia", "in", "", 185000, 18, "Stipendio"); add("famiglia", "out", "spesa", 8640, 1, "Supermercato"); add("famiglia", "out", "spesa", 3215, 6); add("famiglia", "out", "spesa", 10490, 12, "Spesa grande");
     add("famiglia", "out", "bollette", 9830, 9, "Luce"); add("famiglia", "out", "bollette", 2990, 15, "Internet"); add("famiglia", "out", "ristoranti", 5400, 3, "Pizza con amici"); add("famiglia", "out", "salute", 2250, 8, "Farmacia");
     add("famiglia", "out", "casa", 62000, 20, "Rata"); add("famiglia", "out", "svago", 1800, 40, "Cinema"); add("camper", "out", "auto", 9000, 5, "Gasolio"); add("camper", "out", "viaggi", 2800, 4, "Area di sosta"); add("camper", "in", "", 20000, 10, "Versamento");
@@ -4875,8 +4878,14 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function sAuto() { if (!state.sauto || state.view !== "s-home" || !sPref()) return false; state.sauto = false; state.sopen = {}; state.sday = null; go("s-conto", sPref()); return true; }
   function sFocus() { if (!S || !state.sfoc) return; state.sfoc = false; var a = state.view === "s-new" && $("sf-a"); if (a) a.focus(); }
   function sSum(ms, t) { return ms.reduce(function (n, m) { return n + (m.t === t ? m.a : 0); }, 0); }
-  function sSaldo(cid) { return (cid ? [cid] : sAct().map(function (c) { return c.id; })).reduce(function (n, id) { var ms = sMov(id); return n + (S.conti[id].s || 0) + sSum(ms, "in") - sSum(ms, "out"); }, 0); }   // il totale non conta gli archiviati
+  function sSaldo(cid) { var ms = sMov(cid); return (S.conti[cid].s || 0) + sSum(ms, "in") - sSum(ms, "out"); }
   function sCats() { return Object.keys(S.cat).map(function (id) { return Object.assign({ id: id }, S.cat[id]); }).sort(function (a, b) { return a.nome.localeCompare(b.nome, "it"); }); }
+  // nel modulo di una spesa: dall'ultima scelta (cat.u, o la sua spesa inserita per ultima), poi le mai usate in ordine alfabetico
+  function sCatsRec() {
+    var u = {}; Object.keys(S.mov).forEach(function (id) { var m = S.mov[id], x = String(m.x || ""); if (m.t !== "in" && x > (u[m.k] || "")) u[m.k] = x; });
+    function k(c) { return (c.u || "") > (u[c.id] || "") ? c.u : u[c.id] || ""; }
+    return sCats().sort(function (a, b) { var x = k(a), y = k(b); return x < y ? 1 : x > y ? -1 : 0; });
+  }
   function sCol(c) { return SCOL[c] || "var(--c8)"; }
   function sIcon(ic, col) { return '<span class="cic" style="--k:' + col + '">' + ico(IC[ic] ? ic : "tag") + "</span>"; }
   // "12,50", "1.234,56", "1234.5" -> centesimi; null se non e' un importo
@@ -4896,8 +4905,8 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function sRO() { return !DEMO && !(inTg && tg.initData) ? '<div class="msg">Dal browser le spese si guardano soltanto: per aggiungere o modificare apri la Mini App da Telegram.</div>' : ""; }
   // il saldo resta fissato sotto il menu mentre si scorre
   function sBar(cid, edit) {
-    var c = cid && S.conti[cid], v = sSaldo(cid), nm = c ? c.nome : "Saldo totale";
-    return '<div class="s-bar"><span class="nm">' + (c ? ico("wallet") : ico("euro")) + "<span>" + esc(nm) + "</span></span>" +
+    var v = sSaldo(cid);
+    return '<div class="s-bar"><span class="nm">' + ico("wallet") + "<span>" + esc(S.conti[cid].nome) + "</span></span>" +
       '<b class="num ' + (v < 0 ? "down" : "") + '" id="s-now">' + eur(v) + "</b>" +
       (edit ? '<button type="button" class="l-ib" data-scedit="' + esc(cid) + '" title="Modifica il conto" aria-label="Modifica il conto">' + ico("edit") + "</button>" : "") + "</div>";
   }
@@ -4909,7 +4918,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
       return '<button type="button" class="card l-country s-acc' + (c.arch ? " arch" : "") + '" data-sconto="' + esc(c.id) + '">' + sIcon(c.arch ? "archive" : "wallet", c.arch ? "var(--c8)" : "var(--accent)") + '<span><span class="t">' + esc(c.nome) + (c.id === pr ? ico("star", "l-staric") : "") + '</span><span class="sub">' +
         (ms.length ? ms.length + (ms.length === 1 ? " movimento" : " movimenti") + " \u00b7 ultimo " + dm(ms[0].d) : "nessun movimento") + '</span></span><b class="num ' + (v < 0 ? "down" : "") + '">' + eur(v) + '</b><span class="l-chev">' + ico("chev") + "</span></button>";
     }
-    return (cs.length ? sBar(null) + '<div class="stack cgrid">' + cs.map(row).join("") + '</div><button type="button" class="l-btn ghost s-new" data-scedit="">' + ico("plus") + "Nuovo conto</button>"
+    return (cs.length ? '<div class="stack cgrid">' + cs.map(row).join("") + '</div><button type="button" class="l-btn ghost s-new" data-scedit="">' + ico("plus") + "Nuovo conto</button>"
       : sRO() + '<div class="card meet">' + head("wallet", ar.length ? "Nessun conto attivo" : "Crea il primo conto") + '<div class="sub">Un conto raccoglie le sue spese e le sue entrate: per esempio Famiglia, Camper o Contanti.</div>' +
         '<button type="button" class="l-btn" data-scedit="">' + ico("plus") + "Nuovo conto</button></div>") +
       (ar.length ? '<button type="button" class="s-arh" data-sarch aria-expanded="' + !!state.sarch + '">' + ico("archive") + "<span>Conti archiviati</span><b>" + ar.length + '</b><span class="l-chev">' + ico("chev") + "</span></button>" + (state.sarch ? '<div class="stack cgrid">' + ar.map(row).join("") + "</div>" : "") : "");
@@ -4919,17 +4928,17 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   function sIn(p) { return function (m) { return p.k === "t" || (p.k === "a" ? m.d.slice(0, 4) === p.d.slice(0, 4) : m.d.slice(0, 7) === p.d); }; }
   function sPerBar(p) {
     var last = p.k === "a" ? p.d.slice(0, 4) >= p.now.slice(0, 4) : p.d >= p.now, lab = p.k === "a" ? p.d.slice(0, 4) : MONTHS[+p.d.slice(5, 7) - 1] + " " + p.d.slice(0, 4);
-    return '<div class="s-per"><div class="l-seg" role="group" aria-label="Periodo">' + [["m", "Mese"], ["a", "Anno"], ["t", "Tutto"]].map(function (x) {
-      return '<button type="button" class="acc" data-sper="' + x[0] + '" aria-pressed="' + (p.k === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      (p.k === "t" ? "" : '<div class="s-step"><button type="button" class="l-ib" data-sstep="-1" aria-label="Periodo precedente">' + ico("arrowl") + "</button><b>" + lab + '</b><button type="button" class="l-ib" data-sstep="1" aria-label="Periodo successivo"' + (last ? " disabled" : "") + ">" + ico("arrow") + "</button></div>") + "</div>";
+    return '<div class="s-per"><div class="s-seg" role="group" aria-label="Periodo">' + [["m", "Mese"], ["a", "Anno"], ["t", "Tutto"]].map(function (x) {
+      return '<button type="button" data-sper="' + x[0] + '" aria-pressed="' + (p.k === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      (p.k === "t" ? "" : '<div class="s-step"><button type="button" class="prev" data-sstep="-1" aria-label="Periodo precedente">' + ico("chev") + "</button><b>" + lab + '</b><button type="button" data-sstep="1" aria-label="Periodo successivo"' + (last ? " disabled" : "") + ">" + ico("chev") + "</button></div>") + "</div>";
   }
   function sRowM(m) {
-    return '<button type="button" class="s-m" data-smov="' + esc(m.id) + '"><span class="d num">' + dm(m.d) + '</span><span class="n' + (m.n ? "" : " no") + '">' + esc(m.n || "senza descrizione") + '</span><b class="num ' + (m.t === "in" ? "up" : "") + '">' + (m.t === "in" ? "+" : "\u2212") + eur(m.a) + '</b><span class="l-chev">' + ico("chev") + "</span></button>";
+    var d = new Date(+m.d.slice(0, 4), +m.d.slice(5, 7) - 1, +m.d.slice(8, 10)), wd = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"][d.getDay()], yr = sPer().k === "t" ? " " + m.d.slice(2, 4) : "";
+    return '<button type="button" class="s-m" data-smov="' + esc(m.id) + '"><span class="d num"><i>' + wd + "</i>" + dm(m.d).replace(/^0/, "") + yr + '</span><span class="n">' + esc(m.n || "") + '</span><b class="num">' + eur(m.a) + "</b></button>";
   }
   function sGroup(id, c, ms, tot, all) {
     var open = !!(state.sopen || {})[id], inn = id === "+", col = inn ? "var(--up)" : sCol(c.c), pc = all ? Math.round(100 * tot / all) : 0;
-    return '<div class="card s-g' + (open ? " open" : "") + '" style="--k:' + col + '"><button type="button" class="s-gh" data-sgroup="' + esc(id) + '" aria-expanded="' + open + '">' + sIcon(c.ic, col) + '<span class="b"><span class="t">' + esc(c.nome) + '</span><span class="sub">' + ms.length + (ms.length === 1 ? " voce" : " voci") + (inn ? "" : " \u00b7 " + (pc || "&lt;1") + "%") + "</span>" +
-      (inn ? "" : '<span class="s-pc"><i style="width:' + Math.max(pc, 2) + '%"></i></span>') + '</span><b class="num ' + (inn ? "up" : "") + '">' + (inn ? "+" : "\u2212") + eur(tot) + '</b><span class="l-chev">' + ico("chev") + "</span></button>" +
+    return '<div class="s-g' + (open ? " open" : "") + '" style="--k:' + col + '"><button type="button" class="s-gh" data-sgroup="' + esc(id) + '" aria-expanded="' + open + '">' + sIcon(c.ic, col) + '<span class="t">' + esc(c.nome) + '</span><span class="q num" aria-label="' + ms.length + (ms.length === 1 ? " voce" : " voci") + '">' + ms.length + '</span><span class="p num">' + (inn ? "" : (pc || "&lt;1") + "%") + '</span><b class="num ' + (inn ? "up" : "") + '">' + (inn ? "+" : "\u2212") + eur(tot) + '</b><span class="l-chev">' + ico("chev") + "</span></button>" +
       (open ? '<div class="s-ml">' + ms.map(sRowM).join("") + "</div>" : "") + "</div>";
   }
   function sConto(id) {
@@ -4940,7 +4949,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return backBtn() + sBar(id, true) + sRO() +
       (S.conti[id].arch ? '<div class="card s-arn">' + ico("archive") + '<span>Conto archiviato</span><button type="button" class="l-btn ghost" data-sunarch>' + ico("repeat") + "Ripristina</button></div>" : '<div class="s-two"><button type="button" class="l-btn s-out" data-sadd="out">' + ico("minus") + 'Spesa</button><button type="button" class="l-btn s-inn" data-sadd="in">' + ico("plus") + "Entrata</button></div>") + sPerBar(p) +
       (ms.length ? '<div class="s-tot"><span>Entrate <b class="num up">' + eur(ti) + '</b></span><span>Uscite <b class="num">' + eur(to) + "</b></span></div>" +
-        '<div class="stack cgrid s-gs">' + (inn.length ? sGroup("+", { nome: "Entrate", ic: "inbox" }, inn, ti, 0) : "") +
+        '<div class="card s-gs">' + (inn.length ? sGroup("+", { nome: "Entrate", ic: "inbox" }, inn, ti, 0) : "") +
         Object.keys(by).map(function (k) { return { k: k, t: sSum(by[k], "out") }; }).sort(function (a, b) { return b.t - a.t; }).map(function (x) { return sGroup(x.k, S.cat[x.k] || SNOCAT, by[x.k], x.t, to); }).join("") + "</div>"
         : '<div class="msg">Nessun movimento' + (p.k === "t" ? "" : " in questo periodo") + ".</div>");
   }
@@ -4961,7 +4970,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return (id ? backBtn() : "") + sBar(f.c) + sRO() + '<div class="card meet l-form s-form">' +
       '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" +
       '<div><label for="sf-a">Importo</label><span class="op-i s-amt"><input class="l-in num" id="sf-a" data-sf="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
-      (f.t === "out" ? '<div><label id="sf-kl">Categoria</label><div class="s-cats" role="group" aria-labelledby="sf-kl">' + sCats().map(function (c) {
+      (f.t === "out" ? '<div><label id="sf-kl">Categoria</label><div class="s-cats" role="group" aria-labelledby="sf-kl">' + sCatsRec().map(function (c) {
         return '<button type="button" data-sfk="' + esc(c.id) + '" aria-pressed="' + (f.k === c.id) + '" style="--k:' + sCol(c.c) + '">' + sIcon(c.ic, sCol(c.c)) + "<span>" + esc(c.nome) + "</span></button>"; }).join("") +
         '<button type="button" class="new" data-skedit="" data-forform>' + sIcon("plus", "var(--accent)") + "<span>Nuova</span></button></div></div>" : "") +
       '<div class="' + (cs.length > 1 ? "l-two" : "") + '"><div><label for="sf-d">Data</label><input class="l-in" id="sf-d" data-sf="d" type="date" value="' + esc(f.d) + '"></div>' +
@@ -4980,7 +4989,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.d)) return sErr(f, "Scegli una data.", "sf-d");
     f.err = "";
     var id = f.id || f.nid, now = new Date().toISOString(), rec = { c: f.c, t: f.t, k: f.t === "out" ? f.k : "", a: a, d: f.d, n: f.n.trim() };
-    sDo(function (cur) { rec.x = (cur.mov[id] || {}).x || now; cur.mov[id] = rec; }, f.id ? "Modifiche salvate" : f.t === "in" ? "Entrata salvata" : "Spesa salvata", function () {
+    sDo(function (cur) { var old = cur.mov[id] || {}; rec.x = old.x || now; if (rec.k && rec.k !== old.k && cur.cat[rec.k]) cur.cat[rec.k].u = now; cur.mov[id] = rec; }, f.id ? "Modifiche salvate" : f.t === "in" ? "Entrata salvata" : "Spesa salvata", function () {
       opt("conto", f.c); SF = null;
       if (!f.id && (state.sper || "m") !== "t") state.sday = f.d.slice(0, 7);   // si apre sul mese della voce appena aggiunta
       sBack(f.c);
@@ -5004,7 +5013,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + head("wallet", id ? "Modifica il conto" : "Nuovo conto") +
       '<div><label for="sc-nome">Nome</label><input class="l-in" id="sc-nome" data-sc="nome" maxlength="40" autocomplete="off" placeholder="Es. Famiglia" value="' + esc(SC.nome) + '"></div>' +
       '<div><label for="sc-s">Saldo iniziale (facoltativo)</label><span class="op-i"><input class="l-in num" id="sc-s" data-sc="s" type="text" inputmode="text" autocomplete="off" placeholder="0,00" value="' + esc(SC.s) + '"><i>\u20ac</i></span></div>' +
-      sTog("pref", "star", "Predefinito", "si apre subito entrando in Spese", SC.pref) + (id ? sTog("arch", "archive", "Archiviato", "fuori dall\u2019elenco e dal saldo totale", SC.arch) : "") +
+      sTog("pref", "star", "Predefinito", "si apre subito entrando in Spese", SC.pref) + (id ? sTog("arch", "archive", "Archiviato", "spostato tra i conti archiviati", SC.arch) : "") +
       (SC.err ? '<div class="msg err" role="alert">' + esc(SC.err) + "</div>" : "") + '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-scdel title="Elimina" aria-label="Elimina il conto"' + dis + ">" + ico("trash") + "</button>" : "") +
       '<button type="button" class="l-btn" data-scsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : "Crea il conto") + "</button></div></div>";
   }
@@ -5051,7 +5060,7 @@ html.wk-on, html.wk-on body { overflow: hidden; }
     if (!nome) return sErr(f, "Scrivi il nome della categoria.", "sk-nome");
     if (sSame(S.cat, id, nome)) return sErr(f, "C\u2019\u00e8 gi\u00e0 una categoria con questo nome.", "sk-nome");
     f.err = "";
-    sDo(function (cur) { cur.cat[id] = { nome: nome, ic: f.ic, c: f.c }; }, f.id ? "Categoria aggiornata" : "Categoria creata", function () { SK = null; if (SKBACK && SF) SF.k = id; SKBACK = false; history.back(); });
+    sDo(function (cur) { var u = f.id ? (cur.cat[id] || {}).u : new Date().toISOString(); cur.cat[id] = { nome: nome, ic: f.ic, c: f.c }; if (u) cur.cat[id].u = u; }, f.id ? "Categoria aggiornata" : "Categoria creata", function () { SK = null; if (SKBACK && SF) SF.k = id; SKBACK = false; history.back(); });
   }
   async function sCatDel() {
     var id = SK.id, c = S.cat[id], n = sMov().filter(function (m) { return m.k === id; }).length; if (!c || SBUSY) return;
