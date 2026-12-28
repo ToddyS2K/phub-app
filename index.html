@@ -1006,7 +1006,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
 .s-form { display: flex; flex-direction: column; gap: 10px; } #view.ln .s-form > .shead:first-child { margin-bottom: 0; }
 .s-amt i { font-size: 17px; }
 .s-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 2px 6px; } .s-cats > button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 5px 2px 4px; border-radius: 10px; font-size: 12px; line-height: 1.2; color: var(--muted); } @media (hover: hover) { .s-cats > button:hover { color: var(--fg); } }
-.s-cats .cic { width: 44px; height: 44px; border-radius: 12px; } .s-cats .cic .i { width: 25px; height: 25px; } .s-cats > button > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; line-height: 1.15; } .s-kh { display: flex; align-items: center; justify-content: space-between; } .s-kh label b { color: var(--fg); font-weight: 600; } .s-kh button { font-size: 12.5px; font-weight: 600; color: var(--accent); padding: 4px 2px 6px 12px; } .s-pickk [aria-pressed="false"] { opacity: .42; } .s-pickk [aria-pressed="false"] .cic { filter: grayscale(1); } .s-cats .long { font-size: 10px; letter-spacing: -.03em; } .s-cats > button[aria-pressed="true"] { color: var(--fg); } .s-cats:not(.s-pickk) > button[aria-pressed="true"] { font-weight: 600; } .s-cats:not(.s-pickk) > button[aria-pressed="true"] .cic { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }   /* senza riquadri: la scelta si vede sull'icona (28/12/2026) */
+.s-cats .cic { width: 44px; height: 44px; border-radius: 12px; } .s-cats .cic .i { width: 25px; height: 25px; } .s-cats > button > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; line-height: 1.15; } .s-kh { display: flex; align-items: center; justify-content: space-between; } .s-kh label b { color: var(--fg); font-weight: 600; } .s-kh button { font-size: 12.5px; font-weight: 600; color: var(--accent); padding: 4px 2px 6px 12px; } .s-pickk [aria-pressed="false"] { opacity: .42; } .s-pickk [aria-pressed="false"] .cic { filter: grayscale(1); } .s-cats .mid { font-size: 11px; letter-spacing: -.02em; } .s-cats .long { font-size: 10px; letter-spacing: -.03em; } .s-cats > button[aria-pressed="true"] { color: var(--fg); } .s-cats:not(.s-pickk) > button[aria-pressed="true"] { font-weight: 600; } .s-cats:not(.s-pickk) > button[aria-pressed="true"] .cic { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }   /* senza riquadri: la scelta si vede sull'icona (28/12/2026) */
 @media (max-width: 440px) { .s-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* le ultime 4 scelte in prima riga */
 .s-act { display: flex; gap: 8px; } .s-act .l-btn { flex: 1; min-height: 44px; } .s-act .l-ib { width: 46px; }
 .s-prev { display: flex; gap: 8px; align-items: center; } .s-prev .cic { width: var(--in-h); height: var(--in-h); } .s-prev .cic .i { width: 20px; height: 20px; } .s-prev .l-in { flex: 1; min-width: 0; }
@@ -1014,7 +1014,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
 .s-ics { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; } .s-ics button { height: 42px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: var(--opt); } .s-ics .i { width: 20px; height: 20px; vertical-align: 0; } .s-ics button[aria-pressed="true"] { color: #1D1D22; background: var(--k); box-shadow: 0 0 0 2px var(--accent); }
 .s-cl { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; } .s-c { display: grid; grid-template-columns: 34px minmax(0, 1fr) 15px; gap: 9px; align-items: center; padding: 8px 10px; text-align: left; } .s-c > .i { width: 15px; height: 15px; color: var(--muted); vertical-align: 0; }
 @media (max-width: 400px) { .s-bar { gap: 8px; } .s-bar .s-io + .s-io { padding-left: 8px; } }
-@media (max-width: 350px) { .tm1 small { display: none; } .s-bar .nm .i { display: none; } .s-gh .p { display: none; } .s-gh > b { margin-left: auto; } .s-bar .s-io b { font-size: 13px; } .s-cats > button { font-size: 11px; padding-left: 1px; padding-right: 1px; } .s-cats .long { font-size: 8.5px; } }
+@media (max-width: 350px) { .tm1 small { display: none; } .s-bar .nm .i { display: none; } .s-gh .p { display: none; } .s-gh > b { margin-left: auto; } .s-bar .s-io b { font-size: 13px; } .s-cats > button { font-size: 11px; padding-left: 1px; padding-right: 1px; } .s-cats .mid { font-size: 9.5px; } .s-cats .long { font-size: 8.5px; } }
 </style>
 </head>
 <body>
@@ -5172,10 +5172,11 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   function pYear() { var y = pYears(), now = sIso(new Date()).slice(0, 4); return y.indexOf(state.py) >= 0 ? state.py : y.indexOf(now) >= 0 ? now : y[y.length - 1]; }
   // voce del piano di un movimento: r = registrato da solo, v = scelta nel modulo; se la categoria ha una sola voce e' quella
   function pOf(P, m) { var id = m.r || m.v, k = m.t === "in" ? "" : m.k, r = P.r[id]; if (r && r.k === k) return id; var l = Object.keys(P.r).filter(function (i) { return P.r[i].k === k; }); return l.length === 1 ? l[0] : null; }
-  // voci da proporre nel modulo di una spesa: quelle della categoria che non si registrano da sole
+  // voci da proporre nel modulo di una spesa: quelle della categoria che non si registrano da sole. Un anno senza piano usa quelle del
+  // piano piu' vicino (28/12/2026), tutte: li' niente si registra da solo. Nei conti del piano entrano comunque solo le spese del suo anno
   function pPick(f) {
-    var P = (S.piano || {})[String(f.d).slice(0, 4)], k = f.t === "in" ? "" : f.k; if (!P || P.c !== f.c || (f.t !== "in" && !k) || (f.id && S.mov[f.id].r)) return [];
-    var l = Object.keys(P.r).filter(function (i) { return P.r[i].k === k; }); return l.length < 2 ? [] : l.filter(function (i) { return !P.r[i].da; }).map(function (i) { return { id: i, n: P.r[i].n }; });
+    var y = String(f.d).slice(0, 4), ys = pYears(), own = ys.indexOf(y) >= 0, P = (S.piano || {})[own ? y : ys.filter(function (a) { return a > y; })[0] || ys[ys.length - 1]], k = f.t === "in" ? "" : f.k; if (!P || P.c !== f.c || (f.t !== "in" && !k) || (f.id && S.mov[f.id].r)) return [];
+    var l = Object.keys(P.r).filter(function (i) { return P.r[i].k === k; }); return l.length < 2 ? [] : l.filter(function (i) { return !own || !P.r[i].da; }).map(function (i) { return { id: i, n: P.r[i].n }; });
   }
   function pPickH(f) {
     var l = pPick(f); if (!l.length) return "";
@@ -5382,7 +5383,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   }
   // categorie del conto: tutte, tranne quelle tolte nelle sue impostazioni (conto.no); una categoria nuova vale subito per tutti
   function sAllow(cid, k) { var c = S.conti[cid]; return !(c && c.no && c.no.indexOf(k) >= 0); }
-  function sTile(c, at, on) { return '<button type="button" ' + at + '="' + esc(c.id) + '" aria-pressed="' + on + '" style="--k:' + sCol(c.c) + '">' + sIcon(c.ic, sCol(c.c), true) + "<span" + (c.nome.split(" ").some(function (w) { return w.length > 11; }) ? ' class="long"' : "") + ">" + esc(c.nome) + "</span></button>"; }
+  function sTile(c, at, on) { return '<button type="button" ' + at + '="' + esc(c.id) + '" aria-pressed="' + on + '" style="--k:' + sCol(c.c) + '">' + sIcon(c.ic, sCol(c.c), true) + "<span" + (function (n) { return n > 11 ? ' class="long"' : n > 10 ? ' class="mid"' : ""; })(Math.max.apply(null, c.nome.split(" ").map(function (w) { return w.length; }))) + ">" + esc(c.nome) + "</span></button>"; }
   // modulo aperto da Gestione: scelto un altro conto si torna ai suoi movimenti, con Spesa ed Entrata. Quanto gia' scritto si ritrova
   function sToList() { if (state.view !== "s-new" || state.from !== "s-gest") return false; state.scid = SF.c; state.spick = false; history.back(); return true; }
   function sKeep() { if (SF.k && !sAllow(SF.c, SF.k)) SF.k = ""; }   // cambiando conto si lascia la categoria che li' non c'e'
