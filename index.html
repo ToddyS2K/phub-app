@@ -975,7 +975,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
 .p-v { font-size: 12.5px; color: var(--muted); white-space: nowrap; text-align: right; } .p-v b { margin-left: 3px; font-size: 15px; font-weight: 600; color: var(--fg); min-width: 0 !important; } .p-v.ok { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; color: var(--up); font-weight: 600; } .p-v.ok .i { width: 14px; height: 14px; }
 .p-c .s-xr { grid-template-columns: 34px minmax(0, 1fr) auto; } .p-c .s-xr .p-v { grid-column: 3; } .p-c .s-xr .ba { grid-column: 2; } .p-c .s-xr .p { min-width: 104px; text-align: right; font-size: 12px; }
 .s-sg { position: relative; } .s-sg > .i { position: absolute; left: 11px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); stroke-width: 2.6; pointer-events: none; } .s-sg .l-in.big, .s-sg .l-in.big:focus { padding-left: 36px; color: var(--fg); border-color: var(--down); outline: none; } .s-sg.up .l-in.big, .s-sg.up .l-in.big:focus { border-color: var(--up); } .s-cats { grid-auto-flow: row dense; } .p-pk { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; } .p-pk button.chip, .p-pk button.chip:last-child { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 3px 12px 3px 10px; border: 1px solid var(--line); border-radius: 9px; background: none; font-size: 13px; color: var(--fg); } @media (hover: hover) { .p-pk button.chip:hover { border-color: var(--accent); } }
-.p-pk .chip::before { content: ""; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1.6px solid var(--accent); border-radius: 50%; } .p-pk .chip[aria-pressed="true"]::before { border-width: 4.5px; }   /* cerchio da scegliere, pieno se scelto (28/12/2026) */
+.p-pk .chip .i { flex: none; width: 16px; height: 16px; color: var(--accent); }   /* disegno della voce, da pIco() (28/12/2026) */
 .s-cats .cic { position: relative; } .cic .nv { position: absolute; top: -5px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; } .s-cats > button[aria-pressed="true"] .nv { border-color: var(--accent); color: var(--accent); }   /* quante sottovoci ha */
  .p-pk button.chip[aria-pressed="true"] { border-color: var(--accent); background: none; color: var(--accent); }
 .p-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px; text-align: center; } .p-empty > .i { width: 34px; height: 34px; color: var(--accent); } .p-empty .t { font-size: 17px; font-weight: 600; }
@@ -5181,9 +5181,29 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var y = String(f.d).slice(0, 4), ys = pYears(), own = ys.indexOf(y) >= 0, P = (S.piano || {})[own ? y : ys.filter(function (a) { return a > y; })[0] || ys[ys.length - 1]], k = f.t === "in" ? "" : f.k; if (!P || P.c !== f.c || (f.t !== "in" && !k) || (f.id && S.mov[f.id].r)) return [];
     var l = Object.keys(P.r).filter(function (i) { return P.r[i].k === k; }); return l.length < 2 ? [] : l.filter(function (i) { return !own || !P.r[i].da; }).map(function (i) { return { id: i, n: P.r[i].n }; });
   }
+  // disegno di una voce, dal nome; se non dice niente, quello della categoria
+  var PICO = {
+    v_bulb: '<path d="M15 14c.2-1 .7-1.700 1.500-2.500A6 6 0 1 0 6 8c0 1 .2 2.200 1.500 3.500.7.7 1.300 1.500 1.500 2.500"/><path d="M9 18h6M10 21.500h4"/>',
+    v_drop: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.900-3-5.500s-3.500-4-4-6.500c-.5 2.500-2 4.900-4 6.500S5 13 5 15a7 7 0 0 0 7 7z"/>',
+    v_shield: '<path d="M20 13c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V5.500C7 5.500 9.500 4.300 12 2.500c2.500 1.800 5 3 8 3z"/>',
+    v_bill: '<path d="M5 3v18l2.300-1.500L9.700 21l2.300-1.500 2.300 1.500 2.400-1.500L19 21V3zM9 8h6M9 12h6"/>',
+    v_build: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7.500h1M14 7.500h1M9 11.500h1M14 11.500h1M10 21v-4.500h4V21"/>',
+    v_tv: '<rect x="2.500" y="5" width="19" height="12.500" rx="2"/><path d="M8 21h8"/>',
+    v_music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    v_box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+    v_cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.100 15.900M14.500 14.500L20 20M8.100 8.100L12 12"/>',
+    v_tooth: '<path d="M7.500 3.500C5 3.500 4 5.700 4 8c0 2.500 1 4 1.500 6.500.5 3 .8 6 2.300 6s1.700-5.500 4.200-5.500 2.700 5.500 4.200 5.500 1.800-3 2.300-6C19 12 20 10.500 20 8c0-2.300-1-4.500-3.500-4.500-1.800 0-2.700 1-4.500 1s-2.700-1-4.500-1z"/>',
+    v_med: '<path d="M6.500 3H4.500v6a5 5 0 0 0 10 0V3h-2M9.500 14v1.500a5 5 0 0 0 10 0v-3"/><circle cx="19.500" cy="10.300" r="2.200"/>'
+  };
+  Object.keys(PICO).forEach(function (k) { IC[k] = PICO[k]; });
+  var PNOMI = [[/assicur|polizz|copago/, "v_shield"], [/dentist|igiene dent/, "v_tooth"], [/visit|medic[oi]\b|dottor|analisi/, "v_med"], [/medicin|farmac/, "pill"], [/^extra/, "plus"],
+    [/bollo|tass[ae]|\bibi\b|\bimu\b|\btari\b|basura|rifiut|multa/, "v_bill"], [/condomin|affitt/, "v_build"], [/\bluce\b|elettric|energia/, "v_bulb"], [/\bacqua\b/, "v_drop"], [/\bgas\b|metano|riscald/, "flame"],
+    [/internet|fibra|wi-?fi/, "wifi"], [/telefon|cellular|mobile|\bsim\b/, "phone"], [/spotify|music/, "v_music"], [/amazon|prime|spedizion/, "v_box"], [/netflix|disney|\btv\b|film|dazn/, "v_tv"],
+    [/barbier|parrucch|manicur|estetist/, "v_cut"], [/palestra|sport/, "dumb"], [/\bcan[ei]\b|gatt|veterin/, "paw"], [/revision|tagliand|gomm|meccanic|manutenz/, "tool"], [/stipend|pension/, "euro"], [/regal/, "gift"]];
+  function pIco(n, k) { var t = n.toLowerCase(), h = PNOMI.filter(function (x) { return x[0].test(t); })[0], ic = h ? h[1] : k ? (S.cat[k] || SNOCAT).ic : "inbox"; return ico(IC[ic] ? ic : "tag"); }
   function pPickH(f) {
     var l = pPick(f); if (!l.length) return "";
-    return '<div class="p-pk" role="group" aria-label="Voce del piano">' + l.map(function (x) { return '<button type="button" class="chip" data-pv="' + esc(x.id) + '" aria-pressed="' + (f.v === x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>";
+    return '<div class="p-pk" role="group" aria-label="Voce del piano">' + l.map(function (x) { return '<button type="button" class="chip" data-pv="' + esc(x.id) + '" aria-pressed="' + (f.v === x.id) + '">' + pIco(x.n, f.t === "in" ? "" : f.k) + esc(x.n) + "</button>"; }).join("") + "</div>";
   }
   // la voce scelta, o quella col nome scritto nella descrizione
   function pVal(f) { var l = pPick(f), n = f.n.trim().toLowerCase(), h = l.filter(function (x) { return x.id === f.v; })[0] || l.filter(function (x) { return x.n.toLowerCase() === n; })[0]; return h ? h.id : ""; }
