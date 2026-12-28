@@ -31,12 +31,12 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0e1621; --surface: #17212b; --fg: #e8edf2; --muted: #a3b0bd; --line: #263444; --accent: #6fb0f3;
+  --bg: #121c2a; --surface: #1c2837; --fg: #e8edf2; --muted: #a3b0bd; --line: #2e3d50; --accent: #6fb0f3;
   --up: #55c795; --down: #f28b95; --track: #26303b; --err: #f2545b;
   --c1: #6fb0f3; --c2: #3dbb87; --c3: #f0954a; --c4: #a58cf5; --c5: #e2b63a; --c6: #ee6a79; --c7: #34c3cf; --c8: #7c8b9b;
   color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #0e1621; --surface: #17212b; --fg: #e8edf2; --muted: #a3b0bd; --line: #263444; --accent: #6fb0f3;
+  --bg: #121c2a; --surface: #1c2837; --fg: #e8edf2; --muted: #a3b0bd; --line: #2e3d50; --accent: #6fb0f3;
   --up: #55c795; --down: #f28b95; --track: #26303b; --err: #f2545b;
   --c1: #6fb0f3; --c2: #3dbb87; --c3: #f0954a; --c4: #a58cf5; --c5: #e2b63a; --c6: #ee6a79; --c7: #34c3cf; --c8: #7c8b9b;
   color-scheme: dark }
@@ -1055,7 +1055,12 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     // 20/12/2026 (richiesta di Marco, come MacroDesk di FL444): su telefono e tablet (Android, iOS) schermo intero
     // all'apertura; sul computer la finestra di Telegram, con il pulsante dello schermo intero
     try { if (MOBILE_TG && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
-    var setTheme = function () { if (tg.colorScheme) root.setAttribute("data-theme", tg.colorScheme); };
+    var setTheme = function () {
+      if (tg.colorScheme) root.setAttribute("data-theme", tg.colorScheme);
+      // barre di Telegram dello stesso colore dello sfondo (28/12/2026)
+      var bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+      [["setHeaderColor", "6.9"], ["setBackgroundColor", "6.1"], ["setBottomBarColor", "7.10"]].forEach(function (x) { try { if (tg[x[0]] && tg.isVersionAtLeast(x[1])) tg[x[0]](bg); } catch (e) {} });
+    };
     setTheme();
     try { tg.onEvent("themeChanged", function () { setTheme(); rerender(); }); } catch (e) {}
   }
