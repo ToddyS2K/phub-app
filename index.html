@@ -787,6 +787,11 @@ nav.tabs.stuck button.thome { display: inline-flex; flex: none; padding: 0 14px 
 .l-seg button, button.chip, .l-toggle, .l-star { background: var(--opt); border: 1px solid transparent; color: var(--fg); }
 .l-seg button[aria-pressed="true"], button.chip[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, var(--surface)); border-color: currentColor; }
 button.chip[aria-pressed="true"], .l-seg button[aria-pressed="true"].acc { color: var(--accent); }
+/* stato non attivo ben riconoscibile (28/12/2026): interruttore spento grigio pieno con la leva bianca, scelte non attive col contorno */
+:root { --off: color-mix(in srgb, var(--muted) 82%, var(--surface)); --optl: color-mix(in srgb, var(--muted) 42%, var(--surface)); }
+:root[data-theme="dark"] { --off: color-mix(in srgb, var(--muted) 60%, var(--surface)); } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --off: color-mix(in srgb, var(--muted) 60%, var(--surface)); } }
+.l-toggle[aria-checked="false"], .l-seg button[aria-pressed="false"], button.chip[aria-pressed="false"] { border-color: var(--optl); }
+.l-toggle[aria-checked="false"] .l-sw { background: var(--off); border-color: var(--off); } .l-toggle[aria-checked="false"] .l-sw::after { background: #fff; }
 .l-tadd.on { background: color-mix(in srgb, #F5B301 15%, var(--surface)); border: 1.5px solid #F5B301; color: #E0A100; }
 .l-star.on { background: color-mix(in srgb, #F5B301 16%, var(--surface)); border-color: #E0A100; color: #E0A100; } .l-toggle[aria-checked="true"] { border-color: #E0A100; }
 .l-noteadd { background: color-mix(in srgb, #F5D34F 13%, var(--surface)); border-style: solid; border-color: transparent; }
