@@ -1648,8 +1648,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
         if (!L) return '<div class="sub">Carico i luoghi…</div>';
         var s = lStats();
         if (!s.n) return '<div>Nessun luogo ancora: aggiungi il primo.</div>';
-        return '<div class="big num">' + s.n + ' <span style="font-size:15px;font-weight:400">' + (s.n === 1 ? "luogo" : "luoghi") + "</span></div>" +
-          "<div>" + s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " · " + s.ok + (s.ok === 1 ? " visitato" : " visitati") + " · " + (s.n - s.ok) + " da visitare</div>" +
+        return "<div>" + s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " · " + s.ok + (s.ok === 1 ? " visitato" : " visitati") + " · " + (s.n - s.ok) + " da visitare</div>" +
           (s.next ? "<div>" + ico("van", "l-staric") + s.next + " nel viaggio</div>" : "") +
           (s.last ? '<div class="sub">' + (lUpd() ? "Aggiornato il " + dmy(dayOf(lUpd())) + " \u00b7 " : "") + "ultimo: " + esc(s.last.nome) + "</div>" : "");
       } }
