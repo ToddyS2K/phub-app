@@ -5608,14 +5608,14 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var f = SF, dis = SBUSY ? " disabled" : "", ek = id && S.mov[id].k;   // la categoria che la voce ha gia' resta tra le scelte
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + sPick(cs, f.c) +
       (!id ? "" : '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Uscita", "mout", "fav"], ["in", "Entrata", "min", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>") +   // nuova voce: il tipo e' gia' scelto, lo dicono segno ed etichetta (28/12/2026)
-      '<div><label for="sf-a">Importo ' + (f.t === "in" ? "dell\u2019entrata" : "della spesa") + '</label><span class="op-i s-amt s-sg ' + (f.t === "in" ? "up" : "down") + '">' + ico(f.t === "in" ? "plus" : "minus") + '<input class="l-in big num" id="sf-a" data-sf="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
+      '<div><label for="sf-a">Importo</label><span class="op-i s-amt s-sg ' + (f.t === "in" ? "up" : "down") + '">' + ico(f.t === "in" ? "plus" : "minus") + '<input class="l-in big num" id="sf-a" data-sf="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
       '<div><label for="sf-n">Descrizione (facoltativa)</label><input class="l-in" id="sf-n" data-sf="n" maxlength="120" autocomplete="off" placeholder="' + (f.t === "in" ? "Es. Stipendio" : "Es. Supermercato") + '" value="' + esc(f.n) + '"></div>' +
       (f.t === "out" ? '<div><div class="s-cats" role="group" aria-label="Categoria">' + sCatsRec().filter(function (c) { return sAllow(f.c, c.id) || (ek === c.id && f.c === ec); }).map(function (c) { return sTile(c, "data-sfk", f.k === c.id, pPick(Object.assign({}, f, { k: c.id })).length) + (f.k === c.id ? pPickH(f) : ""); }).join("") +
         "</div></div>" : pPickH(f)) +
       '<div><label for="sf-d">Data' + (id && sPers(S.mov[id]) ? '<span class="s-by">inserita da <b>' + esc(sPers(S.mov[id])) + "</b></span>" : "") + "</label>" + '<span class="l-dt"><input class="l-in" id="sf-d" data-sf="d" type="date" value="' + esc(f.d) + '">' + ico("calendar") + '<button type="button" class="l-dtb" data-cal aria-label="Apri il calendario" title="Apri il calendario"></button></span></div>' +
       (f.err ? '<div class="msg err" role="alert">' + esc(f.err) + "</div>" : "") +
       '<div class="s-act">' + (id ? '<button type="button" class="l-ib l-ibdel" data-sfdel title="Elimina" aria-label="Elimina il movimento"' + dis + ">" + ico("trash") + "</button>" : "") +
-      '<button type="button" class="l-btn" data-sfsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : f.t === "in" ? "Salva l\u2019entrata" : "Salva la spesa") + "</button></div></div>";
+      '<button type="button" class="l-btn" data-sfsave' + dis + ">" + sSaveTxt(id ? "Salva le modifiche" : "Salva") + "</button></div></div>";
   }
   function sSaveTxt(t) { return SBUSY ? '<span class="l-spin" aria-hidden="true"></span>Salvo\u2026' : ico("check") + t; }
   function sErr(f, t, id) { f.err = t; render(); var x = id && $(id); if (x) x.focus(); }
