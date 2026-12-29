@@ -1761,6 +1761,8 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    mout: '<circle cx="12" cy="12" r="9"/><path d="M8.8 15.2l6.4-6.4M10 8.8h5.2V14"/>',   // una moneta che esce o che entra (29/12/2026)
+    min: '<circle cx="12" cy="12" r="9"/><path d="M15.2 8.8l-6.4 6.4M14 15.2H8.8V10"/>',
     map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -5277,7 +5279,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       io = '<span class="s-io"><i>Entrate</i><b class="num">' + eur(l.ti) + '</b></span><span class="s-io o"><i>Uscite</i><b class="num">' + eur(l.to) + "</b></span>";
     return "<" + tg + ' class="s-bar s-gb' + (n > 1 ? "" : " one") + '"' + (n > 1 ? ' type="button" data-spk' + (n > 2 ? ' aria-expanded="' + !!open + '"' : "") + ' title="Cambia conto"' : "") + '><span class="nm">' + ico("wallet") + "<span>" + esc(S.conti[id].nome) + "</span></span>" + io + (n > 1 ? '<span class="ch">' + ico(n > 2 ? "chev" : "repeat") + "</span>" : "") + "</" + tg + ">" +
       (open ? '<div class="card s-gl">' + sPickList(cs, id) + "</div>" : "") + sRO() +
-      '<div class="l-seg l-seg2 s-add">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-snew="' + x[0] + '" class="' + x[3] + '" aria-label="Aggiungi ' + (x[0] === "in" ? "un\u2019entrata" : "una spesa") + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" + l.h;
+      '<div class="l-seg l-seg2 s-add">' + [["out", "Uscita", "mout", "fav"], ["in", "Entrata", "min", "ok"]].map(function (x) { return '<button type="button" data-snew="' + x[0] + '" class="' + x[3] + '" aria-label="Aggiungi ' + (x[0] === "in" ? "un\u2019entrata" : "un\u2019uscita") + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>" + l.h;
   }
 
   // ---- statistiche (27/12/2026): quanto si e' speso, come va nel tempo, in che cosa. Una tinta sola per le quantita', l'icona dice la categoria
@@ -5478,7 +5480,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var f = SP, dis = SBUSY ? " disabled" : "";
     function seg(at, v, l, cl) { return '<div class="l-seg l-seg2" role="group" aria-label="' + (at === "data-pt" ? "Tipo" : "Ogni quanto") + '">' + l.map(function (x) { return '<button type="button" ' + at + '="' + x[0] + '" aria-pressed="' + (v === x[0]) + '"' + (cl ? ' class="' + x[3] + '"' : "") + ">" + (x[2] ? ico(x[2]) : "") + x[1] + "</button>"; }).join("") + "</div>"; }
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + head("target", (id ? "Modifica la voce" : "Nuova voce") + " del " + y) +
-      seg("data-pt", f.t, [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]], true) +
+      seg("data-pt", f.t, [["out", "Uscita", "mout", "fav"], ["in", "Entrata", "min", "ok"]], true) +
       '<div><label for="sp-n">Nome</label><input class="l-in" id="sp-n" data-sp="n" maxlength="40" autocomplete="off" placeholder="' + (f.t === "in" ? "Es. Affitto" : "Es. Luce") + '" value="' + esc(f.n) + '"></div>' +
       '<div><label for="sp-a">Importo, anche stimato</label><span class="op-i s-amt"><input class="l-in big num" id="sp-a" data-sp="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
       seg("data-pq", f.q, [[12, "Al mese"], [1, "All\u2019anno"]]) +
@@ -5606,7 +5608,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if (!cs.some(function (c) { return c.id === SF.c; })) SF.c = sPref() || cs[0].id;
     var f = SF, dis = SBUSY ? " disabled" : "", ek = id && S.mov[id].k;   // la categoria che la voce ha gia' resta tra le scelte
     return backBtn() + sRO() + '<div class="card meet l-form s-form">' + sPick(cs, f.c) +
-      (!id ? "" : '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Spesa", "minus", "fav"], ["in", "Entrata", "plus", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>") +   // nuova voce: il tipo e' gia' scelto, lo dicono segno ed etichetta (28/12/2026)
+      (!id ? "" : '<div class="l-seg l-seg2" role="group" aria-label="Tipo">' + [["out", "Uscita", "mout", "fav"], ["in", "Entrata", "min", "ok"]].map(function (x) { return '<button type="button" data-sft="' + x[0] + '" aria-pressed="' + (f.t === x[0]) + '" class="' + x[3] + '">' + ico(x[2]) + x[1] + "</button>"; }).join("") + "</div>") +   // nuova voce: il tipo e' gia' scelto, lo dicono segno ed etichetta (28/12/2026)
       '<div><label for="sf-a">Importo ' + (f.t === "in" ? "dell\u2019entrata" : "della spesa") + '</label><span class="op-i s-amt s-sg ' + (f.t === "in" ? "up" : "down") + '">' + ico(f.t === "in" ? "plus" : "minus") + '<input class="l-in big num" id="sf-a" data-sf="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(f.a) + '"><i>\u20ac</i></span></div>' +
       '<div><label for="sf-n">Descrizione (facoltativa)</label><input class="l-in" id="sf-n" data-sf="n" maxlength="120" autocomplete="off" placeholder="' + (f.t === "in" ? "Es. Stipendio" : "Es. Supermercato") + '" value="' + esc(f.n) + '"></div>' +
       (f.t === "out" ? '<div><div class="s-cats" role="group" aria-label="Categoria">' + sCatsRec().filter(function (c) { return sAllow(f.c, c.id) || (ek === c.id && f.c === ec); }).map(function (c) { return sTile(c, "data-sfk", f.k === c.id, pPick(Object.assign({}, f, { k: c.id })).length) + (f.k === c.id ? pPickH(f) : ""); }).join("") +
