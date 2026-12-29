@@ -1610,12 +1610,12 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       sub: function () { return ""; },
       foot: function () { return ""; },
       mini: function () {
-        var s = F().summary, a = s && F().periods.all; if (!s) return null;
+        var s = F().summary, a = s && F().periods.all; if (!s) return F().id ? [["MT5 spento, ancora senza dati"], esc(fName(F()))] : null;
         return [[miniAmt("Utile", a.net, a.pct, s.currency), "Aperte " + (SHOW_AMT ? '<b class="num ' + cls(s.open) + '">' + fS(s.open) + "</b>" : hidden())], fWhen()];
       },
       tile: function () {
         var s = F().summary, a = s && F().periods.all;
-        if (!s) return '<div class="sub">In attesa del primo aggiornamento dal conto MT5.</div>';
+        if (!s) return '<div class="sub">' + (F().id ? esc(fName(F())) + ": MT5 spento, ancora senza dati." : "In attesa del primo aggiornamento dal conto MT5.") + "</div>";
         if (!SHOW_AMT) return maskTile(false, true, fWhen());
         return '<div class="big num">' + fM(s.balance) + "</div>" + '<div class="num ' + cls(a.net) + '">Utile ' + fS(a.net) + " (" + pct(a.pct) + ")</div>" +
           '<div>Posizioni aperte <span class="num ' + cls(s.open) + '">' + fS(s.open) + '</span></div><div class="sub">' + fWhen() + "</div>";
@@ -2308,13 +2308,16 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   function fCard() {
     var l = fAcc(), cur = F().id; if (!l.length) return "";
     return '<div class="card">' + head("chart", "Conto FL444") + (!L ? '<div class="sub">' + (LERR ? "Impostazione non raggiungibile: " + esc(LERR) : "Carico i dati\u2026") + "</div>" :
-      '<label class="km-s f-acc"><select data-facc aria-label="Conto da vedere in FL444"' + (LCAMP_BUSY ? " disabled" : "") + ">" + l.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === cur ? " selected" : "") + ">" + esc(fName(a) + (a.name ? " \u00b7 " + (a.real ? "Reale " : "Demo ") + a.login : "") + " \u00b7 " + a.server) + "</option>"; }).join("") + "</select>" + ico("chev") + "</label>" +
-      (l.length === 1 ? '<div class="sub">Altri conti: quando il loro MT5 è acceso.</div>' : "")) + "</div>";
+      '<label class="km-s f-acc"><select data-facc aria-label="Conto da vedere in FL444"' + (LCAMP_BUSY ? " disabled" : "") + ">" + l.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === cur ? " selected" : "") + ">" + esc(fName(a) + (a.name ? " \u00b7 " + (a.real ? "Reale " : "Demo ") + a.login : "") + " \u00b7 " + a.server + (a.summary ? "" : " (MT5 spento)")) + "</option>"; }).join("") + "</select>" + ico("chev") + "</label>" +
+      (l.length === 1 ? '<div class="sub">Gli altri conti arrivano con il prossimo aggiornamento.</div>' : "")) + "</div>";
   }
   function fLate() { var u = (F().meta || {}).updated; return u && Date.now() - Date.parse(u) > 4 * 864e5 ? dayOf(u) : ""; }   // si aggiorna dal martedi' al sabato: oltre 4 giorni e' fermo
   function fWhen() { var l = fLate(), u = (F().meta || {}).updated; return l ? '<span style="color:var(--c3)">' + ico("alert") + " Dati fermi al " + dmy(l) + "</span>" : "Dati al " + dmy(dayOf(u)) + " \u00b7 " + esc(fName(F())); }
   function fOps(n) { return n + (n === 1 ? " operazione" : " operazioni"); }
-  function fNone() { return empty("Nessun dato: il primo aggiornamento dal conto MT5 non \u00e8 ancora avvenuto."); }
+  function fNone() {
+    var f = F(); if (f.id) return '<div class="callout" role="status">' + ico("alert") + '<div><span class="h">' + esc(fName(f)) + ": MT5 spento</span>" + (f.seen ? "Non risponde dal " + dmy(dayOf(f.seen)) + ". " : "") + "Apri il terminale MT5 di questo conto con il servizio FL444Analyzer avviato: i dati arrivano al prossimo aggiornamento.</div></div>";
+    return empty("Nessun dato: il primo aggiornamento dal conto MT5 non \u00e8 ancora avvenuto.");
+  }
   function fHome() {
     var s = F().summary; if (!s) return fNone();
     var a = F().periods.all, k = state.frange || "all", p = F().periods[k], late = fLate(), h = "";
