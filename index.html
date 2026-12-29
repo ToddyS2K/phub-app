@@ -61,8 +61,6 @@ h2 { font-size: calc(11.5px + var(--fp)); font-weight: 600; letter-spacing: .06e
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
 .msg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; color: var(--muted); }
 .msg.err { color: var(--err); border-color: var(--err); }
-.s-net { display: flex; align-items: center; gap: 8px; padding: 0 4px; color: var(--muted); font-size: calc(13px + var(--fp)); line-height: 1.3; } .s-net .i { width: 17px; height: 17px; flex: none; color: var(--warn, #b7791f); } .s-net b { color: var(--fg); font-weight: 600; }
-.s-m .q { display: inline-flex; color: var(--warn, #b7791f); } .s-m .q .i { width: 15px; height: 15px; }
 .msg a { color: var(--accent); }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
@@ -727,7 +725,7 @@ textarea.l-in { height: auto; padding: 7px 10px; resize: vertical; min-height: 6
 .l-swarn { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0; padding: 10px 12px; border-radius: 10px; font-size: calc(13px + var(--fp));
   background: color-mix(in srgb, var(--down) 12%, transparent); color: var(--fg); border: 1px solid color-mix(in srgb, var(--down) 35%, transparent); }
 .l-swarn .i { width: 16px; height: 16px; color: var(--down); flex: none; margin-top: 1px; }
-.l-sbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .l-sbtns .l-btn { justify-content: center; padding: 11px; }
+.l-sbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .l-sbtns.one { grid-template-columns: 1fr; } .l-sbtns .l-btn { justify-content: center; padding: 11px; }
 .l-btn.danger { background: var(--down); border-color: var(--down); color: #fff; }
 
 /* ---------------------------------------------------------------- schermi larghi: tablet, PC, schermo intero */
@@ -1338,6 +1336,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   // uscita da un modulo: mai durante il salvataggio; se una modifica non e' salvata si chiede conferma
   var leaving = false;
   async function leave(then) {
+    if (RBOX) { RBOX.back(); return; }
     if (leaving) return;
     if (LBUSY && !LFINDING && (state.view === "l-edit" || state.view === "l-add")) { toast("Salvataggio in corso: attendi un momento"); return; }
     if (SBUSY) { toast("Salvataggio in corso: attendi un momento"); return; }
@@ -1359,6 +1358,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   }
   window.addEventListener("popstate", function (e) {
     var s = e.state || { view: "hub" };
+    if (RBOX) RBOX.back();   // durante un nuovo tentativo non fa niente
     if (FIND) { findClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (PLAN && !s.plan && !WK) { planClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }
     if (FV && !s.foto) { fvClose(); if (s.view === state.view && (s.conid || null) === (state.conid || null)) return; }   // si chiude solo la foto: sotto resta la scheda
@@ -1631,7 +1631,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
         var pr = S && sPref(), mm = sIso(new Date()).slice(0, 7), n = S ? sAct().length : 0, up = S && sUpd(); if (!n) return null;
         var mo = pr ? sMov(pr).filter(function (m) { return m.d.slice(0, 7) === mm; }) : [];
         return [pr ? [["Entrate", "in", "up"], ["Uscite", "out", "down"]].map(function (x) { return x[0] + " " + (SHOW_AMT ? '<b class="num ' + x[2] + '">' + eur(sSum(mo, x[1])) + "</b>" : hidden()); }) : [n + (n === 1 ? " conto" : " conti")],
-          (up ? "Aggiornato il " + dmy(dayOf(up)) : "Nessun movimento") + (pr ? " \u00b7 " + esc(S.conti[pr].nome) + ", " + MONTHS_L[+mm.slice(5) - 1] : "") + (SQERR && SQ.length ? " \u00b7 " + SQ.length + " da inviare" : "")];
+          (up ? "Aggiornato il " + dmy(dayOf(up)) : "Nessun movimento") + (pr ? " \u00b7 " + esc(S.conti[pr].nome) + ", " + MONTHS_L[+mm.slice(5) - 1] : "")];
       },
       tile: function () {
         if (!S) return '<div class="sub">' + (SERR ? "Non raggiungibili: " + esc(SERR) : "Carico le spese\u2026") + "</div>";
@@ -1688,8 +1688,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   function optM(v) { v = parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, "")); return v > 100 ? v / 100 : v; }   // "3,05", "3.05 m" o "305"
   async function optCamper(change, ok) {
     if (LCAMP_BUSY) return; LCAMP_BUSY = true; render();
-    try { await lWriteIndex(function (cur) { cur.camper = Object.assign({ h: CAMPER.h, w: CAMPER.w }, cur.camper || {}, change); }); if (change.h) state.optc = null; toast(ok); }
-    catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
+    if (await lRetry(function () { return lWriteIndex(function (cur) { cur.camper = Object.assign({ h: CAMPER.h, w: CAMPER.w }, cur.camper || {}, change); }); }, { t: "Impostazione non salvata", sub: "Il mio camper" })) { if (change.h) state.optc = null; toast(ok); }
     LCAMP_BUSY = false; render();
   }
   function optSave() {
@@ -1732,8 +1731,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   }
   async function wnSave(change, ok) {
     if (LCAMP_BUSY) return; LCAMP_BUSY = true; render();
-    try { await lWriteIndex(function (cur) { cur.avviso = Object.assign({ pct: 20 }, cur.avviso || {}, change); }); if (change.pct) state.optw = null; toast(ok); }
-    catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
+    if (await lRetry(function () { return lWriteIndex(function (cur) { cur.avviso = Object.assign({ pct: 20 }, cur.avviso || {}, change); }); }, { t: "Impostazione non salvata", sub: "Avviso ribassi" })) { if (change.pct) state.optw = null; toast(ok); }
     LCAMP_BUSY = false; render();
   }
   function wnSavePct() {
@@ -1783,6 +1781,8 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    retry: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>',
+    nonet: '<path d="M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8a15 15 0 0 0-11.3-3.7M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M2 2l20 20"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
@@ -2305,8 +2305,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   function fName(a) { return a.name || (a.real ? "Reale " : "Demo ") + a.login; }
   async function fPick(id) {
     if (LCAMP_BUSY || id === F().id) return; LCAMP_BUSY = true; render();
-    try { await lWriteIndex(function (cur) { cur.fl444 = { conto: id }; }); toast("Conto cambiato"); }
-    catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
+    if (await lRetry(function () { return lWriteIndex(function (cur) { cur.fl444 = { conto: id }; }); }, { t: "Impostazione non salvata", sub: "Conto FL444" })) toast("Conto cambiato");
     LCAMP_BUSY = false; render();
   }
   function fCard() {
@@ -2914,7 +2913,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   // rete con un tempo massimo (29/12/2026): con poco segnale una richiesta poteva restare in attesa per sempre. Gli errori di
   // connessione, che il telefono scrive in inglese, diventano una frase chiara
   function netErr(late) {
-    var e = new Error(late ? "connessione troppo lenta, riprova" : navigator.onLine === false ? "nessuna connessione a internet" : "il servizio non risponde, controlla la connessione");
+    var e = new Error(late ? "connessione troppo lenta" : navigator.onLine === false ? "nessuna connessione a internet" : "il servizio non risponde, controlla la connessione");
     e.net = 1; return e;
   }
   async function net(url, o, ms, read) {
@@ -2932,7 +2931,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     });
   }
   async function lPost(body) {
-    if (!inTg || !tg.initData) throw new Error("Per aggiungere o modificare apri la Mini App da Telegram.");
+    if (!inTg || !tg.initData) { var no = new Error("Per aggiungere o modificare apri la Mini App da Telegram."); no.status = 401; throw no; }
     return net(lApi(), { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify(body) }, body.op === "photo" ? 90000 : /^(index|spese)$/.test(body.op) ? 25000 : 40000, async function (r) {
       var j; try { j = await r.json(); } catch (x) { if (r.ok) throw x; j = {}; }   // risposta interrotta a meta': non e' un salvataggio confermato
       if (!r.ok) { var e = new Error(j.error || "il servizio ha risposto " + r.status); e.status = r.status; throw e; }
@@ -3295,7 +3294,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   var LQ = Promise.resolve();   // salvataggi della tappa uno dopo l'altro: "Annulla" non supera il salvataggio che corregge
   function lNowWrite(change) {
     change(L); render();        // subito sullo schermo, poi nell'archivio
-    LQ = LQ.then(function () { return lWriteIndex(change); }).then(function () { return true; }, function (e) { toast("Non salvato: " + (e.message || String(e)), true); return false; });
+    LQ = LQ.then(function () { return lRetry(function () { return lWriteIndex(change); }, { t: "Viaggio non salvato", note: "Se chiudi, torna com\u2019era." }); });
     return LQ;
   }
   // ogni scelta ferma l'ordine mostrato e si puo' annullare; i valori si calcolano prima, cosi' la modifica si puo' riapplicare
@@ -3490,12 +3489,9 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   }
   async function lSetHome(v) {
     v = (v || "").trim(); if (!v) { toast("Scrivi l'indirizzo di casa", true); return; }
-    try {
-      var ll = null; try { ll = await lGeocode(v); } catch (e) {}
-      await lWriteIndex(function (cur) { cur.casa = v; if (ll) cur.casa_ll = ll; else delete cur.casa_ll; });
-      state.lhomeEdit = false; toast("Indirizzo di casa salvato");
-    }
-    catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
+    var ll = null; try { ll = await lGeocode(v); } catch (e) {}
+    if (await lRetry(function () { return lWriteIndex(function (cur) { cur.casa = v; if (ll) cur.casa_ll = ll; else delete cur.casa_ll; }); }, { t: "Indirizzo non salvato", sub: v })) { state.lhomeEdit = false; toast("Indirizzo di casa salvato"); }
+    else return;   // l'indirizzo scritto resta nel campo
     render();
   }
   function lNext() {
@@ -3991,12 +3987,11 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   async function lTripPersist(id, list, quiet, w) {
     if (!w && TP[id]) { clearTimeout(TP[id].t); delete TP[id]; }   // salvate dalla pagina delle tappe: vale questa scelta
     var dopo = w ? w.d : L.luoghi[id] && L.luoghi[id].dopo;
-    try {
-      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; if (list.length) p.tappe = list; else delete p.tappe; if (list.length && dopo != null) p.dopo = dopo; else delete p.dopo; p.aggiornato = new Date().toISOString(); });
-      if (state.trip && state.trip.id === id) state.trip.dirty = false;
-      if (!quiet) toast(DEMO ? "Demo: tappe salvate solo in questa pagina" : "Tappe salvate");
-      return true;
-    } catch (e) { toast("Non salvato: " + (e.message || String(e)), true); return false; }
+    var ok = await lRetry(function () { return lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; if (list.length) p.tappe = list; else delete p.tappe; if (list.length && dopo != null) p.dopo = dopo; else delete p.dopo; p.aggiornato = new Date().toISOString(); }); }, { t: "Tappe non salvate", sub: (L.luoghi[id] || {}).nome, note: w ? "Se chiudi, tornano com\u2019erano." : "" });
+    if (!ok) return false;
+    if (state.trip && state.trip.id === id) state.trip.dirty = false;
+    if (!quiet) toast(DEMO ? "Demo: tappe salvate solo in questa pagina" : "Tappe salvate");
+    return true;
   }
   async function lTripSave() {
     var dr = state.trip; if (!dr || state.tripBusy) return;
@@ -4336,6 +4331,10 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   async function lSave() {
     var f = LF; f.err = "";
     if (!f.nome.trim() || !f.paese.trim() || !f.regione.trim()) { f.err = "Servono almeno nome, paese e regione."; render(); return; }
+    await lRetry(lSaveRun, { t: f.id ? "Modifiche non salvate" : "Luogo non salvato", sub: f.nome.trim(), note: "Quello che hai scritto resta nel modulo.", live: 1 });
+  }
+  async function lSaveRun() {
+    var f = LF; if (!f) return;
     try {
       var fotos = f.keep.slice(), info = {};
       f.keep.forEach(function (x) { if (f.info[x]) info[x] = f.info[x]; });
@@ -4392,7 +4391,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       state.lphoto = 0;
       if (f.id) { if (state.view === "l-edit") history.back(); else render(); }
       else { state.view = state.tab = "l-home"; history.replaceState({ view: "l-home", tab: "l-home" }, ""); go("l-place", id); }   // Indietro porta a Paesi, non al modulo
-    } catch (e) { LBUSY = ""; LPROG = null; f.err = "Luogo non salvato: " + (e && e.message ? e.message : String(e)) + "."; render(); }
+    } catch (e) { LBUSY = ""; LPROG = null; render(); throw e; }
   }
   // "Crea scheda" e' una sola richiesta al server: niente percentuale, ma i secondi che passano fanno vedere che lavora
   var LFINDING = 0;
@@ -4446,27 +4445,21 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var n = LNOTE; if (!n || n.busy) return;
     var t = n.t.trim(); if (t === ((L.luoghi[n.id] || {}).note || "")) { LNOTE = null; render(); return; }
     n.busy = true; render();
-    var w = LQ.then(function () { return lWriteIndex(function (cur) { var p = cur.luoghi[n.id]; if (p) { p.note = t; p.aggiornato = new Date().toISOString(); } }); });
-    LQ = w.catch(function () {});
-    try { await w; if (LNOTE === n) LNOTE = null; toast(t ? "Nota salvata" : "Nota tolta"); }
-    catch (e) { n.busy = false; toast("Nota non salvata: " + (e.message || String(e)), true); }
+    var w = LQ.then(function () { return lRetry(function () { return lWriteIndex(function (cur) { var p = cur.luoghi[n.id]; if (p) { p.note = t; p.aggiornato = new Date().toISOString(); } }); }, { t: "Nota non salvata", sub: (L.luoghi[n.id] || {}).nome, note: "Quello che hai scritto resta qui." }); });
+    LQ = w;
+    if (await w) { if (LNOTE === n) LNOTE = null; toast(t ? "Nota salvata" : "Nota tolta"); } else n.busy = false;
     render();
   }
   async function lSetState(id, s) {
     var was = !!(L.luoghi[id] || {}).prossimo;
-    try {
-      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (p) { p.stato = s; p.aggiornato = new Date().toISOString(); delete p.fatto; if (s === "ok") { if (was) p.fatto = { t: p.aggiornato, s: "todo" }; lOut(cur, id); } } });
+    if (await lRetry(function () { return lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (p) { p.stato = s; p.aggiornato = new Date().toISOString(); delete p.fatto; if (s === "ok") { if (was) p.fatto = { t: p.aggiornato, s: "todo" }; lOut(cur, id); } } }); }, { t: "Stato non aggiornato", sub: (L.luoghi[id] || {}).nome }))
       toast("Stato aggiornato: " + STATI[s][0].toLowerCase() + (s === "ok" && was ? " (tolto dal viaggio)" : ""));
-    }
-    catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
     render();
   }
   async function lToggleNext(id) {
     var on = !(L.luoghi[id] || {}).prossimo;
-    try {
-      await lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; delete p.fatto; if (on) { p.prossimo = new Date().toISOString(); delete p.salta; } else lOut(cur, id); });
+    if (await lRetry(function () { return lWriteIndex(function (cur) { var p = cur.luoghi[id]; if (!p) return; delete p.fatto; if (on) { p.prossimo = new Date().toISOString(); delete p.salta; } else lOut(cur, id); }); }, { t: "Viaggio non salvato", sub: (L.luoghi[id] || {}).nome }))
       toast(on ? "Aggiunto al viaggio" : "Tolto dal viaggio");
-    } catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
     render();
   }
   async function lDelete(id) {
@@ -4476,13 +4469,61 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var ok = await lConfirm({ title: "Eliminare " + p.nome + "?", sub: [flag(p.cc) + (p.regione || ""), p.citta].filter(function (x) { return x && x.trim(); }).join(" · "),
       img: (p.foto || [])[0], warn: (lose.length ? "Si cancellano anche " + lose.join(", ").replace(/, ([^,]*)$/, " e $1") + ". " : "") + "Non si pu\u00f2 annullare.", ok: "Elimina" });
     if (!ok) return;
-    try {
-      await lWriteIndex(function (cur) { lOut(cur, id); delete cur.luoghi[id]; });
+    if (await lRetry(function () { return lWriteIndex(function (cur) { lOut(cur, id); delete cur.luoghi[id]; }); }, { t: "Luogo non eliminato", sub: p.nome })) {
       (p.foto || []).filter(function (x) { return x.indexOf("demo:") !== 0; }).forEach(function (x) {
         lPost({ op: "delete_photo", id: x }).catch(function () {}); lPost({ op: "delete_photo", id: x + "_t" }).catch(function () {});
       });
       toast("Luogo eliminato"); if (state.view === "l-place" && state.conid === id) history.back(); else render();
-    } catch (e) { toast("Non salvato: " + (e.message || String(e)), true); }
+    }
+  }
+  // salvataggio non riuscito (29/12/2026): lo stesso riquadro in tutta l'app dice cosa e perche', e "Riprova" ripete l'operazione.
+  // lRetry esegue run; se non riesce apre il riquadro. Vero quando il salvataggio e' andato a buon fine, falso se si chiude.
+  // o: t = titolo, sub = di cosa si parla, note = cosa succede chiudendo, live = il riquadro si chiude prima di riprovare (avanzamento nella pagina)
+  var RBOX = null;
+  function lNot(ok) { return /\s/.test(ok) ? ok.replace(/\s(\S+)$/, " non $1") : "Non " + ok.toLowerCase(); }   // "Spesa salvata" -> "Spesa non salvata"
+  async function lRetry(run, o) {
+    for (;;) {
+      try { await run(); return true; }
+      catch (e) {
+        while (RBOX) await RBOX.done;   // un riquadro alla volta
+        var again = await lFailBox(run, e, o);
+        if (!again || !o.live) return again;
+      }
+    }
+  }
+  function lFailBox(run, e, o) {
+    var w = document.createElement("div"), end, busy = false, box = RBOX = { done: new Promise(function (r) { end = r; }) }, opener = document.activeElement;
+    var u = document.querySelector(".l-toast.undo"); if (u) u.remove();
+    function draw(e) {
+      var m = e && e.message ? e.message : String(e), stop = e && (e.status === 401 || e.status === 403);   // sessione scaduta o senza permesso: riprovare non serve
+      w.innerHTML = '<div class="l-dim" data-no></div><div class="l-sheet" role="alertdialog" aria-modal="true" aria-label="' + esc(o.t) + '"><div class="l-grab"></div>' +
+        '<div class="l-shead"><div class="l-sbody"><div class="t">' + esc(o.t) + "</div>" + (o.sub ? '<div class="m">' + esc(o.sub) + "</div>" : "") + "</div></div>" +
+        '<div class="l-swarn" role="alert">' + ico(e && e.net ? "nonet" : "alert") + "<span>" + esc(m.charAt(0).toUpperCase() + m.slice(1).replace(/\.$/, "")) + "." + (o.note && !stop ? " " + esc(o.note) : "") + "</span></div>" +
+        '<div class="l-sbtns' + (stop ? " one" : "") + '"><button type="button" class="l-btn ghost" data-no>Chiudi</button>' + (stop ? "" : '<button type="button" class="l-btn" data-yes>' + ico("retry") + "Riprova</button>") + "</div></div>";
+      var b = w.querySelector("[data-yes]") || w.querySelector(".l-btn"); setTimeout(function () { if (b.isConnected) b.focus({ preventScroll: true }); }, 20);
+    }
+    function close(v) {
+      document.removeEventListener("keydown", key); w.classList.add("out"); setTimeout(function () { w.remove(); }, 200);
+      if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur();
+      RBOX = null; end(v);
+    }
+    async function again() {
+      if (o.live) { close(true); return; }
+      busy = true; w.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+      w.querySelector("[data-yes]").innerHTML = '<span class="l-spin" aria-hidden="true"></span>Riprovo\u2026';
+      try { await run(); busy = false; close(true); } catch (e2) { busy = false; draw(e2); }
+    }
+    function key(e) {
+      if (e.key === "Escape") { box.back(); return; }
+      if (e.key !== "Tab") return;
+      var bs = w.querySelectorAll("button:not(:disabled)"), i = [].indexOf.call(bs, document.activeElement);
+      e.preventDefault(); if (bs.length) bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus();
+    }
+    box.back = function () { if (!busy) close(false); };   // tasto Indietro: chiude il riquadro, non la pagina
+    w.className = "l-sheetw"; draw(e);
+    w.addEventListener("click", function (e) { if (busy) return; if (e.target.closest("[data-yes]")) again(); else if (e.target.closest("[data-no]")) close(false); });
+    document.addEventListener("keydown", key); document.body.appendChild(w); setTimeout(function () { w.classList.add("in"); }, 10);
+    return box.done;
   }
   // conferma nella Mini App (21/12/2026): riquadro che sale dal basso al posto della finestra di sistema
   function lConfirm(o) {
@@ -5192,82 +5233,46 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   }
   function sPers(m) { var x = m && m.p && S.pers && S.pers[m.p]; return x ? x.nome.split(/\s+/)[0] : ""; }
   function sFix(d) { ["conti", "cat", "mov", "pers"].forEach(function (k) { d[k] = d[k] || {}; }); return (d.v || 1) < 2 ? sUpgrade(d) : d; }
-  async function sRead() { var j = await lGet("spese"); if (j.content) sCopy(j.content); return { sha: j.sha || null, d: j.content ? sFix(await decrypt(j.content, lKey())) : sEmpty() }; }
-  // ---- nuove voci salvate subito sul telefono e inviate appena c'e' rete (29/12/2026). La coda e l'ultima copia delle spese
-  // stanno sul dispositivo, cifrate come l'archivio. Ogni voce ha un numero fisso: inviarla due volte non crea doppioni
-  var SQK = "phub_spese_coda", SCK = "phub_copia_spese", SQ = [], SQP = Promise.resolve(), SQERR = "", SQT = 0, SQN = 0, SSEND = false;
-  function sCopy(c) { try { localStorage.setItem(SCK, c); } catch (e) {} }
-  function sq(change) {   // rilegge la coda dal telefono (vale per tutte le copie aperte), la cambia e la riscrive: una operazione alla volta
-    var p = SQP.then(async function () {
-      var c = localStorage.getItem(SQK), l = c ? await decrypt(c, lKey()) : [];
-      if (change) { l = change(l); if (l.length) localStorage.setItem(SQK, await sealJson(l, lKey())); else localStorage.removeItem(SQK); }
-      SQ = l;
-    });
-    SQP = p.catch(function () {}); return p;
-  }
-  function sMix(cur) {   // aggiunge le voci in attesa; restituisce i loro numeri
-    SQ.forEach(function (q) {
-      if (cur.mov[q.id]) return;
-      var m = Object.assign({}, q.m), who;
-      if (!cur.conti[m.c]) m.c = cur.pref && cur.conti[cur.pref] ? cur.pref : Object.keys(cur.conti)[0] || m.c;   // conto eliminato intanto da un altro telefono
-      who = sWho(cur); if (who) m.p = who;
-      if (m.k && cur.cat[m.k] && (cur.cat[m.k].u || "") < m.x) cur.cat[m.k].u = m.x;
-      cur.mov[q.id] = m;
-    });
-    return SQ.map(function (q) { return q.id; });
-  }
-  function sWaits(id) { return SQ.some(function (q) { return q.id === id; }); }
-  async function sSend() {
-    if (SSEND || !SQ.length || !S) return; SSEND = true; clearTimeout(SQT);
-    var had = SQERR, err = null, n = SQ.length;
-    try { await sq(); if (SQ.length) await sWrite(function () {}); } catch (e) { err = e; }
-    SSEND = false;
-    if (err) { SQERR = err.net ? "net" : err.message || String(err); SQT = setTimeout(sSend, Math.min(60, 10 * Math.pow(2, SQN++)) * 1000); }
-    else { SQERR = ""; SQN = 0; if (had) toast(n === 1 ? "Voce in attesa inviata" : n + " voci in attesa inviate"); if (SQ.length) SQT = setTimeout(sSend, 0); }
-    if ((state.view === "hub" || /^s-/.test(state.view)) && !typing() && !SBUSY) render();
-  }
-  function sNet() {   // riga in alto: solo se un invio non e' riuscito o se si vedono i dati dell'ultima apertura
-    var n = SQERR ? SQ.length : 0;
-    if (!n && !(S && SERR)) return "";
-    return '<div class="s-net" role="status">' + ico("clock") + "<span>" + (n ? "<b>" + n + (n === 1 ? " voce" : " voci") + " da inviare</b>" + (SQERR === "net" ? " appena torna la rete" : ": " + esc(SQERR)) : "Senza connessione: dati dell\u2019ultima lettura") + "</span></div>";
-  }
-  window.addEventListener("online", function () { SQN = 0; if (S && SERR) loadSpese(); else sSend(); });
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { SQN = 0; sSend(); } });
+  async function sRead() { var j = await lGet("spese"); return { sha: j.sha || null, d: j.content ? sFix(await decrypt(j.content, lKey())) : sEmpty() }; }
   async function loadSpese() {
     if (DEMO) { S = S || sDemo(); SERR = ""; }
     else if (SBUSY) return;
     else {
-      try { await sq(); } catch (e) {}
-      if (!S) try {   // subito l'ultima copia del telefono: con poca rete si puo' gia' registrare
-        var c = localStorage.getItem(SCK), d = c && sFix(await decrypt(c, lKey()));
-        if (d && !S) { S = d; sMix(S); if (state.view === "hub" || /^s-/.test(state.view)) render(); sFocus(); }
-      } catch (e) {}
-      try { var w = SW, x = await sRead(); if (w === SW) { S = x.d; sMix(S); SSHA = x.sha; } SERR = ""; }   // se intanto si e' salvato, vale il salvataggio
+      try { var w = SW, x = await sRead(); if (w === SW) { S = x.d; SSHA = x.sha; } SERR = ""; }   // se intanto si e' salvato, vale il salvataggio
       catch (e) { SERR = e && e.message ? e.message : String(e); }
     }
     if ((state.view === "hub" || /^s-/.test(state.view)) && !typing()) render();
-    sFocus(); if (!SERR) await pAuto(); sSend();
+    sFocus(); if (!DEMO && !SERR) await sLeft(); pAuto();
+  }
+  // il 29/12/2026, per poche ore, le nuove voci aspettavano la rete sul telefono: se ne e' rimasta qualcuna si invia, poi si toglie tutto
+  async function sLeft() {
+    var K = "phub_spese_coda", c = null; try { localStorage.removeItem("phub_copia_spese"); c = localStorage.getItem(K); } catch (e) {}
+    if (!c || SBUSY || !(inTg && tg.initData)) return;
+    SBUSY = true; SW++;
+    try {
+      var l = await decrypt(c, lKey());
+      await sWrite(function (cur) { l.forEach(function (q) { if (cur.mov[q.id]) return; var who = sWho(cur); if (who) q.m.p = who; cur.mov[q.id] = q.m; }); });
+      localStorage.removeItem(K);
+    } catch (e) {}   // riprova alla prossima apertura
+    SBUSY = false; SW++; if (!typing()) render();
   }
   // salva: parte dall'ultima versione letta; se nel frattempo e' cambiata (409) la rilegge e riapplica la modifica
   async function sWrite(change) {
     if (DEMO) { await lWait(); change(S); return; }
     for (var t = 0; t < 3; t++) {
-      var x = t || SSHA === undefined ? await sRead() : { d: JSON.parse(JSON.stringify(S)), sha: SSHA }, cur = x.d, sent = sMix(cur);   // con ogni salvataggio partono anche le voci in attesa
+      var x = t || SSHA === undefined ? await sRead() : { d: JSON.parse(JSON.stringify(S)), sha: SSHA }, cur = x.d;
       change(cur);
-      try {
-        var data = await sealJson(cur, lKey()), r = await lPost({ op: "spese", data: data, sha: x.sha }); SSHA = r.sha || undefined; S = cur; SW++; sCopy(data);
-        if (sent.length) try { await sq(function (l) { return l.filter(function (q) { return sent.indexOf(q.id) < 0; }); }); } catch (e) {}
-        sMix(S); return;
-      }
+      try { var r = await lPost({ op: "spese", data: await sealJson(cur, lKey()), sha: x.sha }); SSHA = r.sha || undefined; S = cur; return; }
       catch (e) { SSHA = undefined; if (e.status !== 409 || t === 2) throw e; }
     }
   }
-  async function sDo(change, ok, then) {   // una modifica alla volta; se non riesce, quello che si stava scrivendo resta
-    if (SBUSY) return; SBUSY = true; SW++; render();
-    var err = null; try { await sWrite(change); } catch (e) { err = e; }
-    SBUSY = false; SW++;
-    if (err) { toast("Non salvato: " + (err.message || String(err)), true); render(); return; }
-    toast(ok); then();
+  async function sDo(change, ok, then, sub, title) {   // una modifica alla volta; se non riesce, quello che si stava scrivendo resta
+    if (SBUSY) return;
+    var done = await lRetry(async function () {
+      SBUSY = true; SW++; render();
+      try { await sWrite(change); SBUSY = false; SW++; } catch (e) { SBUSY = false; SW++; render(); throw e; }
+    }, { t: title || lNot(ok), sub: sub, note: /^s-(new|edit|cedit|kedit|pedit)$/.test(state.view) && !/eliminat/i.test(ok) ? "Quello che hai scritto resta nel modulo." : "" });
+    if (done) { toast(ok); then(); }
   }
 
   // ---- conti
@@ -5302,7 +5307,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if (!S && SERR) return '<div class="msg err">Spese non raggiungibili: ' + esc(SERR) + '.</div><button type="button" class="l-btn" data-sretry>' + ico("repeat") + "Riprova</button>";
     return S ? "" : '<div class="msg">Carico le spese\u2026</div>';
   }
-  function sRO() { return sNet() + (!DEMO && !(inTg && tg.initData) ? '<div class="msg">Dal browser le spese si guardano soltanto: per aggiungere o modificare apri la Mini App da Telegram.</div>' : ""); }
+  function sRO() { return !DEMO && !(inTg && tg.initData) ? '<div class="msg">Dal browser le spese si guardano soltanto: per aggiungere o modificare apri la Mini App da Telegram.</div>' : ""; }
   // nome del conto con entrate e uscite del periodo scelto: resta fissata sotto il menu mentre si scorre. Il saldo e' nell'elenco dei conti
   function sBar(cid, ti, to) {
     return '<div class="s-bar"><span class="nm">' + ico("wallet") + "<span>" + esc(S.conti[cid].nome) + "</span></span>" +
@@ -5335,7 +5340,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   }
   function sRowM(m) {
     var d = new Date(+m.d.slice(0, 4), +m.d.slice(5, 7) - 1, +m.d.slice(8, 10)), wd = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"][d.getDay()], yr = sPer().k === "t" ? " " + m.d.slice(2, 4) : "";
-    return '<button type="button" class="s-m" data-smov="' + esc(m.id) + '"><span class="d num"><i>' + wd + "</i>" + dm(m.d).replace(/^0/, "") + yr + '</span><span class="n">' + esc(m.n || "") + "</span>" + (sPers(m) ? '<span class="w">' + esc(sPers(m)) + "</span>" : "") + (sWaits(m.id) ? '<span class="q" title="Da inviare" aria-label="Da inviare">' + ico("clock") + "</span>" : "") + '<b class="num">' + eur(m.a) + "</b></button>";
+    return '<button type="button" class="s-m" data-smov="' + esc(m.id) + '"><span class="d num"><i>' + wd + "</i>" + dm(m.d).replace(/^0/, "") + yr + '</span><span class="n">' + esc(m.n || "") + "</span>" + (sPers(m) ? '<span class="w">' + esc(sPers(m)) + "</span>" : "") + '<b class="num">' + eur(m.a) + "</b></button>";
   }
   function sGroup(id, c, ms, tot, all) {
     var open = !!(state.sopen || {})[id], inn = id === "+", col = inn ? "var(--up)" : sCol(c.c), pc = all ? Math.round(100 * tot / all) : 0;
@@ -5714,18 +5719,11 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.d)) return sErr(f, "Scegli una data.", "sf-d");
     f.err = "";
     var id = f.id || f.nid, now = new Date().toISOString(), rec = { c: f.c, t: f.t, k: f.t === "out" ? f.k : "", a: a, d: f.d, n: f.n.trim() }, pv = pVal(f); if (pv) rec.v = pv;
-    var ok = f.id ? "Modifiche salvate" : f.t === "in" ? "Entrata salvata" : "Spesa salvata";
-    function put(cur) { var old = cur.mov[id] || {}; rec.x = old.x || now; if (old.r) { rec.r = old.r; rec.rm = old.rm; } var who = f.id ? old.p : sWho(cur); if (who) rec.p = who; if (rec.k && rec.k !== old.k && cur.cat[rec.k]) cur.cat[rec.k].u = now; cur.mov[id] = rec; }
-    function then() {
+    sDo(function (cur) { var old = cur.mov[id] || {}; rec.x = old.x || now; if (old.r) { rec.r = old.r; rec.rm = old.rm; } var who = f.id ? old.p : sWho(cur); if (who) rec.p = who; if (rec.k && rec.k !== old.k && cur.cat[rec.k]) cur.cat[rec.k].u = now; cur.mov[id] = rec; }, f.id ? "Modifiche salvate" : f.t === "in" ? "Entrata salvata" : "Spesa salvata", function () {
       opt("conto", f.c); SF = null;
       if (!f.id && (state.sper || "m") !== "t") state.sday = f.d.slice(0, 7);   // si apre sul mese della voce appena aggiunta
       sBack(f.c);
-    }
-    if (f.id || DEMO || !(inTg && tg.initData)) { sDo(put, ok, then); return; }
-    // voce nuova: subito sul telefono e nell'elenco, poi l'invio senza far aspettare
-    if (f.q) return; f.q = 1; rec.x = now;
-    sq(function (l) { return l.filter(function (q) { return q.id !== id; }).concat([{ id: id, m: rec }]); }).then(function () { sMix(S); toast(ok); then(); sSend(); },
-      function () { f.q = 0; sDo(put, ok, then); });   // il telefono non riesce a tenerla: salvataggio come prima
+    }, eur(a) + (rec.n ? " \u00b7 " + rec.n : ""));
   }
   // dopo il salvataggio si torna alla lista da cui si era partiti; dal menu dell'Hub si va in Gestione. Il modulo non resta tra le pagine indietro
   function sBack(id) {
@@ -5736,7 +5734,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   async function sMovDel() {
     var id = SF.id, m = S.mov[id]; if (!m || SBUSY) return;
     if (!await lConfirm({ title: m.t === "in" ? "Eliminare l\u2019entrata?" : "Eliminare la spesa?", sub: eur(m.a) + " \u00b7 " + dmy(m.d) + (m.n ? " \u00b7 " + m.n : ""), ok: "Elimina" })) return;
-    sDo(function (cur) { delete cur.mov[id]; var pl = m.r && (cur.piano || {})[m.rm.slice(0, 4)], w = pl && pl.r[m.r]; if (w) (w.x = w.x || {})[m.rm] = 1; }, "Eliminata", function () { SF = null; sBack(m.c); });
+    sDo(function (cur) { delete cur.mov[id]; var pl = m.r && (cur.piano || {})[m.rm.slice(0, 4)], w = pl && pl.r[m.r]; if (w) (w.x = w.x || {})[m.rm] = 1; }, "Eliminata", function () { SF = null; sBack(m.c); }, eur(m.a) + (m.n ? " \u00b7 " + m.n : ""), m.t === "in" ? "Entrata non eliminata" : "Spesa non eliminata");
   }
 
   // ---- conto: nome e saldo iniziale
@@ -5828,7 +5826,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if ((x = at("data-scedit"))) { SC = null; go("s-cedit", x.getAttribute("data-scedit") || null); return; }
     if ((x = at("data-skedit"))) { SK = null; go("s-kedit", x.getAttribute("data-skedit") || null); return; }
     if (at("data-sunarch")) { sUnarch(state.conid); return; }
-    if ((x = at("data-spref"))) { var pi = x.getAttribute("data-spref"); if (S.pref !== pi) sDo(function (cur) { if (cur.conti[pi]) cur.pref = pi; }, S.conti[pi].nome + " \u00e8 il conto predefinito", render); return; }
+    if ((x = at("data-spref"))) { var pi = x.getAttribute("data-spref"); if (S.pref !== pi) sDo(function (cur) { if (cur.conti[pi]) cur.pref = pi; }, S.conti[pi].nome + " \u00e8 il conto predefinito", render, S.conti[pi].nome, "Conto predefinito non cambiato"); return; }
     if ((x = at("data-sfc"))) { if (state.view === "s-stat") { state.sxc = x.getAttribute("data-sfc"); state.sxi = state.sxk = null; } else if (state.view === "s-gest") state.scid = x.getAttribute("data-sfc"); else { SF.c = x.getAttribute("data-sfc"); sKeep(); if (sToList()) return; } state.spick = false; render(); sPkFocus(); return; }
     if ((x = at("data-snew"))) {   // una voce lasciata a meta' si ritrova
       if (!SF || SF.id || (!SF.a && !SF.n)) SF = sNewMov(null);
