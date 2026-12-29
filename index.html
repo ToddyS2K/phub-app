@@ -496,7 +496,8 @@ img.l-broken { opacity: .35; }
 .wn-h h2 { margin: 0; font-size: calc(15.5px + var(--fp)); font-weight: 700; line-height: 1.3; color: var(--fg); text-transform: none; letter-spacing: 0; } .wn .sub { font-size: calc(12.5px + var(--fp)); }
 .wn-r { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; gap: 0 10px; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; } .wn-r:last-child { padding-bottom: 0; }
 .wn-r b { display: block; font-size: calc(14.5px + var(--fp)); line-height: 1.35; } .wn-r .p { font-size: calc(16px + var(--fp)); font-weight: 700; color: var(--down); } .wn-r .go { width: 14px; height: 14px; color: var(--muted); }
-.op { display: grid; gap: 12px; max-width: 620px; } .op .card { display: grid; gap: 10px; }
+.op { display: grid; gap: 12px; } .op .card { display: grid; gap: 10px; }
+@media (min-width: 860px) { .op { display: block; columns: 2; column-gap: 14px; margin-bottom: -14px; } .op > .card { break-inside: avoid; margin: 0 0 14px; } }   /* sul PC due colonne, come le altre sezioni (29/12/2026) */
 .op-r { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; } .op-r1 { grid-template-columns: minmax(0, 1fr) auto; } .op-r .l-btn { width: auto; margin: 0; padding-left: 14px; padding-right: 14px; } .op-f > span:first-child { display: block; font-size: calc(12px + var(--fp)); color: var(--muted); margin-bottom: 4px; }
 .op-i { position: relative; display: block; } .op-i .l-in { width: 100%; padding-right: 26px; } .op-i i { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--muted); pointer-events: none; }
 @media (max-width: 350px) { .op-r .l-btn .i, #sub { display: none; } }
