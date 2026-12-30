@@ -132,6 +132,9 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--acc
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .grid2 .lbl { font-size: calc(12px + var(--fp)); color: var(--muted); }
 .grid2 .v { font-size: calc(15.5px + var(--fp)); }
+.vs-k { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 12px; padding-bottom: 10px; } .vs-k .l { font-size: calc(12px + var(--fp)); color: var(--muted); } .vs-k b { display: block; font-size: calc(15.5px + var(--fp)); font-weight: 600; line-height: 1.3; white-space: nowrap; } @media (max-width: 359px) { .vs-k { gap: 4px 8px; } .vs-k b { font-size: 14px; } .vs-k .l { font-size: 11.5px; } }   /* versamenti e prelievi (30/12/2026) */
+.vs-r { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: 36px; border-top: 1px solid var(--line); font-size: calc(14px + var(--fp)); } .vs-r .i { width: 16px; height: 16px; color: var(--muted); } .vs-r .i.up { color: var(--up); } .vs-r .i.down { color: var(--down); } .vs-r .d { font-size: calc(12.5px + var(--fp)); color: var(--muted); } .vs-r b { min-width: 84px; text-align: right; font-weight: 600; white-space: nowrap; }
+.vs-m summary { display: flex; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid var(--line); font-size: calc(13px + var(--fp)); color: var(--accent); cursor: pointer; list-style: none; } .vs-m summary::-webkit-details-marker { display: none; } .vs-m summary .i { width: 18px; height: 14px; transition: transform .15s; } .vs-m[open] summary .i { transform: rotate(90deg); }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: calc(14px + var(--fp)); }
 .facts dt { color: var(--muted); } .facts dd { margin: 0; }
 
@@ -2713,10 +2716,23 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var from = new Date(Date.parse(last) - days * 864e5).toISOString().slice(0, 10);
     return dates.filter(function (d) { return d >= from; }).map(function (d) { return { d: d, v: D.nav[d].total, c: D.nav[d].cash }; });
   }
+  // versamenti e prelievi (30/12/2026): si parte dal valore del conto nel primo giorno in archivio, poi quelli trovati da
+  // phub/archive.py (D.flows). Guadagno = valore di oggi meno versato netto: comprende vendite, dividendi e commissioni
+  function vsIn(a, z) { return (D.flows || []).reduce(function (t, f) { return f.to > a && f.to <= z ? t + f.amount : t; }, 0); }
+  function vsCard() {
+    var ds = Object.keys(D.nav || {}).sort(), d0 = ds[0]; if (!d0) return "";
+    var fl = (D.flows || []).filter(function (f) { return f.to > d0; }).sort(function (a, b) { return a.to < b.to ? 1 : -1; });
+    var net = fl.reduce(function (a, f) { return a + f.amount; }, D.nav[d0].total), g = D.summary.total - net;
+    var rows = fl.map(function (f) { var i = f.amount > 0; return '<div class="vs-r">' + ico(i ? "plus" : "minus", i ? "up" : "down") + "<span>" + (i ? "Versamento" : "Prelievo") + '</span><span class="d num">' + dmy(f.to) + '</span><b class="num">' + smoney(f.amount) + "</b></div>"; });
+    rows.push('<div class="vs-r">' + ico("history") + '<span>Saldo iniziale</span><span class="d num">' + dmy(d0) + '</span><b class="num">' + money(D.nav[d0].total) + "</b></div>");
+    var more = rows.length > 8 ? rows.splice(6) : [];
+    return '<div class="card">' + head("wallet", "Versamenti e prelievi") + '<div class="vs-k"><div><span class="l">Versato netto</span><b class="num">' + money(net) + '</b></div><div><span class="l">Valore oggi</span><b class="num">' + money(D.summary.total) + '</b></div><div><span class="l">Guadagno' + (net > 0 ? ' <span class="num ' + cls(g) + '">' + pct(g / net * 100) + "</span>" : "") + '</span><b class="num ' + cls(g) + '">' + smoney(g) + "</b></div></div>" +
+      rows.join("") + (more.length ? '<details class="vs-m"><summary>' + ico("chev") + "Altri " + more.length + "</summary>" + more.join("") + "</details>" : "") + "</div>";
+  }
   function viewHistory() {
     var h = '<div class="card">' + head("history", "Valore del conto") + '<div class="ranges">';
     RANGES.forEach(function (r) { h += '<button type="button" class="chip" data-range="' + r[0] + '" aria-pressed="' + (state.range === r[0]) + '">' + r[0] + "</button>"; });
-    h += '</div><div class="tip" id="ntip"></div><svg class="chart" id="nchart" height="230"></svg></div>';
+    h += '</div><div class="tip" id="ntip"></div><svg class="chart" id="nchart" height="230"></svg></div>' + vsCard();
     var c = D.change_in_nav;
     if (c) {
       h += '<div class="card">' + head("calendar", "Dal " + dmy(c.from_) + " al " + dmy(c.to)) + '<dl class="facts">' +
@@ -2761,12 +2777,13 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var x = function (d) { return f.L + (Date.parse(d) - t0) / ((t1 - t0) || 1) * (f.W - f.L - f.R); };
     var line = s.map(function (p, i) { return (i ? "L" : "M") + x(p.d).toFixed(1) + " " + f.y(p.v).toFixed(1); }).join(" ");
     var area = line + " L" + x(s[s.length - 1].d).toFixed(1) + " " + (f.H - f.B) + " L" + x(s[0].d).toFixed(1) + " " + (f.H - f.B) + " Z";
-    var ch = vals[vals.length - 1] - vals[0], col = tok(ch >= 0 ? "--up" : "--down");
+    // versamenti e prelievi del periodo non sono guadagni; la percentuale e' sul versato, come nel riquadro sotto
+    var put = vsIn(s[0].d, s[s.length - 1].d), ch = vals[vals.length - 1] - vals[0] - put, col = tok(ch >= 0 ? "--up" : "--down");
     var labels = "", step = Math.max(1, Math.floor(s.length / 4));
     for (var i = 0; i < s.length; i += step) labels += '<text x="' + x(s[i].d) + '" y="' + (f.H - 6) + '" text-anchor="' + (i === 0 ? "start" : "middle") + '">' + dm(s[i].d) + "</text>";
     svg.innerHTML = f.grid + '<path d="' + area + '" fill="' + col + '" fill-opacity="0.10"/><path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>' +
       labels + '<line id="ncur" y1="' + f.T + '" y2="' + (f.H - f.B) + '" stroke="' + tok("--muted") + '" stroke-dasharray="3 3" visibility="hidden"/><circle id="ndot" r="4" fill="' + col + '" visibility="hidden"/>';
-    var base = "dal " + dmy(s[0].d) + ': <b class="num ' + cls(ch) + '">' + smoney(ch) + " (" + pct(vals[0] ? ch / vals[0] * 100 : 0) + ")</b>";
+    var base = "dal " + dmy(s[0].d) + ': <b class="num ' + cls(ch) + '">' + smoney(ch) + " (" + pct(vals[0] + put > 0 ? ch / (vals[0] + put) * 100 : 0) + ")</b>";
     tip.innerHTML = base;
     function at(ev) {
       var r = svg.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
