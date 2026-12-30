@@ -169,7 +169,6 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--acc
 .tip { font-size: calc(13px + var(--fp)); min-height: 1.4em; color: var(--muted); }
 .tip b { color: var(--fg); font-weight: 500; }
 #view { display: flex; flex-direction: column; gap: 12px; }
-footer { font-size: calc(12px + var(--fp)); color: var(--muted); text-align: center; padding-top: 4px; }
 .hleft { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
 .crumb { font-size: calc(13px + var(--fp)); padding: 5px 12px 5px 8px; margin-bottom: 8px; }
 .splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: var(--bg); color: var(--muted); font-size: calc(13px + var(--fp)); transition: opacity .25s; }
@@ -939,9 +938,9 @@ html.wk-on, html.wk-on body { overflow: hidden; }
   .kr { grid-template-columns: minmax(0, 1fr) 104px 104px 104px 14px; gap: 1px 12px; } .kr .pl, .kr.h .pl { display: block; grid-column: 4; } .kr > .go { grid-column: 5; }
   .kr:not(.h) .pl span { display: block; } .kr .pl span:first-child { font-size: calc(14.5px + var(--fp)); font-weight: 600; } .kr .pl span + span::before { content: none; }
 }
-#view .cfoot { margin: 12px -12px 0; padding: 9px 12px 0; border-top: 1px solid var(--line); font-size: calc(12px + var(--fp)); line-height: 1.4; color: var(--muted); }
 /* movimenti crypto (23/12/2026): filtri in una riga, gruppi richiudibili con il totale */
-.km-w { display: flex; flex-direction: column; gap: 8px; } @media (min-width: 900px) { .km-w { max-width: 760px; } }
+.km-w { display: flex; flex-direction: column; gap: 8px; } @media (min-width: 900px) { .km-w { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .km-w > :not(.l-seg):not(.km-f) { grid-column: 1 / -1; } }   /* su PC filtri in una riga e tutta la larghezza (30/12/2026) */
+@media (max-width: 599px) { .km-t .fee { display: none; } }
 .km-f { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .km-s { position: relative; min-width: 0; } .km-s select { appearance: none; -webkit-appearance: none; width: 100%; height: var(--in-h); padding: 0 24px 0 10px; font: inherit; font-size: calc(13px + var(--fp)); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-overflow: ellipsis; cursor: pointer; }
 .km-s select.on { border-color: var(--accent); color: var(--accent); font-weight: 600; } .km-s select option { color: var(--fg); background: var(--surface); font-weight: 400; } .km-s .i { position: absolute; right: 8px; top: 11px; width: 13px; height: 13px; transform: rotate(90deg); color: var(--muted); pointer-events: none; }
@@ -1076,7 +1075,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
   <nav class="tabs" id="tabs" aria-label="Sezioni" hidden>
   </nav>
   <main id="view" tabindex="-1"></main>
-  <footer id="foot" hidden></footer>
 </div>
 
 <script>
@@ -1420,7 +1418,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     if (DETAIL[v]) return byId(DETAIL[v]);
     return SERVICES.filter(function (s) { return s.tabs.some(function (t) { return t[0] === v; }); })[0] || null;
   }
-  var SETTINGS = { id: "settings", name: "Impostazioni", view: "settings", tabs: [["settings", "Impostazioni", "gear"]], foot: function () { return ""; } };   // non e' un servizio: niente riquadro e niente menu
+  var SETTINGS = { id: "settings", name: "Impostazioni", view: "settings", tabs: [["settings", "Impostazioni", "gear"]] };   // non e' un servizio: niente riquadro e niente menu
   function byId(id) { return SERVICES.filter(function (s) { return s.id === id; })[0]; }
 
   // Ridisegna la pagina lasciando ferma la mappa di Google, se nella nuova c'e' la stessa (24/12/2026): un iframe tolto e
@@ -1455,7 +1453,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     $("tabs").classList.toggle("many", !!sv && sv.tabs.length > 4);   // 5-6 voci: sempre una fila sola, come in Luoghi (23/12/2026)
     $("crumb").hidden = true;   // per tornare ai servizi c'e' "Personal HUB" nel titolo (e in Telegram il suo tasto Indietro)
     if (!hub) $("crumb").innerHTML = ico("grid") + "<span>Tutti i servizi</span>";
-    $("foot").hidden = hub || !sv.foot() || v === "home" || v === "k-home";   // nelle due Sintesi la data sta in alto, accanto al totale (22/12/2026)
        // in fondo solo la data di aggiornamento, dove serve (21/12/2026)
     $("addsp").hidden = $("eye").hidden = $("gear").hidden = !hub; if (hub && !$("addsp").firstChild) $("addsp").innerHTML = ico("mout") + "<span>Spesa</span>"; if (hub && !$("gear").firstChild) $("gear").innerHTML = ico("gear");
     $("find").hidden = !(sv && sv.id === "luoghi" && L && v !== "l-edit" && v !== "l-add"); if (!$("find").hidden && !$("find").firstChild) $("find").innerHTML = ico("search");
@@ -1467,7 +1464,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       '<button type="button" class="tsec" data-svhome title="Torna all\u2019inizio di ' + esc(sv.name) + '" aria-label="' + esc(sv.name) + ': torna all\u2019inizio della sezione">' +   // il nome della sezione riporta alla sua prima pagina (21/12/2026)
       '<span class="ic ic-' + sv.id + '" aria-hidden="true">' + ICONS[sv.id] + '</span><span class="tname">' + esc(sv.name) + "</span></button>";
     $("sub").textContent = DEMO && hub ? "DATI DI PROVA" : "";   // niente sottotitolo nelle sezioni (20/12/2026): solo spazio
-    $("foot").textContent = hub ? "" : sv.foot();
     backButton(!hub);
     var ne = act && act.id === "l-notein" ? [act.selectionStart, act.selectionEnd, act.style.height] : null;
     $("view").setAttribute("data-sv", hub ? "hub" : sv.id); $("view").classList.toggle("ln", !hub && sv.id !== "luoghi");
@@ -1568,7 +1564,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     { id: "portfolio", name: "Portafoglio", view: "home",
       tabs: [["home", "Panoramica", "chart"], ["assets", "Titoli", "list"], ["pac", "PAC", "repeat"], ["trades", "Operazioni", "swap"], ["history", "Storico", "history"]],
       sub: function () { return "dati al " + dmy(D.summary.date); },
-      foot: function () { return "Aggiornato il " + updated((D.meta || {}).updated_portfolio || (D.meta || {}).updated); },
       mini: function () {
         var s = D.summary; return [miniCap(s), pfLate() ? '<span style="color:var(--c3)">' + ico("alert") + " Dati fermi al " + dmy(s.date) + "</span>" : "Dati al " + dmy(s.date) + " \u00b7 Interactive Brokers"];
       },
@@ -1584,7 +1579,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       tabs: [["c-todo", "In evidenza", "star"], ["c-meet", "Assemblee", "users"], ["c-coms", "Comunicazioni", "mail"], ["c-cases", "Pratiche", "folder"],
              ["c-spese", "Quote e spese", "euro"], ["c-norme", "Regolamento", "book"]],
       sub: function () { return "Coto Real" + (C().meta.last_delivery ? " · aggiornato il " + dmy(C().meta.last_delivery) : ""); },
-      foot: function () { return ""; },
       mini: function () {
         var s = C().summary, n = s && s.next_deadline; if (!s) return null;
         return [[n ? "Scade il <b>" + dmy(n.scadenza) + "</b> \u00b7 " + esc(n.oggetto || "") : "Nessuna scadenza in arrivo"],
@@ -1602,7 +1596,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     { id: "crypto", name: "Crypto", view: "k-home",
       tabs: [["k-home", "Panoramica", "chart"], ["k-moves", "Movimenti", "swap"], ["k-hist", "Storico", "history"]],
       sub: function () { var s = K().summary; return s ? "dati al " + dmy(s.date) : ""; },
-      foot: function () { return (K().meta || {}).updated ? "Aggiornato il " + updated(K().meta.updated) : ""; },
       mini: function () {
         var s = K().summary; if (!s) return null; return [miniCap(s), "Dati al " + dmy(s.date) + " \u00b7 Kraken \u00b7 " + s.positions.length + " crypto"];
       },
@@ -1618,7 +1611,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     { id: "fl444", name: "FL444", view: "f-home",
       tabs: [["f-home", "Panoramica", "chart"], ["f-det", "Dettagli", "list"]],
       sub: function () { return ""; },
-      foot: function () { return ""; },
       mini: function () {
         var s = F().summary, a = s && F().periods.all; if (!s) return F().id ? [["MT5 spento, ancora senza dati"], esc(fName(F()))] : null;
         return [[miniAmt("Utile", a.net, a.pct, s.currency), "Aperte " + (SHOW_AMT ? '<b class="num ' + cls(s.open) + '">' + fS(s.open) + "</b>" : hidden())], fWhen()];
@@ -1633,7 +1625,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     { id: "spese", name: "Spese", view: "s-gest",
       tabs: [["s-gest", "Gestione", "list"], ["s-piano", "Piano", "target"], ["s-home", "Conti", "wallet"], ["s-stat", "Statistiche", "chart"], ["s-cats", "Categorie", "tag"]],
       sub: function () { return ""; },
-      foot: function () { return ""; },
       mini: function () {
         var pr = S && sPref(), mm = sIso(new Date()).slice(0, 7), n = S ? sAct().length : 0, up = S && sUpd(); if (!n) return null;
         var mo = pr ? sMov(pr).filter(function (m) { return m.d.slice(0, 7) === mm; }) : [];
@@ -1650,7 +1641,6 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     { id: "luoghi", name: "Luoghi", view: "l-home",
       tabs: [["l-home", "Paesi", "globe"], ["l-next", "Viaggio", "van", function () { return L ? lAll().filter(function (p) { return p.prossimo && !p.salta; }).length : 0; }], ["l-list", "Elenco", "list"], ["l-add", "Aggiungi", "plus"]],
       sub: function () { return "Archivio dei posti da visitare"; },
-      foot: function () { return ""; },
       mini: function () {
         if (LERR || !L) return null; var s = lStats(), up = lUpd(); if (!s.n) return null;
         return [[s.paesi + (s.paesi === 1 ? " paese" : " paesi") + " \u00b7 " + (s.n - s.ok) + " da visitare" + (s.next ? " \u00b7 " + s.next + " nel viaggio" : "")],
@@ -2284,7 +2274,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     return '<div class="stack">' + Object.keys(years).sort().reverse().map(function (y) {
       return '<div class="card"><div class="ysum"><span class="y">' + y + '</span><span class="s">' + years[y].items.length + (years[y].items.length === 1 ? " voce" : " voci") +
         (years[y].tot ? ' · totale noto <b class="num">' + money(years[y].tot) + "</b>" : "") + "</span></div>" + years[y].items.map(speseRow).join("") + "</div>";
-    }).join("") + '<div class="sub">I pagamenti sono automatici. Il totale comprende solo gli importi letti nelle email o nei PDF.</div></div>';
+    }).join("") + "</div>";
   }
 
   // ---- regolamento
@@ -2416,7 +2406,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     });
     h += '<div class="card">' + head("target", "Allocazione") + '<div class="alloc"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Allocazione per crypto">' + seg + "</svg><div class=\"legend\">" +
       ps.map(function (p, i) { return '<div class="lg"><i class="sw" style="background:' + kColor(i) + '"></i><span class="nm">' + esc(p.asset) + '</span><span class="num">' + num(p.weight, 1) + "%</span></div>"; }).join("") + "</div></div>" +
-      (s.window_start ? '<div class="cfoot">Movimenti dal ' + dmy(s.window_start) + ": per le crypto già possedute allora, il costo di carico è il prezzo di quel giorno.</div>" : "") + "</div>";
+      "</div>";
     var dust = s.positions.filter(function (p) { return p.dust; });
     function kPl(v, p) { return '<span class="pl num ' + cls(v) + '"><span>' + smoney(v) + "</span><span>" + pct(p) + "</span></span>"; }
     function kCell(a, b) { return '<span class="num"><span class="a">' + a + '</span><span class="b">' + b + "</span></span>"; }
@@ -2476,8 +2466,8 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
         return '<label class="km-s"><select data-km="' + x[0] + '" aria-label="' + x[1] + '"' + (f[x[0]] ? ' class="on"' : "") + ">" + x[2].map(function (o) { return '<option value="' + esc(o[0]) + '"' + (f[x[0]] === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>" + ico("chev") + "</label>";
       }).join("") + "</div>";
   }
-  function kmSum(f, n, what, buy, sold) {
-    return '<div class="km-t"><span class="num"><b>' + n + "</b> " + what[n === 1 ? 0 : 1] + (buy ? " · acquisti <b>" + money(buy) + "</b>" : "") + (sold ? " · vendite <b>" + money(sold) + "</b>" : "") + "</span>" + (f.a || f.k || f.p ? '<button type="button" data-kmreset>Azzera</button>' : "") + "</div>";
+  function kmSum(f, n, what, buy, sold, fee) {
+    return '<div class="km-t"><span class="num"><b>' + n + "</b> " + what[n === 1 ? 0 : 1] + (buy ? " · acquisti <b>" + money(buy) + "</b>" : "") + (sold ? " · vendite <b>" + money(sold) + "</b>" : "") + (fee ? '<span class="fee"> · commissioni <b>' + money(fee) + "</b></span>" : "") + "</span>" + (f.a || f.k || f.p ? '<button type="button" data-kmreset>Azzera</button>' : "") + "</div>";
   }
   function kmGroup(f, k, open, title, sub, tot, body) {
     var id = f.by + ":" + k; if (id in f.open) open = f.open[id];
@@ -2510,7 +2500,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       return kmGroup(f, k, op, f.by === "crypto" ? (k === "EUR" ? "Euro" : k === "*" ? "Altre, sotto 1 €" : esc(k)) : kmMonth(k), l.length + (l.length === 1 ? " movimento" : " movimenti") + (f.by === "crypto" && k !== "*" && q && ksum(b) >= 1 ? " · medio " + money(ksum(b) / q) : ""),
         ktot(l), k === "*" ? l.map(function (m) { return kMoveRow(m); }).join("") : kmHtml(l, f.by === "crypto"));
     }).join("") + "</div>";
-    return h + '<div class="sub">Euro versati ' + money(s.eur_deposited) + " · prelevati " + money(s.eur_withdrawn) + ". Le ricompense di staking non sono elencate: sono comprese nelle quantità e nel valore di ogni crypto.</div></div>";
+    return h + "</div>";
   }
   document.addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-kmg"); if (k) kmState(kmCur()).open[k] = e.target.open; }, true);
   document.addEventListener("change", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-km"); if (!k) return; var f = kmState(kmCur()); f[k] = e.target.value; f.open = {}; render(); var n = document.querySelector('[data-km="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
@@ -2530,8 +2520,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     return h + '<div class="card">' + head("swap", "Movimenti", ms.length) + '<div class="kmg"><div class="kb" style="padding:0">' + kmHtml(ms, true) + "</div></div></div>";
   }
   function kHist() {
-    return '<div class="card">' + head("history", "Valore del conto Kraken") + '<div class="tip" id="ktip"></div><svg class="chart" id="kchart" height="230"></svg></div>' +
-      '<div class="sub">Lo storico parte dal primo aggiornamento del Personal HUB: Kraken non fornisce i valori passati del conto.</div>';
+    return '<div class="card">' + head("history", "Valore del conto Kraken") + '<div class="tip" id="ktip"></div><svg class="chart" id="kchart" height="230"></svg></div>';
   }
   function drawSeries(svgId, tipId, s) {
     var svg = $(svgId), tip = $(tipId);
@@ -2695,7 +2684,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var kinds = ["Acquisto", "Vendita", "Cambio"].filter(function (k) { return all.some(function (t) { return trKind(t) === k; }); }), d0 = kmFrom(f);
     var list = all.filter(function (t) { return (!f.a || t.symbol === f.a) && (!f.k || trKind(t) === f.k) && t.date >= d0; });
     var h = '<div class="km-w">' + kmBar(f, ["titolo", "Per titolo", "grid"], [["a", "Titolo", [["", "Tutti"]].concat(Object.keys(val).sort().map(function (a) { return [a, a]; }))]].concat(
-      kinds.length > 1 ? [["k", "Tipo di operazione", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))]] : [])) + kmSum(f, list.length, ["operazione", "operazioni"], trEur(list, "Acquisto"), trEur(list, "Vendita"));
+      kinds.length > 1 ? [["k", "Tipo di operazione", [["", "Ogni tipo"]].concat(kinds.map(function (k) { return [k, k]; }))]] : [])) + kmSum(f, list.length, ["operazione", "operazioni"], trEur(list, "Acquisto"), trEur(list, "Vendita"), trComm(list));
     if (!list.length) return h + empty("Nessuna operazione con questi filtri.") + "</div>";
     var keys = [], g = {}; list.forEach(function (t) { var k = f.by === "titolo" ? t.symbol : t.date.slice(0, 7); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(t); });
     if (f.by === "titolo") keys.sort(function (a, b) { return trFx(g[a][0]) - trFx(g[b][0]) || val[b] - val[a]; });
@@ -2704,7 +2693,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
       var tt = [["Acquisto", "acquistati"], ["Vendita", "venduti"], ["Cambio", "cambiati"]].map(function (x) { return [trEur(l, x[0]), x[1]]; }).filter(function (x) { return x[0] >= .005; });
       return kmGroup(f, k, keys.length === 1 || list.length <= 8 || (f.by === "mese" && !i), f.by === "titolo" ? esc(k) : kmMonth(k), l.length + (l.length === 1 ? " operazione" : " operazioni") + (f.by === "titolo" && q ? " · medio " + money(v / q, b[0].currency) : ""),
         tt.length ? money(tt[0][0]) + '<span class="m">' + tt[0][1] + (tt[1] ? " · " + tt[1][1] + " " + money(tt[1][0]) : "") + "</span>" : "–", trRows(l, f.by === "titolo"));
-    }).join("") + '</div><div class="sub">Commissioni ' + money(trComm(list)) + "." + (list.some(function (t) { return t.currency !== "EUR"; }) ? " Nei totali gli importi in altre valute sono convertiti in euro al cambio di quel giorno." : "") + "</div></div>";
+    }).join("") + "</div></div>";
   }
 
   // ---------------------------------------------------------------- storico
@@ -4227,7 +4216,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
         '<div class="l-camp-a"><a class="btn" href="' + esc(lNavUrl(t, p)) + '" target="_blank" rel="noopener" data-ext>' + ico("route") + "Vai</a></div></div></div>";
     }).join("") + "</div>";
     return h + '<div class="l-gmaps"><span class="sub">Cerca anche su Google Maps</span><a class="btn ghost" href="' + esc("https://www.google.com/maps/search/" + encodeURIComponent("parcheggio camper") + "/@" + p.lat + "," + p.lng + ",13z") + '" target="_blank" rel="noopener" data-ext>' + ico("park") + "Parcheggi camper</a></div>" +
-      (n ? '<div class="sub l-osm">Distanze in linea d\'aria · dati © OpenStreetMap</div>' : "") + "</div>";
+      (n ? '<div class="sub l-osm">© OpenStreetMap</div>' : "") + "</div>";
   }
   function lCampCard(id, p, keys) {
     var c = LCAMP[id] || null, km = c ? c.km : state.lcampkm || 25;
@@ -4253,7 +4242,7 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     }
     h += '<div class="l-gmaps"><span class="sub">Cerca anche su Google Maps</span><a class="btn ghost" href="' + esc(gsearch("campeggio")) + '" target="_blank" rel="noopener" data-ext>' + ico("tent") + "Campeggi</a>" +
       '<a class="btn ghost" href="' + esc(gsearch("area sosta camper")) + '" target="_blank" rel="noopener" data-ext>' + ico("van") + "Aree camper</a></div>" +
-      (c && c.list && c.list.length ? '<div class="sub l-osm">Distanze in linea d\'aria · dati © OpenStreetMap</div>' : "");
+      (c && c.list && c.list.length ? '<div class="sub l-osm">© OpenStreetMap</div>' : "");
     return h + "</div>";
   }
 
