@@ -2716,15 +2716,14 @@ button.s-gb { width: 100%; text-align: left; color: var(--fg); } .s-gb.one { pad
     var from = new Date(Date.parse(last) - days * 864e5).toISOString().slice(0, 10);
     return dates.filter(function (d) { return d >= from; }).map(function (d) { return { d: d, v: D.nav[d].total, c: D.nav[d].cash }; });
   }
-  // versamenti e prelievi (30/12/2026): si parte dal valore del conto nel primo giorno in archivio, poi quelli trovati da
-  // phub/archive.py (D.flows). Guadagno = valore di oggi meno versato netto: comprende vendite, dividendi e commissioni
-  function vsIn(a, z) { return (D.flows || []).reduce(function (t, f) { return f.to > a && f.to <= z ? t + f.amount : t; }, 0); }
+  // versamenti e prelievi (30/12/2026): solo i soldi passati tra il conto corrente e IBKR, dall'apertura del conto (quelli
+  // degli anni prima dell'archivio li aggiunge "python -m phub versamenti"). Guadagno = valore di oggi meno versato netto
+  function vsList() { return Object.keys(D.cash_tx || {}).map(function (k) { return D.cash_tx[k]; }).filter(function (t) { return t.type === "Deposits/Withdrawals"; }).map(function (t) { return { d: t.date, a: t.amount * (t.fx || 1) }; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; }); }
+  function vsIn(a, z) { return vsList().reduce(function (t, f) { return f.d > a && f.d <= z ? t + f.a : t; }, 0); }
   function vsCard() {
-    var ds = Object.keys(D.nav || {}).sort(), d0 = ds[0]; if (!d0) return "";
-    var fl = (D.flows || []).filter(function (f) { return f.to > d0; }).sort(function (a, b) { return a.to < b.to ? 1 : -1; });
-    var net = fl.reduce(function (a, f) { return a + f.amount; }, D.nav[d0].total), g = D.summary.total - net;
-    var rows = fl.map(function (f) { var i = f.amount > 0; return '<div class="vs-r">' + ico(i ? "plus" : "minus", i ? "up" : "down") + "<span>" + (i ? "Versamento" : "Prelievo") + '</span><span class="d num">' + dmy(f.to) + '</span><b class="num">' + smoney(f.amount) + "</b></div>"; });
-    rows.push('<div class="vs-r">' + ico("history") + '<span>Saldo iniziale</span><span class="d num">' + dmy(d0) + '</span><b class="num">' + money(D.nav[d0].total) + "</b></div>");
+    var fl = vsList(); if (!fl.length) return "";
+    var net = fl.reduce(function (t, f) { return t + f.a; }, 0), g = D.summary.total - net;
+    var rows = fl.map(function (f) { var i = f.a > 0; return '<div class="vs-r">' + ico(i ? "plus" : "minus", i ? "up" : "down") + "<span>" + (i ? "Versamento" : "Prelievo") + '</span><span class="d num">' + dmy(f.d) + '</span><b class="num">' + smoney(f.a) + "</b></div>"; });
     var more = rows.length > 8 ? rows.splice(6) : [];
     return '<div class="card">' + head("wallet", "Versamenti e prelievi") + '<div class="vs-k"><div><span class="l">Versato netto</span><b class="num">' + money(net) + '</b></div><div><span class="l">Valore oggi</span><b class="num">' + money(D.summary.total) + '</b></div><div><span class="l">Guadagno' + (net > 0 ? ' <span class="num ' + cls(g) + '">' + pct(g / net * 100) + "</span>" : "") + '</span><b class="num ' + cls(g) + '">' + smoney(g) + "</b></div></div>" +
       rows.join("") + (more.length ? '<details class="vs-m"><summary>' + ico("chev") + "Altri " + more.length + "</summary>" + more.join("") + "</details>" : "") + "</div>";
